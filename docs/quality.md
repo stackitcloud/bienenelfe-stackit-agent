@@ -40,6 +40,8 @@ Conversation scenarios include a Landing Zone question followed by CLI VM provis
 
 ## Media verification
 
+`evaluation/media_quality.py` creates repeatable typography, materials, spatial composition and motion samples. Run a baseline and candidate with the same prompts; record revision hashes, generation settings, runtime and peak GPU memory. Review outputs visually before promoting a profile. Its private artifacts are not committed. See [media operation](media.md#verification) for the GPU command.
+
 The browser image-input scenario uploads a synthetic image, reads its text and colors, edits the circle color, creates a video from the edited result and then asks an unrelated text question. It checks status events, image content, video playback and topic isolation. Signed artifact URLs, input validation, private analysis answers and reference selection also have unit coverage.
 
 Observed reference-system timings were approximately 15 seconds for image analysis, 65 seconds for an edit and ten minutes for the first image-to-video call. These are individual observations, not service-level objectives. The first video call was dominated by loading weights; exact requested motion was not reliably reproduced. Model quality and cold-start performance remain explicit evaluation dimensions.

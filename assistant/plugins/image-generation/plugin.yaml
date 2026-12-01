@@ -2,8 +2,6 @@ id: image-generation
 kind: image_generation
 enabled: true
 description: Generate images from descriptions, or edit uploaded or previously generated
-  images using FLUX.2 klein 4B. For editing use the actual reference image and describe
+  images through the configured media service. For editing use the actual reference image and describe
   the desired changes. Returns an image preview and download link. Not for image analysis
   or explanations about image generation.
-options:
-  model: black-forest-labs/FLUX.2-klein-4B

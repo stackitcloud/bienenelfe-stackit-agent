@@ -1,10 +1,12 @@
 """Invoke selected media adapters; preserve real progress and return UI-native media."""
 
-import asyncio, html, json, time
+import asyncio, html, json, os, time
 import httpx
 import runtime_config as config
 from progress import report
 from attachments import references
+
+MEDIA_API_URL = os.environ.get("MEDIA_API_URL", "http://media:8093").rstrip("/")
 
 
 async def generate(payload, route, trace, backend):
@@ -42,7 +44,7 @@ async def generate(payload, route, trace, backend):
                     else "I am starting video generation. This may take a few minutes.",
                 )
                 result = await client.post(
-                    "http://media:8093/jobs",
+                    MEDIA_API_URL + "/jobs",
                     json={
                         **spec.model_dump(exclude={"use_image"}),
                         "images": inputs if use_image else [],
@@ -67,6 +69,7 @@ async def generate(payload, route, trace, backend):
                     state = {
                         "queued": "The media job is waiting for a free generation slot.",
                         "loading": "I am loading the media model.",
+                        "preparing_model": "I am preparing the model cache for future requests. This is only needed after a model update.",
                         "encoding_prompt": "The media model is processing the visual description.",
                         "analyzing": "I am examining the image and reading visible text.",
                         "saving": "I am saving the generated media.",
@@ -78,9 +81,7 @@ async def generate(payload, route, trace, backend):
                         await report("media", state=state)
                         last = state
                     await asyncio.sleep(2)
-                    result = await client.get(
-                        "http://media:8093/jobs/" + job["id"], headers=headers
-                    )
+                    result = await client.get(MEDIA_API_URL + "/jobs/" + job["id"], headers=headers)
                     result.raise_for_status()
                     job = result.json()
                 # Never put scoped read tokens into the diagnostic log.
@@ -96,7 +97,7 @@ async def generate(payload, route, trace, backend):
                     meta = job["result"]
                     if spec.kind == "image":
                         parts.append(
-                            f"![Generated image]({url})\n\n[Download image]({download}) · FLUX.2 klein 4B · {meta['width']} × {meta['height']} pixels"
+                            f"![Generated image]({url})\n\n[Download image]({download}) · {meta.get('model', 'Image model').split('/')[-1]} · {meta['width']} × {meta['height']} pixels"
                         )
                     else:
                         parts.append(
@@ -122,7 +123,7 @@ async def generate(payload, route, trace, backend):
                         )
                     else:
                         await client.post(
-                            "http://media:8093/jobs/" + job["id"] + "/cancel", headers=headers
+                            MEDIA_API_URL + "/jobs/" + job["id"] + "/cancel", headers=headers
                         )
                         parts.append("Image analysis exceeded its time budget. Please try again.")
         except httpx.HTTPError:
@@ -135,7 +136,7 @@ async def generate(payload, route, trace, backend):
                 try:
                     await asyncio.shield(
                         client.post(
-                            "http://media:8093/jobs/" + job["id"] + "/cancel", headers=headers
+                            MEDIA_API_URL + "/jobs/" + job["id"] + "/cancel", headers=headers
                         )
                     )
                 except Exception:

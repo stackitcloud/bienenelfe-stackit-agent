@@ -1,10 +1,7 @@
 id: video-generation
 kind: video_generation
 enabled: true
-description: Generate short silent videos from text using Wan 2.1 T2V 1.3B, or animate
-  an uploaded or previously generated reference image using Wan 2.2 TI2V 5B. One to
-  five seconds, default three seconds, approximately 480p. Returns a video player
-  and download link. Not for storyboards or explanations.
-options:
-  model: Wan-AI/Wan2.1-T2V-1.3B-Diffusers
-  reference_model: Wan-AI/Wan2.2-TI2V-5B-Diffusers
+description: Generate short silent videos from text, or animate an uploaded or
+  previously generated reference image. One to five seconds, default three seconds.
+  The media service selects the deployed model and resolution and reports them with
+  the result. Returns a video player and download link. Not for storyboards or explanations.

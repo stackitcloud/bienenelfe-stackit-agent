@@ -39,22 +39,23 @@ def main():
             path = (document.parent / unquote(target.path)).resolve()
             if not path.is_relative_to(ROOT) or not path.exists():
                 errors.append(f"{document.relative_to(ROOT)}: missing local link {link}")
-    compose = yaml.safe_load((ROOT / "compose.yaml").read_text())
-    for name, service in compose["services"].items():
-        context = service.get("build")
-        if isinstance(context, dict):
-            context = context["context"]
-        if context and not (ROOT / context / "Dockerfile").is_file():
-            errors.append(f"{name}: missing Docker build context {context}")
-        for volume in service.get("volumes", []):
-            if isinstance(volume, str):
-                source = volume.split(":", 1)[0]
-                if (
-                    source.startswith("./")
-                    and not source.startswith("./.secrets")
-                    and not (ROOT / source).exists()
-                ):
-                    errors.append(f"{name}: missing source mount {source}")
+    for compose_file in (ROOT / "compose.yaml", ROOT / "deploy/media/compose.yaml"):
+        compose = yaml.safe_load(compose_file.read_text())
+        for name, service in compose["services"].items():
+            context = service.get("build")
+            if isinstance(context, dict):
+                context = context["context"]
+            if context and not (compose_file.parent / context / "Dockerfile").is_file():
+                errors.append(f"{name}: missing Docker build context {context}")
+            for volume in service.get("volumes", []):
+                if isinstance(volume, str):
+                    source = volume.split(":", 1)[0]
+                    if (
+                        source.startswith("./")
+                        and not source.startswith("./.secrets")
+                        and not (compose_file.parent / source).exists()
+                    ):
+                        errors.append(f"{name}: missing source mount {source}")
     cloud_init = ROOT / "infra/compute/../../scripts/install.sh"
     if not cloud_init.is_file():
         errors.append("Compute module cloud-init source is missing")

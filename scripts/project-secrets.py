@@ -112,6 +112,7 @@ def remote(command):
 
 LOCAL_FILES = [
     ".local/deployment.json",
+    ".local/media-deployment.json",
     "credentials-kolibri.json",
     ".local/id_ed25519",
     ".local/id_ed25519.pub",
@@ -157,6 +158,16 @@ def backup_files():
     files = json.loads(remote("sudo python3 -c " + shlex.quote(code)))
     for name, content in files.items():
         put("runtime/" + secret_file_key(name), {"content_b64": content})
+    media_config = ROOT / ".local/media-deployment.json"
+    if media_config.exists():
+        code = 'import pathlib,json,base64; p=pathlib.Path("/opt/kolibri"); print(json.dumps({n:base64.b64encode((p/n).read_bytes()).decode() for n in [".env",".secrets/media.env"]}))'
+        files = json.loads(
+            subprocess.check_output(
+                ["bash", str(ROOT / "scripts/ssh-media.sh"), "sudo python3 -c " + shlex.quote(code)]
+            )
+        )
+        for name, content in files.items():
+            put("media-runtime/" + secret_file_key(name), {"content_b64": content})
     # ACME account and TLS private keys are runtime-managed; capture a recovery snapshot.
     code = 'import pathlib,json,base64; p=pathlib.Path("/var/lib/docker/volumes/kolibri_caddy_data/_data"); print(json.dumps({str(f.relative_to(p)):base64.b64encode(f.read_bytes()).decode() for f in p.rglob("*") if f.is_file() and f.suffix in (".key",".json",".crt")}))'
     files = json.loads(remote("sudo python3 -c " + shlex.quote(code)))
@@ -223,6 +234,7 @@ parser.add_argument(
         "backup",
         "restore-operator",
         "restore-runtime",
+        "restore-media-runtime",
         "verify",
         "configure-bucket",
         "backup-state",
@@ -285,18 +297,23 @@ try:
                 out.write(base64.b64decode(data["content_b64"]))
             p.chmod(0o600)
             print("Restored: " + name)
-    elif args.action == "restore-runtime":
+    elif args.action in ("restore-runtime", "restore-media-runtime"):
         # Deliberately restores into a private local directory, not over running services.
-        target = ROOT / ".local/runtime-restore"
-        for name in REMOTE_FILES:
-            data = get("runtime/" + secret_file_key(name))
+        media_restore = args.action == "restore-media-runtime"
+        target = ROOT / (
+            ".local/media-runtime-restore" if media_restore else ".local/runtime-restore"
+        )
+        for name in [".env", ".secrets/media.env"] if media_restore else REMOTE_FILES:
+            data = get(("media-runtime/" if media_restore else "runtime/") + secret_file_key(name))
             p = target / name
             p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             with p.open("xb") as out:
                 out.write(base64.b64decode(data["content_b64"]))
             p.chmod(0o600)
         print(
-            "Restored runtime configuration into .local/runtime-restore; review before deployment."
+            "Restored runtime configuration into "
+            + str(target.relative_to(ROOT))
+            + "; review before deployment."
         )
     elif args.action == "backup-state":
         backup_states()

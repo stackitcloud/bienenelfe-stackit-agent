@@ -61,3 +61,38 @@ Point the public DNS hostname at the VM. Set `WEB_DOMAIN` in the VM's private `/
 The installer transfers deployable sources, builds service images, downloads pinned model weights, starts Compose services and synchronizes managed UI profiles. The initial weights require substantial storage and download time. Run this during a maintenance window: media jobs stop during model updates.
 
 Only HTTP/HTTPS are public application ports. SSH uses the configured operator address. Service APIs remain internal or loopback-bound. Personal WebUI accounts provide chat authentication; public registration is disabled. See [operations](operations.md) for account management and updates.
+
+## Dedicated media worker
+
+`infra/compute/media.tf` optionally adds a private `n2.14d.g1` worker (one L40S, 50 GB RAM, 512 GB boot disk at `storage_premium_perf6` / 200 MB/s). Set `media_enabled=true` and `media_availability_zone` in the ignored compute variables. The default is disabled. Plan and review the addition; existing Kolibri resources must remain unchanged. The worker belongs to the existing compute state in S3, not a second local state.
+
+`scripts/install-media-host.sh` installs Ubuntu GPU drivers, Docker, Compose and NVIDIA Container Toolkit through cloud-init, resuming after reboot. It does not install Kolibri on the media GPU. Wait for `/var/lib/kolibri/media-host-ready`; inspect `/var/log/kolibri-media-install.log` through `scripts/ssh-media.sh` if necessary. The worker has no public IP. It shares the application network and accepts SSH and its private job API only from the application's NIC.
+
+The access script reads worker outputs from the remote state and records `server_id` and `private_ip` in ignored `.local/media-deployment.json`. Prepare access and deploy:
+
+```bash
+python3 scripts/configure-media-access.py
+bash scripts/configure-media-host.sh
+```
+
+This selects `deploy/media/compose.yaml` and the revision-pinned quality profile. Keep the existing worker serving until generation, editing, analysis and video checks pass on the new host. At cutover, drain and stop both queues, back up their data, migrate the existing `kolibri_media_data` records/artifacts, and preserve the signing key. Never copy a live SQLite database. After transferring the stopped source snapshot into a staging directory on the destination, merge it with `python3 scripts/merge-media-data.py SOURCE_SNAPSHOT DESTINATION_VOLUME`. The utility rejects active queues and conflicting records and preserves existing destination jobs. Keep both data copies until signed old links and new jobs have been verified.
+
+On the application host, set these values in its private `.env`:
+
+```dotenv
+MEDIA_API_URL=http://<media-private-ip>:8093
+MEDIA_UPSTREAM=<media-private-ip>:8093
+MEDIA_LOCAL_REPLICAS=0
+```
+
+Redeploy `knowledge` and `gateway` after updating those settings. Subsequent `configure-features.sh` runs skip local model installation when replicas are zero. On the media host use `configure-media-host.sh` for model/service updates. Runtime configuration is backed up under `media-runtime/` in Secrets Manager by `scripts/project-secrets.py backup`; `restore-media-runtime` restores it to a private local review directory.
+
+Do not import or delete unrelated networks, security groups, disks or shared SSH key pairs when replacing a pre-existing worker. Explicitly review any resources retained from that earlier server.
+
+## Changing storage performance without replacing servers
+
+Both hosts default to `storage_premium_perf6` (200 MB/s, 5,000 IOPS). Change `boot_volume_performance_class` or `media_volume_performance_class` in private variables and review the plan. It should replace only the corresponding `terraform_data.storage_performance` tracking resource, not a VM or disk.
+
+Provider 0.123.0 treats `stackit_server.boot_volume.performance_class` changes as server replacements and does not refresh that field from the volume API. For this field only, the server resource therefore uses `ignore_changes`. `infra/compute/storage.tf` manages the operation through `scripts/retype-volume.py` and the documented [IaaS v2alpha1 retype API](https://docs.api.stackit.cloud/oas/iaas/version/v2alpha1). It verifies the current/target class, performs an in-place request when needed and waits for completion. It never detaches a disk or restarts/replaces a server. Service credentials remain in the process environment or memory and are not written into the state by this helper.
+
+The API allows upgrades to faster classes; downgrades are subject to its seven-day limit. This alpha API is an explicit dependency until the provider supports in-place retyping. Provisioners do not continuously detect drift: use the same helper without `--apply` to verify the current class. A busy volume fails safely instead of issuing a competing operation. Do not remove the field-specific lifecycle rule while using the pinned provider.

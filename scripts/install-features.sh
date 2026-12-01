@@ -36,7 +36,10 @@ if not p.exists():
  p.write_text('SERVICE_TOKEN='+values['SERVICE_TOKEN']+'\nMEDIA_SIGNING_KEY='+secrets.token_urlsafe(48)+'\n');p.chmod(0o600)
 PYMEDIA
 docker compose config --quiet
-bash scripts/configure-media.sh
+# Dedicated media deployments keep the old local worker at zero replicas.
+if ! grep -qx 'MEDIA_LOCAL_REPLICAS=0' .env; then
+  bash scripts/configure-media.sh
+fi
 docker compose pull search webui
 docker compose build knowledge validator
 # On a new VM, replace the initial docker-run systemd unit before starting Compose.

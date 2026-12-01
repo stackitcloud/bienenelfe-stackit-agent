@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from image_inputs import decode_image, MAX_ENCODED
+from model_config import model_kind
 from typing import Annotated
 
 DATA = Path(os.environ.get("MEDIA_DATA_DIR", "/data"))
@@ -244,7 +245,8 @@ class Generate(BaseModel):
 def health():
     ready = {
         k: (Path("/models") / CONFIG[k]["directory"] / "download-manifest.json").exists()
-        for k in ("image", "video", "analysis", "video_image")
+        for k in ("image", "video", "analysis", "video_image", "image_edit")
+        if k in CONFIG
     }
     return {"status": "ok" if all(ready.values()) else "models_missing", "models": ready}
 
@@ -256,8 +258,8 @@ def create(request: Generate, authorization: str = Header(default="")):
         raise HTTPException(422, "Upload an image for analysis.")
     if request.kind == "video" and len(request.images) > 1:
         raise HTTPException(422, "Image-to-video takes one reference image. Upload a single image.")
-    model_kind = "video_image" if request.kind == "video" and request.images else request.kind
-    if not health()["models"].get(model_kind, False):
+    selected_kind = model_kind(request.kind, bool(request.images), CONFIG)
+    if not health()["models"].get(selected_kind, False):
         raise HTTPException(503, "Model download is not ready")
     images = [decode_image(value, resolve_artifact) for value in request.images]
     with LOCK, db() as c:

@@ -1,6 +1,6 @@
 {$WEB_DOMAIN} {
     handle /media/* {
-        reverse_proxy media:8093
+        reverse_proxy {$MEDIA_UPSTREAM:media:8093}
     }
     handle {
         reverse_proxy webui:8080

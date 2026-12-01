@@ -35,3 +35,7 @@ Results live in ignored `evaluation/results/`. Preserve run metadata, configurat
 Held-out tasks require an explicit `--split holdout`. Do not tune against them as if they were development cases. German questions and verbatim source snapshots are intentional multilingual regression fixtures.
 
 See [the quality guide](../docs/quality.md) for the review workflow and [tests](../tests/README.md) for local and browser checks.
+
+## Media comparisons
+
+`media_quality.py` runs fixed image and motion prompts against the private media worker. It records model revisions, elapsed time and peak GPU allocation, then saves outputs for visual review. Add `--reference` to exercise analysis, editing and animation of the same image. Run it inside the media container with its existing environment; see [media verification](../docs/media.md#verification). Results belong in private operator storage, not this repository. Compare instruction following, reference preservation and motion as well as appearance; queue time and first-use model preparation affect elapsed time.

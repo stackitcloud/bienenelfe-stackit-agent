@@ -111,3 +111,7 @@ An older state is not an infrastructure rollback. It must be reconciled with the
 ## Filesystem compatibility
 
 Compute variables live in `infra/compute/environment.auto.tfvars.json`; the generated search configuration lives at `.secrets/search-settings.yml` on the VM. The backup tool preserves their existing Vault keys (`operator/environment.auto.tfvars.json` and `runtime/searxng-settings.yml`) so a restored checkout uses the current layout without duplicating secrets.
+
+## Dedicated media host
+
+The optional media VM has no public IP. Its SSH and job API ingress are restricted to the application NIC. `scripts/project-secrets.py backup` stores its private `.env` and `.secrets/media.env` under `media-runtime/` and its operator metadata under `operator/media-deployment.json`. `restore-media-runtime` restores these files locally for review. The signing key is shared with the previous media deployment only to preserve existing artifact links; never rotate it implicitly during migration. The existing compute state in S3 includes the media resources and storage-performance tracking.

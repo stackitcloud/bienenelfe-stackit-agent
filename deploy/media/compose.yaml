@@ -1,0 +1,36 @@
+name: kolibri-media
+services:
+  media:
+    image: kolibri-media:quality
+    build: ../../services/media
+    restart: unless-stopped
+    env_file: ../../.secrets/media.env
+    environment:
+      MEDIA_PUBLIC_BASE_URL: https://${WEB_DOMAIN:?Set the existing application hostname}
+      MEDIA_CONFIG: /app/models.quality.yaml
+      HF_HUB_OFFLINE: "1"
+    ports:
+      - "${MEDIA_BIND_IP:?Set the private NIC address}:8093:8093"
+    gpus: all
+    volumes:
+      - media_models:/models:ro
+      - media_data:/data
+      - media_cache:/cache
+    mem_limit: 44g
+    cpus: 12
+    pids_limit: 256
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,json; assert json.load(urllib.request.urlopen('http://localhost:8093/health'))['status']=='ok'"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+volumes:
+  media_models:
+    name: kolibri_media_models
+    external: true
+  media_data:
+    name: kolibri_media_data
+  media_cache:
+    name: kolibri_media_cache

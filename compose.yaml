@@ -70,6 +70,7 @@ services:
     build: ./services/knowledge
     environment:
       ASSISTANT_CONFIG_DIR: /config
+      MEDIA_API_URL: ${MEDIA_API_URL:-http://media:8093}
     networks: [default, validation]
     restart: unless-stopped
     env_file: ./.secrets/knowledge.env
@@ -82,6 +83,7 @@ services:
       timeout: 5s
       retries: 10
   media:
+    scale: ${MEDIA_LOCAL_REPLICAS:-1}
     build: ./services/media
     restart: unless-stopped
     env_file: ./.secrets/media.env
@@ -180,6 +182,7 @@ services:
     restart: unless-stopped
     environment:
       WEB_DOMAIN: "${WEB_DOMAIN:?Set WEB_DOMAIN in the private .env file before starting Compose}"
+      MEDIA_UPSTREAM: ${MEDIA_UPSTREAM:-media:8093}
     ports:
       - "0.0.0.0:80:80"
       - "0.0.0.0:443:443"

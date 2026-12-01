@@ -11,3 +11,4 @@ protobuf==6.33.1
 ftfy==6.3.1
 imageio==2.37.2
 imageio-ffmpeg==0.6.0
+bitsandbytes==0.50.2

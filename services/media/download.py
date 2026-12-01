@@ -6,9 +6,16 @@ import json, yaml, os
 os.environ.setdefault("HF_XET_RECONSTRUCT_WRITE_SEQUENTIALLY", "1")
 from huggingface_hub import snapshot_download
 
-models = yaml.safe_load(Path("/app/models.yaml").read_text())
-for kind in ("image", "video", "analysis", "video_image"):
+models = yaml.safe_load(Path(os.environ.get("MEDIA_CONFIG", "/app/models.yaml")).read_text())
+seen = set()
+for kind in ("image", "video", "analysis", "video_image", "image_edit"):
+    if kind not in models:
+        continue
     spec = models[kind]
+    identity = (spec["model"], spec["revision"], spec["directory"])
+    if identity in seen:
+        continue
+    seen.add(identity)
     target = Path("/models") / spec["directory"]
     print("Downloading", spec["model"], spec["revision"], flush=True)
     snapshot_download(

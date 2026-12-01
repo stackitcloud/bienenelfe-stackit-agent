@@ -61,10 +61,15 @@ resource "stackit_server" "kolibri" {
     source_type           = "image"
     source_id             = var.image_id
     size                  = var.boot_volume_size_gb
+    performance_class     = var.boot_volume_performance_class
     delete_on_termination = true
   }
   agent      = { provisioning_policy = "NEVER" }
   user_data  = local.cloud_init
   labels     = local.labels
   depends_on = [stackit_public_ip.kolibri, stackit_security_group_rule.ssh]
+  lifecycle {
+    # Managed in place by terraform_data.storage_performance; see storage.tf.
+    ignore_changes = [boot_volume.performance_class]
+  }
 }

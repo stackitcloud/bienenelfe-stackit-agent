@@ -62,3 +62,7 @@ Do not infer model quality from a healthy HTTP endpoint or a successful tool cal
 Configuration rollback reactivates a stored bundle. For application rollback, retain the previous deployment sources and container images before an update, restore the matching Compose configuration and images, then check health and a representative request. Do not mix a new plugin protocol with an older service that cannot load it.
 
 Credential/state recovery is described in [security](security.md). An old OpenTofu state is not an infrastructure rollback. Application volumes require their own backup and restore plan; the Secrets Manager backup does not export chats or upload databases.
+
+## Storage performance checks
+
+The reference application boot disk and dedicated media disk use `storage_premium_perf6`. Performance-class changes run in place through the IaaS API, as described in [deployment](deployment.md#changing-storage-performance-without-replacing-servers). The application upgrade was verified without a server replacement or reboot; a 512 MiB direct read measured approximately 208 MB/s. This is one sequential-read observation, not an application latency guarantee.

@@ -204,7 +204,8 @@ class WebResearch(Strict):
 
 
 class MediaGeneration(Strict):
-    model: str = Field(min_length=1, max_length=200)
+    # Optional descriptive metadata; the media worker profile owns model selection.
+    model: str | None = Field(None, min_length=1, max_length=200)
     reference_model: str | None = Field(None, max_length=200)
 
 

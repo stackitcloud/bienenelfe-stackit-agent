@@ -10,7 +10,7 @@ The product is an application around Kolibri 1.1, not a separately fine-tuned mo
 | Knowledge gateway | `services/knowledge/` | Profiles, routing, retrieval, model calls and streaming status |
 | Semantic search | `services/semantic/` | CPU embeddings, passage index and reranking |
 | Validator | `services/validator/` | Offline HCL and provider-schema checks; no infrastructure apply |
-| Media | `services/media/` | Queued vision, image and video jobs on GPU 0 |
+| Media | `services/media/` | Queued vision, image and video jobs on the dedicated private L40S worker; optional shared-host profile |
 | WebUI | `deploy/webui/` | Personal accounts, chat and managed profile metadata |
 | Search | `deploy/search/` | SearXNG web discovery |
 | Gateway | `deploy/caddy/` | HTTPS and routing to WebUI or signed media artifacts |
@@ -36,7 +36,7 @@ PIM and repository refreshes generally run hourly; web sources run daily. Config
 
 ## Files and data
 
-The repository is deployable source. `/opt/kolibri` on the GPU VM contains deployment files, private `.env`/`.secrets` and validated configuration releases under `assistant/releases`. The `assistant/current` symlink selects a release; containers read it through `/config`.
+The repository is deployable source. `/opt/kolibri` on the application VM contains deployment files, private `.env`/`.secrets` and validated configuration releases under `assistant/releases`. The `assistant/current` symlink selects a release; containers read it through `/config`. The optional media VM has its own `/opt/kolibri` deployment and owns the media volumes below; the remaining volumes stay on the application VM.
 
 | Storage | Contents |
 | --- | --- |
@@ -46,6 +46,7 @@ The repository is deployable source. `/opt/kolibri` on the GPU VM contains deplo
 | `kolibri_semantic_data` | Embedding/reranker cache and vectors |
 | `kolibri_media_models` | Revision-pinned media/vision weights |
 | `kolibri_media_data` | Jobs, private working images and generated artifacts |
+| `kolibri_media_cache` | Rebuildable quantized weights on the dedicated worker |
 | `kolibri_caddy_data`, `kolibri_caddy_config` | ACME/TLS and gateway state |
 
 Secrets Manager backs up inventoried credentials and runtime configuration. It is not a backup of these application volumes. OpenTofu uses active state in S3, independently of application storage. See [security and recovery](security.md).

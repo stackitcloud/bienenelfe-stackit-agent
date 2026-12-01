@@ -11,7 +11,7 @@ The assistant uses general knowledge by default and selects extensions when a re
 - Terraform checks using a pinned provider schema and an isolated OpenTofu validator.
 - Image analysis, image editing, text-to-image, text-to-video and image-to-video.
 
-The reference deployment uses one `n2.28d.g2` VM with two L40S GPUs. Generation runs locally. Model output can still be incomplete or incorrect; validation and retrieval do not establish factual correctness. See the [architecture](docs/architecture.md) and [quality guide](docs/quality.md).
+The reference deployment uses an `n2.28d.g2` VM with two L40S GPUs for Kolibri and an optional private `n2.14d.g1` worker with one L40S for higher-quality image/video generation. All inference runs on STACKIT. Model output can still be incomplete or incorrect; validation and retrieval do not establish factual correctness. See the [architecture](docs/architecture.md), [media profiles](docs/media.md) and [quality guide](docs/quality.md).
 
 ## Get started
 
@@ -32,7 +32,7 @@ Checks run locally without cloud credentials, model downloads or GPU access. Dep
 | --- | --- |
 | `assistant/` | Profiles, plugin manifests, prompts and runtime policies |
 | `services/` | Knowledge gateway, media worker, semantic search and validator |
-| `infra/compute/` | GPU VM, network and access rules |
+| `infra/compute/` | Application/media VMs, network, access rules and storage performance |
 | `infra/foundation/` | Secrets Manager and versioned S3 state storage |
 | `deploy/` | Caddy, search and WebUI integration configuration |
 | `scripts/` | Installation, deployment, configuration and recovery commands |
