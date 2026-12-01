@@ -30,7 +30,7 @@ services:
       - --tensor-split
       - "1,1"
       - --ctx-size
-      - "16384"
+      - "65536"
       - --parallel
       - "1"
       - --temp
@@ -47,7 +47,7 @@ services:
         - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read()"
       interval: 10s
       timeout: 6s
-      start_period: 30s
+      start_period: 5m
       retries: 18
   validator:
     build: ./services/validator

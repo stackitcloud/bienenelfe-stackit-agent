@@ -26,6 +26,7 @@ class Runtime(Strict):
     safety_tokens: int = Field(256, ge=128, le=2048)
     deadline_seconds: int = Field(180, ge=10, le=300)
     upstream_timeout_seconds: int = Field(75, ge=5, le=180)
+    direct_timeout_seconds: int = Field(600, ge=30, le=3600)
     media_deadline_seconds: int = Field(1200, ge=60, le=3600)
     source_poll_seconds: int = Field(30, ge=5, le=3600)
     source_retry_seconds: int = Field(3600, ge=60, le=86400)

@@ -1038,7 +1038,7 @@ async def completion(payload: dict, authorization: str = Header(default="")):
     body["model"] = snapshot.settings.backend_model
     for key, value in profile.parameters.model_dump().items():
         body.setdefault(key, value)
-    client = httpx.AsyncClient(timeout=240)
+    client = httpx.AsyncClient(timeout=snapshot.settings.runtime.direct_timeout_seconds)
     try:
         with config.bind(snapshot, profile.id):
             await fit_context(body, client)

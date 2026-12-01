@@ -9,7 +9,7 @@ options:
   provider_version: 0.123.0
   resources: 7
   data_sources: 3
-  tokens: 6500
+  tokens: 8192
   read_lines: 300
   excerpt_chars: 7000
   repository_excerpt_chars: 1200

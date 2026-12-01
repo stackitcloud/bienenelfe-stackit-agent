@@ -2,10 +2,11 @@ schema_version: 2
 default_profile: STACKIT-Assistent
 backend_model: kolibri-1.1
 runtime:
-  context_tokens: 16384
+  context_tokens: 65536
   safety_tokens: 256
-  deadline_seconds: 180
-  upstream_timeout_seconds: 75
+  deadline_seconds: 300
+  upstream_timeout_seconds: 180
+  direct_timeout_seconds: 600
   source_poll_seconds: 30
   source_retry_seconds: 3600
   media_deadline_seconds: 1200
@@ -16,7 +17,7 @@ limits:
   generation_calls: 2
   history_turns: 4
   planning_tokens: 1800
-  knowledge_tokens: 3000
+  knowledge_tokens: 8192
   rewrite_tokens: 180
   followup_queries: 2
   repository_reads: 6

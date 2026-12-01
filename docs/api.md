@@ -55,7 +55,7 @@ An API key takes over the permissions of the associated account. If API key endp
 `KOLIBRI_TOKEN` must be filled beforehand with a valid login token or a personal API key to be activated in the future.
 
 ```bash
-curl --fail-with-body --max-time 210 \
+curl --fail-with-body --max-time 630 \
   https://kolibri.example.com/api/chat/completions \
   -H "Authorization: Bearer $KOLIBRI_TOKEN" \
   -H "Content-Type: application/json" \
@@ -95,7 +95,7 @@ def post(path, payload, token=None):
         headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=210) as response:
+    with urllib.request.urlopen(request, timeout=630) as response:
         return json.load(response)
 
 
@@ -129,12 +129,26 @@ For a new independent chat, empty `messages`. Without a sent history, the assist
 ## Response Behavior and Limits
 
 - The examples use the tested variant `stream: false`: An HTTP request delivers the complete answer after processing. The browser's progress notifications do not appear as intermediate responses in this mode.
-- The backend flow currently has a processing budget of 180 seconds. The examples give the HTTP client 210 seconds; a higher client limit may be useful during queues. A single inference slot means that simultaneous requests may wait.
+- The backend flow currently has a processing budget of 300 seconds for the extended profile; direct requests have a 600-second upstream timeout. The examples give the HTTP client 630 seconds; a higher client limit may be useful during queues. A single inference slot means that simultaneous requests may wait.
 - HTTP errors should be handled by the client. Additionally, a technical or internal error message may be in the response text; `research_trace.error` may be set upon backend aborts. HTTP 200 alone is therefore not proof of quality.
 - For the customized profile, the relevant response and research parameters come from `assistant/`. Additional OpenAI request fields are not automatically supported configuration overrides.
 - The adjustments are the same flow as in the chat, not additionally trained model weights. The known technical limitations also apply to API access.
 
 The general interface reference is in the [Open WebUI API documentation](https://docs.openwebui.com/reference/api-endpoints/). For this installation, `/api/chat/completions` was specifically checked; this guide requires no additional public `/v1` proxy.
+
+## Context and output budgets
+
+The reference deployment serves **65,536 context tokens per request** and defaults to **8,192 output tokens** for both managed profiles. The context includes the formatted prompt, system instructions, tool definitions/results, history, reasoning and generated output; it is not an input-only allowance. The gateway also reserves 256 safety tokens. With the default output reservation, at most 57,088 tokens remain for the formatted input before context fitting. Very long histories or tool results may be compacted; an oversized current request can still be rejected.
+
+The previous 2,048-token value was the direct profile's default, not a native Kolibri model limit. The older standalone bootstrap allocated 8,192 context tokens while Compose used 16,384; both now allocate 65,536. The [official Kolibri 1.1 model card](https://huggingface.co/Aleph-Alpha/Kolibri-1.1) describes a native context of 262,144 tokens. This deployment intentionally uses a smaller operational allocation; increasing it further requires a GPU-memory and latency check.
+
+- **Direct `Kolibri-1.1`:** omitting `max_tokens` uses the managed 8,192-token default. An explicit positive `max_tokens` overrides that default, subject to the available context. For integration compatibility, use `max_tokens`; `max_completion_tokens` is not a supported gateway alias. Reasoning can consume part of the output budget. A model may finish before the maximum.
+- **Extended `STACKIT-Assistent`:** final answer budgets are controlled by the profile, `limits.knowledge_tokens`, and the Terraform plugin's `options.tokens`. All three are set to 8,192. Per-request `max_tokens` is not an override of the managed research workflow. Planning remains separately bounded.
+- **Client configuration:** also raise any local response-token cap or timeout in the integrating software. Existing chat-level settings can still send an explicit 2,048-token value; changing a server default cannot override an explicit client request. Inspect `finish_reason: "length"` on direct responses for output truncation.
+
+Operational values live in `compose.yaml`, `scripts/install.sh`, `assistant/assistant.yaml`, `assistant/profiles/*.yaml` and `assistant/plugins/terraform/plugin.yaml`. Change the model server's context allocation first, then apply the matching assistant bundle; the online configuration check rejects a budget larger than the running slot. The direct timeout is configurable as `runtime.direct_timeout_seconds`. Use `stream: true` for long direct responses so the client receives output while generation runs.
+
+Public API acceptance on December 1, 2026: a direct request without `max_tokens` returned 2,692 output tokens with `finish_reason: "stop"`. A separate request processed 28,873 input tokens and recovered three synthetic markers from the beginning, middle and end. The running model slot reported 65,536 tokens. These checks verify the raised budgets and request path, not answer quality across all long-context tasks.
 
 ## Media Requests
 

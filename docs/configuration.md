@@ -66,7 +66,7 @@ plugins: ["*"]
 parameters:
   temperature: 0.1
   reasoning_effort: low
-  max_tokens: 6500
+  max_tokens: 8192
 ```
 
 `grounded` activates the research and verification control. `direct` uses direct model access and must have an empty plugin list. A new filename with a new `id` creates an additional profile for the same underlying model after application.

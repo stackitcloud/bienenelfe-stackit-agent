@@ -49,6 +49,14 @@ Preflight checks quotas, the requested flavor, OS image and the operator's SSH s
 
 The compute module renders `scripts/install.sh` into cloud-init. It installs the GPU runtime, pinned llama.cpp implementation and Kolibri weights. It can resume after reboot. Changing this bootstrap content may produce a VM replacement plan; routine application updates use the separate deployment scripts.
 
+## Model context allocation
+
+A cold model start can take several minutes while weights are read from disk. The Compose healthcheck allows five minutes for initialization before counting failures.
+
+Both the standalone systemd bootstrap (`scripts/install.sh`) and the Compose model service allocate 65,536 context tokens for one inference slot. The managed gateway profiles default to 8,192 output tokens; standalone clients should send their desired `max_tokens` explicitly. Input and output share the context window. See [API budgets](api.md#context-and-output-budgets).
+
+For an existing Compose deployment, update the Compose file and recreate only the `kolibri` service during an idle period, then apply the matching assistant configuration. A context change restarts the model process; it does not require replacing the VM or rerunning the infrastructure bootstrap. For an existing standalone systemd deployment, update `--ctx-size` in its unit, run `systemctl daemon-reload` and restart the service. Re-running the full installer is unnecessary.
+
 ## Application installation
 
 Point the public DNS hostname at the VM. Set `WEB_DOMAIN` in the VM's private `/opt/kolibri/.env` before the first installation. Wait for initial GPU/model provisioning to complete, then run:

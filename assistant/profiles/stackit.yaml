@@ -9,4 +9,4 @@ plugins:
 parameters:
   temperature: 0.1
   reasoning_effort: low
-  max_tokens: 6500
+  max_tokens: 8192
