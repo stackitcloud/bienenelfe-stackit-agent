@@ -31,6 +31,15 @@ variable "ssh_allowed_cidr" {
     error_message = "Use a single IPv4 address with /32 for SSH."
   }
 }
+variable "ssh_additional_allowed_cidrs" {
+  description = "Additional client IPv4 /32 addresses allowed to reach the application's SSH jump host."
+  type        = set(string)
+  default     = []
+  validation {
+    condition     = alltrue([for cidr in var.ssh_additional_allowed_cidrs : can(cidrnetmask(cidr)) && endswith(cidr, "/32")])
+    error_message = "Additional SSH access must be limited to individual IPv4 /32 addresses."
+  }
+}
 variable "boot_volume_size_gb" {
   type    = number
   default = 256

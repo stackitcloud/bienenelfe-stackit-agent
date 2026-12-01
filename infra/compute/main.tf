@@ -20,6 +20,8 @@ resource "stackit_network" "kolibri" {
   routed      = true
   labels      = local.labels
 }
+# STACKIT creates default outbound rules with each security group.
+# Recreating the same rule explicitly results in a 409 Conflict.
 resource "stackit_security_group" "kolibri" {
   project_id = var.project_id
   name       = "kolibri-test"
@@ -35,8 +37,17 @@ resource "stackit_security_group_rule" "ssh" {
   protocol          = { name = "tcp" }
   port_range        = { min = 22, max = 22 }
 }
-# STACKIT creates default outbound rules with each security group.
-# Recreating the same rule explicitly results in a 409 Conflict.
+resource "stackit_security_group_rule" "ssh_additional" {
+  for_each          = setsubtract(var.ssh_additional_allowed_cidrs, toset([var.ssh_allowed_cidr]))
+  project_id        = var.project_id
+  security_group_id = stackit_security_group.kolibri.security_group_id
+  direction         = "ingress"
+  ether_type        = "IPv4"
+  ip_range          = each.value
+  protocol          = { name = "tcp" }
+  port_range        = { min = 22, max = 22 }
+  description       = "Additional SSH client access to the application jump host"
+}
 resource "stackit_network_interface" "kolibri" {
   project_id         = var.project_id
   network_id         = stackit_network.kolibri.network_id
