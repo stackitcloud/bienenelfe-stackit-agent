@@ -127,3 +127,10 @@ audio_mix:
   music_gain_with_speech: 0.18
   music_gain: 0.8
   fade_seconds: 0.3
+
+# Composition uses the deployed video models; no additional weights are needed.
+video_sequence:
+  max_seconds: 60
+  max_scenes: 8
+  fade_seconds: 0.5
+  job_timeout_seconds: 7200

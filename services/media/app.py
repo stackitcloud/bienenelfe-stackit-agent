@@ -98,8 +98,8 @@ def resolve_video(value):
         raise HTTPException(422, "Reference video is not ready")
     directory = DATA / record["id"]
     meta = json.loads((directory / "result.json").read_text())
-    if meta["duration_seconds"] > 10.1:
-        raise HTTPException(422, "Reference videos may be at most ten seconds long")
+    if meta["duration_seconds"] > CONFIG.get("video_sequence", {}).get("max_seconds", 10) + 0.1:
+        raise HTTPException(422, "Reference video exceeds this worker's supported duration")
     return directory / "result.mp4", meta
 
 
@@ -197,6 +197,14 @@ def worker():
             continue
         directory = DATA / job["id"]
         started = time.monotonic()
+        request = json.loads(job["request"])
+        timeout = (
+            CONFIG.get("video_sequence", {}).get(
+                "job_timeout_seconds", CONFIG["job_timeout_seconds"]
+            )
+            if request.get("sequence")
+            else CONFIG["job_timeout_seconds"]
+        )
         try:
             with (directory / "worker.log").open("w") as log:
                 PROCESS = subprocess.Popen(
@@ -207,7 +215,7 @@ def worker():
                 )
                 while PROCESS.poll() is None and not STOP.wait(1):
                     if (
-                        time.monotonic() - started > CONFIG["job_timeout_seconds"]
+                        time.monotonic() - started > timeout
                         or row(job["id"])["status"] == "cancelled"
                     ):
                         break
@@ -273,6 +281,13 @@ class Generate(BaseModel):
     aspect: Literal["square", "landscape", "portrait", "source"] = "square"
     preserve_appearance: bool = False
     seconds: int = Field(3, ge=1, le=120)
+    sequence: bool = False
+    scene_count: int = Field(0, ge=0, le=100)
+    scenes: list[Annotated[str, Field(min_length=3, max_length=700)]] = Field(
+        default_factory=list, max_length=8
+    )
+    transition: Literal["cut", "fade"] = "cut"
+    continuity: Literal["scenes", "continue"] = "scenes"
     video_reference: str = Field("", max_length=2000)
     speech_text: str = Field("", max_length=1500)
     speech_language: Literal[
@@ -333,8 +348,48 @@ def create(request: Generate, authorization: str = Header(default="")):
     for kind, requested in (("speech", request.speech_text), ("music", request.music_prompt)):
         if requested and not health()["models"].get(kind, False):
             raise HTTPException(503, "The requested audio model is unavailable on this worker")
+    if request.sequence:
+        settings = CONFIG.get("video_sequence")
+        if not settings:
+            raise HTTPException(503, "Video composition is unavailable on this worker")
+        if request.kind != "video" or request.video_reference:
+            raise HTTPException(
+                422, "Composition creates a new video, not a soundtrack-only update"
+            )
+        if not 2 <= len(request.scenes) <= settings["max_scenes"] or request.scene_count != len(
+            request.scenes
+        ):
+            raise HTTPException(422, "A prepared scene plan is required")
+        if request.seconds > settings["max_seconds"]:
+            raise HTTPException(
+                422,
+                f"Composed films support at most {settings['max_seconds']} seconds; no shortened film was generated",
+            )
+        from video_sequence import plan_frames
+
+        video_spec = CONFIG[model_kind("video", bool(request.images), CONFIG)]
+        try:
+            plan_frames(
+                request.seconds,
+                len(request.scenes),
+                video_spec["fps"],
+                video_spec["max_seconds"],
+                request.transition,
+                settings["fade_seconds"],
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+        if request.continuity == "continue" and not health()["models"].get("video_image"):
+            raise HTTPException(503, "Continuation requires the image-to-video model")
+    elif request.scenes or request.scene_count > 1:
+        raise HTTPException(422, "Multiple scenes require video composition")
     selected_kind = model_kind(request.kind, bool(request.images), CONFIG)
-    if request.kind == "video" and request.seconds > CONFIG[selected_kind].get("max_seconds", 5):
+    if (
+        request.kind == "video"
+        and not request.sequence
+        and not reference
+        and request.seconds > CONFIG[selected_kind].get("max_seconds", 5)
+    ):
         raise HTTPException(
             422,
             f"This video profile supports at most {CONFIG[selected_kind].get('max_seconds', 5)} seconds. The requested duration was not shortened.",
@@ -454,6 +509,10 @@ def view(ident: str, expires: int, key: str):
         detail = (
             f"Step {step.get('step', 0)} of {step.get('total', 0)}" if step.get("total") else ""
         )
+        if step.get("scene") and step.get("scenes"):
+            detail = f"Scene {int(step['scene'])} of {int(step['scenes'])}. " + detail
+        if step.get("stage") == "editing":
+            detail += " Assembling scenes and transitions."
         content = f"<h2>{label}</h2><p>{detail}</p><p>{html.escape(r['error'] or '')}</p>"
         if r["status"] not in ("failed", "cancelled"):
             content += '<meta http-equiv="refresh" content="5">'

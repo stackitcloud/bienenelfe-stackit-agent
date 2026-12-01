@@ -211,6 +211,19 @@ class MediaGeneration(Strict):
     reference_model: str | None = Field(None, max_length=200)
 
 
+class VideoComposition(Strict):
+    max_seconds: int = Field(60, ge=11, le=60)
+    max_scenes: int = Field(8, ge=2, le=8)
+    clip_seconds: int = Field(10, ge=1, le=10)
+    fade_seconds: float = Field(0.5, gt=0, le=1)
+
+    @model_validator(mode="after")
+    def valid_timing(self):
+        if self.fade_seconds >= self.clip_seconds:
+            raise ValueError("A fade must be shorter than a clip")
+        return self
+
+
 class Plugin(Strict):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
     kind: Literal[
@@ -220,6 +233,7 @@ class Plugin(Strict):
         "web_research",
         "image_generation",
         "video_generation",
+        "video_composition",
         "speech_generation",
         "music_generation",
         "image_analysis",
@@ -446,6 +460,12 @@ def load_bundle(path):
                 raise ValueError("Instruction plugin needs a prompt")
             if p.kind == "terraform":
                 options[p.id] = Terraform.model_validate(p.options)
+            if p.kind == "video_composition":
+                if not p.planning_prompt or not settings.prompts.media_prepare:
+                    raise ValueError(
+                        "Video composition requires scene and media preparation prompts"
+                    )
+                options[p.id] = VideoComposition.model_validate(p.options)
             if p.kind == "web_research":
                 options[p.id] = WebResearch.model_validate(p.options)
             if p.kind in (
@@ -511,6 +531,7 @@ def load_bundle(path):
             "web_research",
             "image_generation",
             "video_generation",
+            "video_composition",
             "speech_generation",
             "music_generation",
             "image_analysis",

@@ -122,7 +122,7 @@ class PreparationTests(unittest.IsolatedAsyncioTestCase):
             question="Movie",
             task="media",
             format="media",
-            media=[{"kind": "video", "prompt": "A bird flies", "seconds": 60}],
+            media=[{"kind": "video", "prompt": "A bird flies", "seconds": 120}],
         )
         with (
             config.bind(config.load_bundle(ROOT / "assistant")),
@@ -132,7 +132,7 @@ class PreparationTests(unittest.IsolatedAsyncioTestCase):
                 json.dumps(
                     {
                         "prompt": "A bird flies.",
-                        "seconds": 60,
+                        "seconds": 120,
                         "preserve_appearance": False,
                         **AUDIO_EMPTY,
                     }
@@ -140,7 +140,7 @@ class PreparationTests(unittest.IsolatedAsyncioTestCase):
                 {},
             )
             result = await prepare(None, route, [])
-        self.assertEqual(result.media[0].seconds, 60)
+        self.assertEqual(result.media[0].seconds, 120)
 
     async def test_video_audio_stays_one_operation_and_preserves_spoken_language(self):
         route = Route(

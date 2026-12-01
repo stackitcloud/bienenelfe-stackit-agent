@@ -57,6 +57,13 @@ async def main():
                     'Erzeuge ein 3 Sekunden langes Video im Querformat: Ein Segelboot auf ruhigem Wasser. Mit leiser Klaviermusik und deutscher Sprecherstimme: "Willkommen an Bord."',
                 ),
             ]
+        if "--sequence" in sys.argv:
+            cases = [
+                (
+                    "video_sequence",
+                    "Mache aus dem angehängten Bild einen 12-sekündigen Film im Querformat. Das Segelboot soll sich sanft auf dem Wasser bewegen. Mit weichen Übergängen und ruhiger Klaviermusik, ohne Sprecherstimme. Entscheide selbst, wie du den Film aufbaust.",
+                )
+            ]
         for kind, prompt in cases:
             if "--video-only" in sys.argv and not kind.startswith("video"):
                 continue
@@ -87,6 +94,17 @@ async def main():
             page.on("websocket", lambda ws: ws.on("framereceived", received))
             await page.goto(base + "/?models=STACKIT-Assistent")
             await page.locator("#chat-input").wait_for(timeout=30000)
+            if kind == "video_sequence":
+                fixture = Path(os.environ["MEDIA_TEST_IMAGE"])
+                async with page.expect_response(
+                    lambda response: (
+                        "/api/v1/files/" in response.url and response.request.method == "POST"
+                    ),
+                    timeout=30000,
+                ) as uploaded:
+                    await page.locator("input[type=file]").first.set_input_files(str(fixture))
+                assert (await uploaded.value).ok
+                await page.wait_for_timeout(1500)
             start = time.monotonic()
             await page.locator("#chat-input").fill(prompt)
             await page.locator("#chat-input").press("Enter")
@@ -188,6 +206,15 @@ async def main():
                 (OUT / (kind + "-job.json")).write_text(json.dumps(job))
                 if kind == "music":
                     assert abs(details["duration"] - 12) < 0.02
+                if kind == "video_sequence":
+                    assert job["result"]["sequence"] and job["result"]["scene_count"] == 2
+                    assert job["result"]["transition"] == "fade"
+                    assert job["result"]["has_audio"] and set(job["result"]["audio"]) == {"music"}
+                    assert abs(details["duration"] - 12) < 0.1
+                    assert details["width"] > details["height"]
+                    label = "Part" if job["result"]["continuity"] == "continue" else "Scene"
+                    assert any(f"{label} 1 of 2" in item.get("description", "") for item in status)
+                    assert any(f"{label} 2 of 2" in item.get("description", "") for item in status)
                 if kind == "video_audio":
                     assert job["result"]["has_audio"] and set(job["result"]["audio"]) == {
                         "speech",

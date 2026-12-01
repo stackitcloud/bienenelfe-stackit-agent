@@ -307,7 +307,7 @@ async def run(payload, backend, deadline=None):
 
             if snap.texts.get("media_prepare"):
                 counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
-            route = await prepare(client, route, messages)
+            route = await prepare(client, route, messages, trace=trace)
             # Preparation can add requested speech/music to a video. Select the
             # final components against the profile before restricting this turn.
             plugins, source_ids, rejected = selection(route)

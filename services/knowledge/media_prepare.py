@@ -1,8 +1,10 @@
 """Prepare selected media and soundtracks separately from capability selection."""
 
 import json
+import math
+from typing import Annotated, Literal
 import re
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 import runtime_config as config
 from progress import report
 from routing import SpeechLanguage, SpeechVoice
@@ -10,6 +12,14 @@ from routing import SpeechLanguage, SpeechVoice
 
 class PreparedMedia(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    aspect: Literal["square", "landscape", "portrait", "source"] | None = None
+    sequence: bool | None = None
+    scene_count: int | None = Field(None, ge=0, le=100)
+    transition: Literal["cut", "fade"] | None = None
+    continuity: Literal["scenes", "continue"] | None = Field(
+        None,
+        description="Use continue only when the user explicitly requests one continuous shot. A fade or soft transition between distinct scenes still uses scenes.",
+    )
     prompt: str = Field(min_length=3, max_length=2500)
     seconds: int = Field(ge=1, le=86400)
     preserve_appearance: bool = Field(
@@ -46,7 +56,13 @@ def explicit_duration(messages, uses_history):
     return None
 
 
-async def prepare(client, route, messages):
+def scene_requirements(spec, options):
+    overlap = options.fade_seconds if spec.transition == "fade" else 0
+    minimum = max(2, math.ceil((spec.seconds - overlap) / (options.clip_seconds - overlap)))
+    return (spec.scene_count if spec.scene_count > 1 else minimum), minimum
+
+
+async def prepare(client, route, messages, trace=None):
     from orchestrator import llm
 
     instruction = config.current().texts.get("media_prepare")
@@ -82,8 +98,64 @@ async def prepare(client, route, messages):
             schema=PreparedMedia.model_json_schema(),
         )
         value = PreparedMedia.model_validate_json(raw)
-        updates = value.model_dump()
+        updates = value.model_dump(exclude_none=True)
         if spec.kind in ("video", "music") and duration is not None:
             updates["seconds"] = duration
-        items.append(spec.model_copy(update=updates))
+        spec = spec.model_copy(update=updates)
+        if spec.kind != "video" or spec.use_video:
+            spec = spec.model_copy(update={"sequence": False, "scene_count": 0, "scenes": []})
+        if (
+            spec.kind == "video"
+            and not spec.use_video
+            and (spec.sequence or spec.seconds > 10 or spec.scene_count > 1)
+        ):
+            spec = spec.model_copy(update={"sequence": True})
+            options = config.options("video_composition")
+            if options and spec.seconds <= options.max_seconds:
+                count, minimum = scene_requirements(spec, options)
+                if minimum <= count <= min(options.max_scenes, spec.seconds):
+                    plugin = config.capability("video_composition")
+                    instruction = config.current().plugin_texts[plugin.id + ":planning"]
+                    storyboard = create_model(
+                        "Storyboard",
+                        __config__=ConfigDict(extra="forbid"),
+                        scenes=(
+                            list[Annotated[str, Field(min_length=3, max_length=400)]],
+                            Field(min_length=count, max_length=count),
+                        ),
+                    )
+                    await report(
+                        "media",
+                        state="I am planning the scenes, transitions and shared soundtrack.",
+                    )
+                    scenes = []
+                    for attempt in range(2):
+                        if trace is not None:
+                            trace["counts"]["planning_calls"] += 1
+                            trace["limits"]["planning_calls"] += 1
+                        prompt = instruction
+                        if attempt:
+                            prompt += "\nThe previous plan was incomplete. Return a complete JSON object with exactly the required number of short scene descriptions. Use one or two concise sentences per scene."
+                        raw, _ = await llm(
+                            client,
+                            [
+                                {"role": "system", "content": prompt},
+                                *messages,
+                                {
+                                    "role": "user",
+                                    "content": json.dumps(
+                                        {"operation": spec.model_dump(), "required_scenes": count}
+                                    ),
+                                },
+                            ],
+                            stage="planning",
+                            schema=storyboard.model_json_schema(),
+                        )
+                        try:
+                            scenes = storyboard.model_validate_json(raw).scenes
+                            break
+                        except ValidationError:
+                            continue
+                    spec = spec.model_copy(update={"scenes": scenes, "scene_count": count})
+        items.append(spec)
     return route.model_copy(update={"media": items})

@@ -41,6 +41,26 @@ SpeechVoice = Literal[
 class MediaRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["image", "video", "analysis", "speech", "music"]
+    sequence: bool = Field(
+        False,
+        description="Create one edited film from multiple clips. True for videos longer than ten seconds or explicitly requested multiple scenes; false for soundtrack-only reuse.",
+    )
+    scene_count: int = Field(
+        0,
+        ge=0,
+        le=100,
+        description="Explicitly requested number of scenes, or zero to plan automatically. Never reduce a requested count to fit limits.",
+    )
+    transition: Literal["cut", "fade"] = "cut"
+    continuity: Literal["scenes", "continue"] = Field(
+        "scenes",
+        description="scenes uses a shared original image when supplied; continue uses the preceding clip final frame to continue the shot, without guaranteeing identity or motion continuity.",
+    )
+    scenes: list[str] = Field(
+        default_factory=list,
+        max_length=8,
+        description="Prepared scene descriptions; leave empty during initial routing.",
+    )
     use_image: bool = Field(
         False,
         description="Use the most recent uploaded or generated image as input. Required for analysis, editing and image-to-video. False for new independent generation.",
@@ -151,6 +171,13 @@ def selection(route):
             "image_analysis" if item.kind == "analysis" else item.kind + "_generation"
             for item in route.media
         }
+        if any(
+            item.kind == "video"
+            and not item.use_video
+            and (item.sequence or item.seconds > 10 or item.scene_count > 1)
+            for item in route.media
+        ):
+            kinds.add("video_composition")
         if any(item.speech_text for item in route.media):
             kinds.add("speech_generation")
         if any(item.music_prompt for item in route.media):

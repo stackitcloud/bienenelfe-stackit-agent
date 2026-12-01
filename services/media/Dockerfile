@@ -11,6 +11,6 @@ FROM audio-runtime AS runtime
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY models*.yaml download.py worker.py app.py image_inputs.py model_config.py quantized_video.py pipeline.py audio_worker.py audio_mix.py ./
+COPY models*.yaml download.py worker.py app.py image_inputs.py model_config.py quantized_video.py pipeline.py audio_worker.py audio_mix.py video_sequence.py ./
 ENV HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8093", "--no-access-log"]

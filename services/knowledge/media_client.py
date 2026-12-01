@@ -29,11 +29,36 @@ async def generate(payload, route, trace, backend):
     async with httpx.AsyncClient(timeout=15) as client:
         try:
             for spec in route.media:
-                if spec.kind == "video" and spec.seconds > 10:
-                    parts.append(
-                        f"You requested {spec.seconds} seconds. This worker supports videos up to 10 seconds. Please choose a shorter duration; no shortened video was generated."
-                    )
-                    continue
+                sequence = (
+                    spec.kind == "video"
+                    and not spec.use_video
+                    and (spec.sequence or spec.seconds > 10 or spec.scene_count > 1)
+                )
+                if sequence:
+                    from media_prepare import scene_requirements
+
+                    options = config.options("video_composition")
+                    if not options:
+                        parts.append(
+                            "The video composition extension is disabled for this profile; no shortened film was generated."
+                        )
+                        continue
+                    count, minimum = scene_requirements(spec, options)
+                    if spec.seconds > options.max_seconds:
+                        parts.append(
+                            f"Composed films currently support up to {options.max_seconds} seconds. The requested duration was not shortened."
+                        )
+                        continue
+                    if not minimum <= count <= min(options.max_scenes, spec.seconds):
+                        parts.append(
+                            "The requested scene count cannot fit this duration and transition within the configured limits. Please choose a different duration or scene count; no partial film was generated."
+                        )
+                        continue
+                    if len(spec.scenes) != count:
+                        parts.append(
+                            "The scene plan could not be completed. Please retry the film request; no video generation was started."
+                        )
+                        continue
                 capability = config.capability(
                     "image_analysis" if spec.kind == "analysis" else spec.kind + "_generation"
                 )
@@ -70,7 +95,9 @@ async def generate(payload, route, trace, backend):
                     continue
                 await report(
                     "media",
-                    state="I am starting image analysis."
+                    state=f"I am creating your {spec.seconds}-second film from {len(spec.scenes)} scenes, then assembling the final video."
+                    if sequence
+                    else "I am starting image analysis."
                     if spec.kind == "analysis"
                     else "I am starting image generation."
                     if spec.kind == "image"
@@ -122,12 +149,16 @@ async def generate(payload, route, trace, backend):
                         "speech_generating": "I am generating the spoken audio.",
                         "music_loading": "I am loading the music model.",
                         "music_generating": "I am generating the music.",
+                        "editing": "I am assembling the scenes and transitions into the finished film.",
                         "mixing": "I am balancing the audio tracks and assembling the final file.",
                         "saving": "I am saving the generated media.",
                         "finished": "Generation is finishing.",
                     }.get(stage, "The media is being generated.")
                     if total and stage == "denoising":
                         state = f"Generating media: step {step} of {total}."
+                    if progress.get("scene") and progress.get("scenes"):
+                        label = "Part" if spec.continuity == "continue" else "Scene"
+                        state = f"{label} {progress['scene']} of {progress['scenes']}: " + state
                     if state != last:
                         await report("media", state=state)
                         last = state

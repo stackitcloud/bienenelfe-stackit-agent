@@ -66,6 +66,28 @@ class MediaTests(unittest.TestCase):
                 self.assertEqual(saved["seconds"], seconds)
             self.assertEqual(self.create(kind="video", seconds=11).status_code, 422)
 
+    def test_composition_is_bounded_and_requires_a_complete_scene_plan(self):
+        settings = {"max_seconds": 60, "max_scenes": 8, "fade_seconds": 0.5}
+        payload = dict(
+            kind="video",
+            sequence=True,
+            scene_count=2,
+            scenes=["A bird flies left", "A bird flies right"],
+            seconds=12,
+            transition="fade",
+        )
+        self.assertEqual(self.create(**payload).status_code, 503)
+        with (
+            patch.dict(app.CONFIG, {"video_sequence": settings}),
+            patch.dict(app.CONFIG["video"], {"max_seconds": 10}),
+        ):
+            self.assertEqual(self.create(**payload).status_code, 202)
+            self.assertEqual(self.create(**{**payload, "seconds": 61}).status_code, 422)
+            self.assertEqual(self.create(**{**payload, "scene_count": 3}).status_code, 422)
+            self.assertEqual(self.create(**{**payload, "seconds": 30}).status_code, 422)
+            self.assertEqual(self.create(**{**payload, "kind": "image"}).status_code, 422)
+            self.assertEqual(self.create(**{**payload, "sequence": False}).status_code, 422)
+
     def test_queue_bound(self):
         for i in range(3):
             self.assertEqual(self.create().status_code, 202)

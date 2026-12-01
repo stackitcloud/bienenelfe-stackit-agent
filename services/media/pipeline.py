@@ -17,7 +17,15 @@ def run(directory):
     video = job["kind"] == "video"
     meta = {}
     if job["kind"] in ("image", "video", "analysis"):
-        if job.get("video_reference"):
+        if job.get("sequence"):
+            from video_sequence import run_sequence
+
+            meta = run_sequence(directory, job, settings)
+            if not sound:
+                (directory / "silent.mp4").rename(directory / "result.mp4")
+                (directory / "result.json").write_text(json.dumps(meta))
+                return
+        elif job.get("video_reference"):
             meta = json.loads((directory / "reference.json").read_text())
         else:
             subprocess.run([sys.executable, "/app/worker.py", str(directory)], check=True)

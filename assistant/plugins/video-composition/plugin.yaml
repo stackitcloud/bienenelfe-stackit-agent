@@ -1,0 +1,16 @@
+id: video-composition
+kind: video_composition
+enabled: true
+requires: [video-generation]
+description: >-
+  Create one longer edited film up to 60 seconds by automatically planning and generating
+  short scenes and assembling them. Users describe the final film; no manual clip workflow
+  is needed. Optional scene counts, cuts, soft fades and continuation from the previous
+  frame are supported. Can include one continuous narration/music track. Not for merely
+  writing a storyboard. Face and motion continuity are best-effort, never guaranteed.
+planning_prompt: planning.md
+options:
+  max_seconds: 60
+  max_scenes: 8
+  clip_seconds: 10
+  fade_seconds: 0.5

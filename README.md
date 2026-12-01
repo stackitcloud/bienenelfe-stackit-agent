@@ -51,6 +51,7 @@ Checks run locally without cloud credentials, model downloads or GPU access. Dep
 - [Chat API](docs/api.md)
 - [Images and videos](docs/media.md)
 - [Speech, music and video soundtracks](docs/audio.md)
+- [Longer films and automatic editing](docs/video-composition.md)
 - [Operations](docs/operations.md)
 - [Secrets, state and recovery](docs/security.md)
 - [Contributing](CONTRIBUTING.md)

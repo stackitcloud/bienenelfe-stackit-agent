@@ -21,7 +21,7 @@ Narration is voice-over, not lip-synchronized speech by people in the video. Aud
 |---|---|---|
 | Speech | Qwen3-TTS 12Hz 1.7B CustomVoice | 1,500 text characters; at most 120 seconds of generated speech |
 | Music and singing | ACE-Step 1.5 XL SFT, 4B DiT, 32 steps | 1–120 seconds of exported audio; default 30 |
-| Video with soundtrack | Existing Wan pipeline, followed by Qwen3-TTS and/or ACE-Step | Existing video limit of 10 seconds |
+| Video with soundtrack | Existing Wan pipeline, followed by Qwen3-TTS and/or ACE-Step | 10 seconds per clip; composed films up to 60 seconds |
 
 Speech follows the supplied text and language; its natural duration is reported, not forced to the nominal video/music duration. Supported speech languages include German and English. Built-in voices include Ryan and Aiden (male), Vivian and Serena (female); pronunciation and delivery still require listening checks. Music lyrics are separate from spoken narration; empty lyrics request instrumental music.
 
@@ -76,3 +76,5 @@ Measured on the dedicated single-L40S worker, with the pinned revisions above:
 Times are observations, not latency guarantees; queueing and cold caches add time. GPU figures report PyTorch allocation rather than total device usage. A separate local speech-recognition probe recovered the German test sentence nearly verbatim. This is a wording check, not a listening assessment or a guarantee of pronunciation, musical quality or lyrical accuracy. Operator listening remains necessary for publication-quality output.
 
 The composite UI probe validates duration, audio components, playback and follow-up reuse. It does not certify visual composition: the test requested landscape, but the planner selected a square video. Creative and format adherence still need review; this audio integration does not eliminate existing planner mistakes.
+
+For a longer film with one continuous soundtrack, use the [video-composition extension](video-composition.md). Its scene planning and editing happen automatically before audio generation.
