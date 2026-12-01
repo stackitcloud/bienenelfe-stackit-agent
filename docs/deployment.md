@@ -68,6 +68,8 @@ Only HTTP/HTTPS are public application ports. SSH uses the configured operator a
 
 `scripts/install-media-host.sh` installs Ubuntu GPU drivers, Docker, Compose and NVIDIA Container Toolkit through cloud-init, resuming after reboot. It does not install Kolibri on the media GPU. Wait for `/var/lib/kolibri/media-host-ready`; inspect `/var/log/kolibri-media-install.log` through `scripts/ssh-media.sh` if necessary. The worker has no public IP. It shares the application network and accepts SSH and its private job API only from the application's NIC.
 
+Optionally set `media_dns_zone_id` to an existing project DNS zone ID. `infra/compute/dns.tf` then manages an A record named `kolibri-media` (override with `media_dns_label`) pointing at the private NIC, with a 300-second TTL. The zone itself remains unmanaged. The `media_dns_name` output exposes the resulting hostname. Even in a public DNS zone, this private address is reachable only through the project network or jump host; it does not create another public application endpoint.
+
 The access script reads worker outputs from the remote state and records `server_id` and `private_ip` in ignored `.local/media-deployment.json`. Prepare access and deploy:
 
 ```bash
