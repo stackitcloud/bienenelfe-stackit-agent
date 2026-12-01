@@ -52,3 +52,7 @@ Checks run locally without cloud credentials, model downloads or GPU access. Dep
 - [Operations](docs/operations.md)
 - [Secrets, state and recovery](docs/security.md)
 - [Contributing](CONTRIBUTING.md)
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
