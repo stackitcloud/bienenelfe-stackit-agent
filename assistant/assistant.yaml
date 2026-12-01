@@ -1,0 +1,163 @@
+schema_version: 2
+default_profile: STACKIT-Assistent
+backend_model: kolibri-1.1
+runtime:
+  context_tokens: 16384
+  safety_tokens: 256
+  deadline_seconds: 180
+  upstream_timeout_seconds: 75
+  source_poll_seconds: 30
+  source_retry_seconds: 3600
+  media_deadline_seconds: 1200
+limits:
+  queries: 4
+  knowledge_results: 6
+  final_sources: 12
+  generation_calls: 2
+  history_turns: 4
+  planning_tokens: 1800
+  knowledge_tokens: 3000
+  rewrite_tokens: 180
+  followup_queries: 2
+  repository_reads: 6
+  evidence_review: true
+retrieval:
+  semantic_min_score: 0.3
+  semantic_weight: 2.0
+  fusion_k: 20
+  semantic_candidates: 40
+  stop_words:
+  - a
+  - an
+  - and
+  - anfassen
+  - are
+  - auf
+  - bitte
+  - can
+  - das
+  - dem
+  - den
+  - der
+  - des
+  - die
+  - do
+  - du
+  - easily
+  - easy
+  - ein
+  - eine
+  - einfach
+  - es
+  - for
+  - für
+  - gibt
+  - how
+  - ich
+  - im
+  - in
+  - information
+  - informationen
+  - is
+  - ist
+  - kann
+  - können
+  - man
+  - mir
+  - mit
+  - muss
+  - möchte
+  - möglichst
+  - müssen
+  - nach
+  - need
+  - oder
+  - of
+  - ohne
+  - sie
+  - sind
+  - stackit
+  - suche
+  - suchen
+  - the
+  - to
+  - tool
+  - tools
+  - touch
+  - und
+  - von
+  - was
+  - welche
+  - welchen
+  - welcher
+  - what
+  - which
+  - wie
+  - without
+  - zeige
+  - zeigen
+  - zu
+  query_expansions:
+  - pattern: migrier|migrat|umzieh|umzug|relocat
+    terms:
+    - migration
+    - migrate
+    - migrieren
+    - relocate
+  - pattern: \bvm(?:s)?\b|virtuell|virtual.machine
+    terms:
+    - vm
+    - virtual
+    - virtuelle
+  - pattern: agentenlos|agentless|ohne.*(?:agent|anfassen|install)|without.*agent
+    terms:
+    - agentless
+    - agentenlos
+  - pattern: netzwerk|network
+    terms:
+    - network
+    - netzwerk
+  - pattern: berechtig|authent|identity
+    terms:
+    - authentication
+    - identity
+    - authentifizierung
+  - pattern: sicherungs|backup
+    terms:
+    - backup
+    - sicherung
+  excerpt_chars: 4500
+  document_chars: 64000
+  reranker:
+    enabled: true
+    candidates: 24
+    excerpt_chars: 2400
+    timeout_seconds: 12
+prompts:
+  planner: prompts/planner.md
+  answer: prompts/answer.md
+  repair: prompts/repair.md
+  request: prompts/request.md
+  edit: prompts/edit.md
+  history: prompts/history.md
+  history_ack: prompts/history-ack.md
+  search_queries: prompts/search-queries.md
+  research: prompts/research.md
+  research_plan: prompts/research-plan.md
+progress:
+  enabled: true
+  heartbeat_seconds: 15
+  messages:
+    accepted: I have received your request and am starting work.
+    planning: I am clarifying the task and selecting tools where needed.
+    retrieval: I am reading the specialist sources selected for this task.
+    web: I am researching the web and reading original sources.
+    evidence: I am preparing {count} sources for the answer.
+    generating: I am writing the answer and checking the prerequisites.
+    validating: I am validating the generated Terraform code with OpenTofu.
+    repairing: Validation reported issues; I am attempting a bounded correction.
+    waiting: 'Still working: {phase} Elapsed: {seconds} seconds.'
+    completed: Processing is complete.
+    draft: Processing is complete; the code is marked as a draft.
+    failed: Processing could not be completed.
+    media: '{state}'

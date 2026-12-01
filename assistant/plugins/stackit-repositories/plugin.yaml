@@ -1,0 +1,50 @@
+id: stackit-repositories
+kind: knowledge
+enabled: true
+sources:
+- id: terraform
+  kind: git
+  url: https://github.com/stackitcloud/terraform-provider-stackit
+  refresh_seconds: 3600
+  description: 'STACKIT Terraform provider: HCL resources, data sources, examples and Go implementation.'
+  entrypoints:
+  - README.md
+- id: cli
+  kind: git
+  url: https://github.com/stackitcloud/stackit-cli
+  refresh_seconds: 3600
+  description: 'STACKIT CLI: commands, flags, prerequisites and Go/Cobra implementation.'
+  entrypoints:
+  - docs/stackit.md
+- id: sdk-go
+  kind: git
+  url: https://github.com/stackitcloud/stackit-sdk-go
+  refresh_seconds: 3600
+  description: STACKIT Go SDK
+  entrypoints:
+  - README.md
+- id: sdk-python
+  kind: git
+  url: https://github.com/stackitcloud/stackit-sdk-python
+  refresh_seconds: 3600
+  description: STACKIT Python SDK
+  entrypoints:
+  - README.md
+- id: sdk-java
+  kind: git
+  url: https://github.com/stackitcloud/stackit-sdk-java
+  refresh_seconds: 3600
+  description: STACKIT Java SDK
+  entrypoints:
+  - README.md
+- id: landing-zone
+  kind: git
+  url: https://github.com/stackitcloud/stackit-landing-zone
+  refresh_seconds: 3600
+  description: 'STACKIT Landing Zone Accelerator: current Terraform modules, all platform services, configurator
+    and contribution.'
+  entrypoints:
+  - README.md
+  - src/main.tf
+description: Original sources for STACKIT CLI, SDKs, Terraform provider and Landing Zone Accelerator.
+  Read commands, parameters, implementation and contribution guidance.

@@ -1,0 +1,20 @@
+id: terraform
+kind: terraform
+enabled: true
+requires:
+- stackit-repositories
+prompt: policy.md
+options:
+  repository_source: terraform
+  provider_version: 0.123.0
+  resources: 7
+  data_sources: 3
+  tokens: 6500
+  read_lines: 300
+  excerpt_chars: 7000
+  repository_excerpt_chars: 1200
+  docs_excerpt_chars: 3500
+description: Generate or edit STACKIT Terraform/OpenTofu code and validate it offline. Only for STACKIT
+  HCL explicitly requested or established by relevant conversation context; not CLI, other programming
+  or general Terraform explanations.
+planning_prompt: planner.md

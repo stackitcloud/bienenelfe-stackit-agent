@@ -1,0 +1,11 @@
+{$WEB_DOMAIN} {
+    handle /media/* {
+        reverse_proxy media:8093
+    }
+    handle {
+        reverse_proxy webui:8080
+    }
+}
+http://:8080 {
+    reverse_proxy webui:8080
+}

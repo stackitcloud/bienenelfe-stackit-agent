@@ -1,0 +1,5 @@
+id: explain-terms
+kind: instructions
+enabled: false
+prompt: policy.md
+description: Explain technical terms in accessible language.

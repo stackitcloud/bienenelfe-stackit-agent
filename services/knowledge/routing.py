@@ -1,0 +1,301 @@
+"""Task-local tool discovery and bounded evidence acquisition.
+
+The model chooses from declarative descriptions; Python enforces availability,
+source isolation, finite work and real repository paths. No topic answer templates.
+"""
+
+import asyncio, json, re, subprocess
+from itertools import zip_longest
+from fastapi import HTTPException
+from urllib.parse import urlparse, unquote
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
+from attachments import text_content
+import runtime_config as config
+
+
+class Query(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: str
+    query: str = Field(min_length=1, max_length=500)
+
+
+class MediaRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["image", "video", "analysis"]
+    use_image: bool = Field(
+        False,
+        description="Use the most recent uploaded or generated image as input. Required for analysis, editing and image-to-video. False for new independent generation.",
+    )
+    prompt: str = Field(
+        min_length=3,
+        max_length=2500,
+        description="For analysis: the image question and requested answer language. For generation or editing: a faithful English visual description of the scene, changes and motion.",
+    )
+    aspect: Literal["square", "landscape", "portrait", "source"] = "square"
+    seconds: int = Field(
+        3,
+        ge=1,
+        le=5,
+        description="Video duration, from one to five seconds. Default three seconds.",
+    )
+
+
+class Route(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=6000)
+    task: Literal["general", "research", "terraform", "media"] = Field(
+        description="Use general only when no external specific facts are needed. Exact provider commands require research, including conversions from previous code."
+    )
+    format: Literal["prose", "cli", "hcl", "code", "media"] = Field(
+        description="Requested output: cli for lists or examples of CLI/shell commands; hcl for Terraform/OpenTofu code; code for other programming; prose for explanations or creative writing."
+    )
+    media: list[MediaRequest] = Field(
+        default_factory=list,
+        max_length=2,
+        description="For task=media supply at least one analysis, editing or generation request, including kind and prompt. Empty for other tasks.",
+    )
+    uses_history: bool = False
+    plugins: list[str] = Field(default_factory=list, max_length=20)
+    sources: list[str] = Field(default_factory=list, max_length=20)
+    requirements: list[str] = Field(default_factory=list, max_length=16)
+    queries: list[Query] = Field(default_factory=list, max_length=12)
+    web_queries: list[str] = Field(default_factory=list, max_length=6)
+    reason: str = Field(default="", max_length=2000)
+
+
+def catalog():
+    return [
+        {
+            "id": p.id,
+            "description": p.description or p.id,
+            "kind": p.kind,
+            "sources": [
+                {"id": s.id, "description": s.description or s.id} for s in p.sources if s.enabled
+            ],
+        }
+        for p in config.active_plugins().values()
+    ]
+
+
+def conversation(messages, turns):
+    """Keep actual roles and recent assistant referents, never tool/system instructions."""
+    out = []
+    for m in messages:
+        if m.get("role") not in ("user", "assistant"):
+            continue
+        value = text_content(m)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        value = (
+            re.split(r"\n\n(?:Sources consulted|Gelesene Quellen):", value, maxsplit=1)[0]
+            if m["role"] == "assistant"
+            else value
+        )
+        out.append({"role": m["role"], "content": value})
+    out = out[-turns * 2 :]
+    for m in out[:-1]:
+        m["content"] = m["content"][:6000]
+    return out
+
+
+def selection(route):
+    available = config.active_plugins()
+    available_sources = config.sources()
+    if route.task == "media":
+        kinds = {
+            "image_analysis" if item.kind == "analysis" else item.kind + "_generation"
+            for item in route.media
+        }
+        return sorted(p.id for p in available.values() if p.kind in kinds), [], []
+    requested_sources = {q.source for q in route.queries if q.source in available_sources}
+    web_plugin = next((p for p in available.values() if p.kind == "web_research"), None)
+    requested_web = bool(route.web_queries) or bool(
+        web_plugin and any(q.source == web_plugin.id for q in route.queries)
+    )
+    # Reconcile structured intent, not topic keywords: a requested read is research.
+    if route.task == "general" and (requested_sources or requested_web):
+        route.task = "research"
+    if route.task == "general":
+        return (
+            sorted(
+                k for k in route.plugins if k in available and available[k].kind == "instructions"
+            ),
+            [],
+            [],
+        )
+    chosen = set(route.plugins) & set(available)
+    # One canonical web capability; tolerate its ID in the shared query interface.
+    web = next((p for p in available.values() if p.kind == "web_research"), None)
+    if web:
+        for q in route.queries:
+            if q.source == web.id:
+                route.web_queries.append(q.query)
+        if route.web_queries:
+            chosen.add(web.id)
+    source_ids = (set(route.sources) | requested_sources) & set(available_sources)
+    if route.task == "terraform":
+        chosen.update(p.id for p in available.values() if p.kind == "terraform")
+    # Source selection activates its owning plugin, but never all its sibling sources.
+    chosen.update(p.id for p in available.values() if any(s.id in source_ids for s in p.sources))
+    if route.task != "terraform":
+        chosen = {k for k in chosen if available[k].kind != "terraform"}
+    elif route.format != "hcl":
+        raise ValueError("Terraform route must request HCL output")
+    for p in available.values():
+        if p.id in chosen and p.kind == "terraform":
+            source_ids.add(config.current().options[p.id].repository_source)
+    for _ in range(len(available)):
+        added = {dep for k in chosen for dep in available[k].requires if dep in available}
+        if added <= chosen:
+            break
+        chosen |= added
+    rejected = sorted(
+        (set(route.plugins) - set(available)) | (set(route.sources) - set(available_sources))
+    )
+    return sorted(chosen), sorted(source_ids), rejected
+
+
+def reference_path(source, url):
+    src = config.sources().get(source)
+    if not src or src.kind != "git" or not src.accepts(url):
+        return None
+    prefix = src.repository_url + "/blob/"
+    if not url.startswith(prefix):
+        return None
+    parts = urlparse(url).path.split("/blob/", 1)[-1].split("/", 1)
+    return unquote(parts[1]) if len(parts) == 2 else None
+
+
+class Evidence:
+    def __init__(self, backend, trace):
+        self.backend = backend
+        self.trace = trace
+        self.counts = trace["counts"]
+        self.results = []
+        self.candidates = {}
+        self.seen = set()
+        self.reads = set()
+        self.batches = []
+        self.read_results = []
+
+    def refresh(self):
+        balanced = [r for group in zip_longest(*self.batches) for r in group if r]
+        unique = {}
+        for row in [*self.read_results, *balanced]:
+            unique.setdefault(row["url"], row)
+        self.results = list(unique.values())
+
+    def add(self, rows):
+        self.batches.append(rows)
+        for r in rows:
+            source = r.get("source")
+            path = reference_path(source, r.get("url", ""))
+            if path:
+                self.candidates[(source, path)] = {
+                    "source": source,
+                    "path": path,
+                    "line": 1,
+                    "text": r.get("title", ""),
+                }
+        self.refresh()
+
+    async def bootstrap(self):
+        for source, src in config.sources().items():
+            if src.kind != "git":
+                continue
+            for path in src.entrypoints:
+                self.candidates[(source, path)] = {
+                    "source": source,
+                    "path": path,
+                    "line": 1,
+                    "text": "Configured repository entrypoint",
+                }
+                await self.read([{"source": source, "path": path, "start_line": 1}])
+
+    async def search(self, queries, limit, read_matches=False):
+        for raw in queries[:limit]:
+            q = Query.model_validate(raw) if isinstance(raw, dict) else raw
+            key = (q.source, q.query.strip()[:200])
+            if q.source not in config.sources() or key in self.seen:
+                continue
+            self.seen.add(key)
+            self.counts["index_searches"] += 1
+            found = await asyncio.to_thread(
+                self.backend.search,
+                key[1],
+                q.source,
+                config.current().settings.limits.knowledge_results,
+                [key[1]],
+            )
+            self.add(found)
+            if q.source in self.backend.REPOS:
+                self.counts["repository_searches"] += 1
+                try:
+                    hits = await asyncio.to_thread(
+                        self.backend.repo_search, q.source, key[1], "Bearer " + self.backend.TOKEN
+                    )
+                except (HTTPException, OSError, subprocess.SubprocessError) as exc:
+                    self.trace.setdefault("tool_errors", []).append(
+                        {
+                            "operation": "repository_search",
+                            "source": q.source,
+                            "error": type(exc).__name__,
+                        }
+                    )
+                    continue
+                for hit in hits[:6]:
+                    self.candidates[(q.source, hit["path"])] = {"source": q.source, **hit}
+                if read_matches and hits:
+                    await self.read(
+                        [
+                            {
+                                "source": q.source,
+                                "path": hits[0]["path"],
+                                "start_line": max(1, int(hits[0]["line"]) - 30),
+                            }
+                        ]
+                    )
+
+    async def read(self, requests):
+        limit = config.current().settings.limits.repository_reads
+        for req in requests[:limit]:
+            key = (req.get("source"), req.get("path"))
+            start = req.get("start_line", 1)
+            if not isinstance(start, int) or start < 1:
+                continue
+            if key not in self.candidates or (*key, start) in self.reads:
+                continue
+            if self.counts["repository_reads"] >= limit:
+                break
+            self.reads.add((*key, start))
+            self.counts["repository_reads"] += 1
+            try:
+                item = await asyncio.to_thread(
+                    self.backend.repo_file, *key, start, start + 299, "Bearer " + self.backend.TOKEN
+                )
+            except (HTTPException, OSError, subprocess.SubprocessError) as exc:
+                self.trace.setdefault("tool_errors", []).append(
+                    {
+                        "operation": "repository_read",
+                        "source": key[0],
+                        "path": key[1],
+                        "error": type(exc).__name__,
+                    }
+                )
+                continue
+            item.update(source=key[0], title=key[1], text=item.pop("content"))
+            self.read_results.insert(0, item)
+            self.refresh()
+
+    def envelope(self):
+        # Retain source identities and snippets separately from discovery hints.
+        rows = list({r["url"]: r for r in self.results}.values())[:12]
+        return {
+            "sources": [
+                {"url": r["url"], "title": r.get("title"), "text": r.get("text", "")[:2000]}
+                for r in rows
+            ],
+            "repository_candidates": list(self.candidates.values())[-40:],
+            "executed_queries": [{"source": s, "query": q} for s, q in sorted(self.seen)],
+        }

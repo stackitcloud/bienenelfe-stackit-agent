@@ -1,0 +1,40 @@
+# Credentials and deployment-specific configuration
+credentials*.json
+.local/
+.tools/
+.env
+.secrets/
+*.tfvars
+*.tfvars.json
+*.backend.hcl
+infra/foundation/deployment.json
+
+# OpenTofu state and local provider caches
+.terraform/
+*.tfstate*
+*.tfplan
+crash.log
+services/validator/tofu
+services/validator/plugins/
+
+# Python and tooling
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# Private data and generated artifacts
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite*
+*.log
+evaluation/results/
+outputs/
+*.zip
+*.tgz
+*.tar.gz
+*.bak
+*.backup

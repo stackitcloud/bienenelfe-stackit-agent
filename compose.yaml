@@ -1,0 +1,210 @@
+name: kolibri
+services:
+  kolibri:
+    image: "kolibri-llama:${LLAMA_COMMIT:-5f4d222898ddb12cf581edf1b7e841d80e0b2e17}"
+    container_name: kolibri
+    restart: unless-stopped
+    init: true
+    gpus: all
+    shm_size: 8g
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /var/lib/kolibri:/models:ro
+    command:
+      - --model
+      - /models/Kolibri-1.1-Q4_K_M.gguf
+      - --alias
+      - kolibri-1.1
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --webui
+      - --cors-origins
+      - "${KOLIBRI_CORS_ORIGINS:-localhost}"
+      - --n-gpu-layers
+      - "999"
+      - --split-mode
+      - layer
+      - --tensor-split
+      - "1,1"
+      - --ctx-size
+      - "16384"
+      - --parallel
+      - "1"
+      - --temp
+      - "1.0"
+      - --top-p
+      - "0.99"
+      - --top-k
+      - "128"
+    healthcheck:
+      test:
+        - CMD
+        - /venv/bin/python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read()"
+      interval: 10s
+      timeout: 6s
+      start_period: 30s
+      retries: 18
+  validator:
+    build: ./services/validator
+    restart: unless-stopped
+    read_only: true
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=256m,mode=1777"]
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    networks: [validation]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8092/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  knowledge:
+    build: ./services/knowledge
+    environment:
+      ASSISTANT_CONFIG_DIR: /config
+    networks: [default, validation]
+    restart: unless-stopped
+    env_file: ./.secrets/knowledge.env
+    volumes:
+      - knowledge_data:/data
+      - ./assistant:/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8090/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  media:
+    build: ./services/media
+    restart: unless-stopped
+    env_file: ./.secrets/media.env
+    environment:
+      MEDIA_PUBLIC_BASE_URL: https://${WEB_DOMAIN}
+      HF_HUB_OFFLINE: "1"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    volumes:
+      - media_models:/models:ro
+      - media_data:/data
+    mem_limit: 48g
+    cpus: 8
+    pids_limit: 256
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,json; assert json.load(urllib.request.urlopen('http://localhost:8093/health'))['status']=='ok'"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+  semantic:
+    image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+    restart: unless-stopped
+    entrypoint: ["python", "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8091"]
+    working_dir: /semantic
+    env_file: ./.secrets/knowledge.env
+    environment:
+      TOKENIZERS_PARALLELISM: "false"
+    volumes:
+      - ./services/semantic:/semantic:ro
+      - knowledge_data:/data:ro
+      - semantic_data:/vectors
+    mem_limit: 3g
+    cpus: 6
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8091/health')"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+  search:
+    image: docker.io/searxng/searxng@sha256:cf1291dbfb8f21585ebbaeb2665d5ecd10431c62cbbcf6503301f362a9c3f6db
+    restart: unless-stopped
+    volumes:
+      - ./.secrets/search-settings.yml:/etc/searxng/settings.yml:ro
+  webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+    restart: unless-stopped
+    env_file: ./.secrets/webui.env
+    environment:
+      WEBUI_URL: https://${WEB_DOMAIN}
+      WEBUI_NAME: STACKIT Kolibri
+      DEFAULT_LOCALE: en-US
+      ENABLE_COMMUNITY_SHARING: "false"
+      DEFAULT_PROMPT_SUGGESTIONS: '[{"title": ["PIM catalog", "Look up a GPU SKU"], "content": "Use PIM to list the SKU ID and technical specifications of n2.28d.g2 in EU01. Cite your sources."}, {"title": ["Framework", "Start contributing"], "content": "How can I contribute to the STACKIT Cloud Framework? Explain setup and contribution steps with sources."}, {"title": ["Landing Zone", "Understand the configurator"], "content": "How do the STACKIT Landing Zone Accelerator, configurator and runner work together? Include sources."}, {"title": ["Web research", "Find current information"], "content": "Research current public news about STACKIT on the web and link your sources."}]'
+      CORS_ALLOW_ORIGIN: https://${WEB_DOMAIN}
+      ENABLE_SIGNUP: "false"
+      DEFAULT_USER_ROLE: pending
+      ENABLE_PERSISTENT_CONFIG: "false"
+      ENABLE_OLLAMA_API: "false"
+      OPENAI_API_BASE_URL: http://knowledge:8090/v1
+      DEFAULT_MODELS: STACKIT-Assistent
+      TASK_MODEL_EXTERNAL: Kolibri-1.1
+      ENABLE_SEARCH_QUERY_GENERATION: "false"
+      WEB_SEARCH_CONCURRENT_REQUESTS: "3"
+      ENABLE_WEB_SEARCH: "false"
+      WEB_SEARCH_ENGINE: searxng
+      SEARXNG_QUERY_URL: http://search:8080/search?q=<query>&format=json
+      WEB_SEARCH_RESULT_COUNT: "5"
+      ENABLE_CODE_EXECUTION: "false"
+      ENABLE_CODE_INTERPRETER: "false"
+      ENABLE_IMAGE_GENERATION: "false"
+      AIOHTTP_CLIENT_TIMEOUT: "1800"
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+    volumes:
+      - webui_data:/app/backend/data
+    ports:
+      - "127.0.0.1:3000:8080"
+    depends_on:
+      knowledge:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 15s
+      timeout: 5s
+      start_period: 120s
+      retries: 20
+  gateway:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    environment:
+      WEB_DOMAIN: "${WEB_DOMAIN:?Set WEB_DOMAIN in the private .env file before starting Compose}"
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      webui:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  media_models:
+  media_data:
+  semantic_data:
+  knowledge_data:
+  webui_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  validation:
+    internal: true

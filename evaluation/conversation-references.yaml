@@ -1,0 +1,970 @@
+schema_version: 1
+note: Public source snapshots for evaluation only; not loaded as assistant instructions.
+documents:
+- id: cli-server-create-doc
+  repository: stackitcloud/stackit-cli
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  path: docs/stackit_server_create.md
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit_server_create.md
+  text: "## stackit server create\n\nCreates a server\n\n### Synopsis\n\nCreates a\
+    \ server.\n\n```\nstackit server create [flags]\n```\n\n### Examples\n\n```\n\
+    \  Create a server with a boot volume with source type image\n  $ stackit server\
+    \ create --machine-type g2i.1 --name server1 --network-id yyy --boot-volume-source-id\
+    \ xxx --boot-volume-source-type image --boot-volume-size 64\n\n  Create a server\
+    \ with a boot volume from an existing volume\n  $ stackit server create --machine-type\
+    \ g2i.1 --name server1 --network-id yyy --boot-volume-source-id xxx --boot-volume-source-type\
+    \ volume\n\n  Create a server with a keypair\n  $ stackit server create --machine-type\
+    \ g2i.1 --name server1 --network-id yyy --boot-volume-source-id xxx --boot-volume-source-type\
+    \ image --boot-volume-size 64 --keypair-name example\n\n  Create a server with\
+    \ a network interface\n  $ stackit server create --machine-type g2i.1 --name server1\
+    \ --boot-volume-source-id xxx --boot-volume-source-type image --boot-volume-size\
+    \ 64 --network-interface-ids yyy\n\n  Create a server with an attached volume\n\
+    \  $ stackit server create --machine-type g2i.1 --name server1 --network-id yyy\
+    \ --boot-volume-source-id xxx --boot-volume-source-type image --boot-volume-size\
+    \ 64 --volumes zzz\n\n  Create a server with user data (cloud-init)\n  $ stackit\
+    \ server create --machine-type g2i.1 --name server1 --network-id yyy --boot-volume-source-id\
+    \ xxx --boot-volume-source-type image --boot-volume-size 64 --user-data @path/to/file.yaml\n\
+    \n  Create a server with provisioned agent\n  $ stackit server create --machine-type\
+    \ g2i.1 --name server1 --network-id yyy --boot-volume-source-id xxx --boot-volume-source-type\
+    \ image --boot-volume-size 64 --agent-provisioning-policy ALWAYS\n```\n\n### Options\n\
+    \n```\n      --affinity-group string                            The affinity group\
+    \ the server is assigned to\n      --agent-provisioning-policy string        \
+    \         Whether to provision an agent on server creation, (one of: [ALWAYS,\
+    \ NEVER, INHERIT]) (default \"INHERIT\")\n      --availability-zone string   \
+    \                      The availability zone of the server\n      --boot-volume-delete-on-termination[=true|false]\
+    \   Delete the volume during the termination of the server. Defaults to false\n\
+    \      --boot-volume-performance-class string             Boot volume performance\
+    \ class\n      --boot-volume-size int                             The size of\
+    \ the boot volume in GB. Must be provided when 'boot-volume-source-type' is 'image'\n\
+    \      --boot-volume-source-id string                     ID of the source object\
+    \ of boot volume. It can be either an image or volume ID\n      --boot-volume-source-type\
+    \ string                   Type of the source object of boot volume. It can be\
+    \ either  'image' or 'volume'\n  -h, --help[=true|false]                     \
+    \           Help for \"stackit server create\"\n      --keypair-name string  \
+    \                            The name of the SSH keypair used during the server\
+    \ creation\n      --labels stringToString                            Labels are\
+    \ key-value string pairs which can be attached to a server. E.g. '--labels key1=value1,key2=value2,...'\
+    \ (default [])\n      --machine-type string                              Name\
+    \ of the type of the machine for the server. Possible values are documented in\
+    \ https://docs.stackit.cloud/products/compute-engine/server/basics/machine-types/\n\
+    \  -n, --name string                                      Server name\n      --network-id\
+    \ string                                ID of the network for the initial networking\
+    \ setup for the server creation\n      --network-interface-ids strings       \
+    \             List of network interface IDs for the initial networking setup for\
+    \ the server creation\n      --security-groups strings                       \
+    \   The initial security groups for the server creation\n      --service-account-emails\
+    \ strings                   List of the service account mails\n      --user-data\
+    \ string                                 User data that is passed via cloud-init\
+    \ to the server\n      --volumes strings                                  The\
+    \ list of volumes attached to the server\n```\n\n### Options inherited from parent\
+    \ commands\n\n```\n  -y, --assume-yes[=true|false]   If set, skips all confirmation\
+    \ prompts\n      --async[=true|false]        If set, runs the command asynchronously\n\
+    \  -o, --output-format string      Output format, (one of: [json, pretty, none,\
+    \ yaml])\n  -p, --project-id string         Project ID\n      --region string\
+    \             Target region for region-specific requests\n      --verbosity string\
+    \          Verbosity of the CLI, (one of: [debug, info, warning, error]) (default\
+    \ \"info\")\n```\n\n### SEE ALSO\n\n* [stackit server](./stackit_server.md)\t\
+    \ - Provides functionality for servers\n\n"
+  sha256: 13f5318c148a6517f2d967f12f0c75ed1c7c76c65e17a76d938b59cc02ef66f2
+- id: cli-server-create-source
+  repository: stackitcloud/stackit-cli
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  path: internal/cmd/server/create/create.go
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/internal/cmd/server/create/create.go
+  text: "package create\n\nimport (\n\t\"context\"\n\t\"encoding/base64\"\n\t\"fmt\"\
+    \n\n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/types\"\n\n\tiaas \"\
+    github.com/stackitcloud/stackit-sdk-go/services/iaas/v2api\"\n\t\"github.com/stackitcloud/stackit-sdk-go/services/iaas/v2api/wait\"\
+    \n\n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/args\"\n\tcliErr \"github.com/stackitcloud/stackit-cli/internal/pkg/errors\"\
+    \n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/examples\"\n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/flags\"\
+    \n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/globalflags\"\n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/print\"\
+    \n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/projectname\"\n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/services/iaas/client\"\
+    \n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/spinner\"\n\t\"github.com/stackitcloud/stackit-cli/internal/pkg/utils\"\
+    \n\n\t\"github.com/spf13/cobra\"\n)\n\nconst (\n\tnameFlag                   \
+    \       = \"name\"\n\tmachineTypeFlag                   = \"machine-type\"\n\t\
+    affinityGroupFlag                 = \"affinity-group\"\n\tavailabilityZoneFlag\
+    \              = \"availability-zone\"\n\tbootVolumeSourceIdFlag            =\
+    \ \"boot-volume-source-id\"\n\tbootVolumeSourceTypeFlag          = \"boot-volume-source-type\"\
+    \n\tbootVolumeSizeFlag                = \"boot-volume-size\"\n\tbootVolumePerformanceClassFlag\
+    \    = \"boot-volume-performance-class\"\n\tbootVolumeDeleteOnTerminationFlag\
+    \ = \"boot-volume-delete-on-termination\"\n\timageIdFlag                     \
+    \  = \"image-id\"\n\tkeypairNameFlag                   = \"keypair-name\"\n\t\
+    labelFlag                         = \"labels\"\n\tnetworkIdFlag              \
+    \       = \"network-id\"\n\tnetworkInterfaceIdsFlag           = \"network-interface-ids\"\
+    \n\tsecurityGroupsFlag                = \"security-groups\"\n\tserviceAccountEmailsFlag\
+    \          = \"service-account-emails\"\n\tuserDataFlag                      =\
+    \ \"user-data\"\n\tvolumesFlag                       = \"volumes\"\n)\n\nvar agentProvisioningPolicyFlag\
+    \ = flags.StringEnumFlag(\n\t\"agent-provisioning-policy\",\n\t[]string{\"ALWAYS\"\
+    , \"NEVER\", \"INHERIT\"},\n\t\"Whether to provision an agent on server creation,\"\
+    ,\n\tflags.StringEnumDefaultValue(\"INHERIT\"),\n)\n\ntype inputModel struct {\n\
+    \t*globalflags.GlobalFlagModel\n\tName                          string\n\tMachineType\
+    \                   string\n\tAffinityGroup                 *string\n\tAvailabilityZone\
+    \              *string\n\tAgentProvisioningPolicy       *string\n\tBootVolumeSourceId\
+    \            string\n\tBootVolumeSourceType          string\n\tBootVolumeSize\
+    \                *int64\n\tBootVolumePerformanceClass    *string\n\tBootVolumeDeleteOnTermination\
+    \ *bool\n\tImageId                       *string\n\tKeypairName              \
+    \     *string\n\tLabels                        map[string]any\n\tNetworkId   \
+    \                  *string\n\tNetworkInterfaceIds           []string\n\tSecurityGroups\
+    \                []string\n\tServiceAccountMails           []string\n\tUserData\
+    \                      *string\n\tVolumes                       []string\n}\n\n\
+    func NewCmd(params *types.CmdParams) *cobra.Command {\n\tcmd := &cobra.Command{\n\
+    \t\tUse:   \"create\",\n\t\tShort: \"Creates a server\",\n\t\tLong:  \"Creates\
+    \ a server.\",\n\t\tArgs:  args.NoArgs,\n\t\tExample: examples.Build(\n\t\t\t\
+    examples.NewExample(\n\t\t\t\t`Create a server with a boot volume with source\
+    \ type image`,\n\t\t\t\t`$ stackit server create --machine-type g2i.1 --name server1\
+    \ --network-id yyy --boot-volume-source-id xxx --boot-volume-source-type image\
+    \ --boot-volume-size 64`,\n\t\t\t),\n\t\t\texamples.NewExample(\n\t\t\t\t`Create\
+    \ a server with a boot volume from an existing volume`,\n\t\t\t\t`$ stackit server\
+    \ create --machine-type g2i.1 --name server1 --network-id yyy --boot-volume-source-id\
+    \ xxx --boot-volume-source-type volume`,\n\t\t\t),\n\t\t\texamples.NewExample(\n\
+    \t\t\t\t`Create a server with a keypair`,\n\t\t\t\t`$ stackit server create --machine-type\
+    \ g2i.1 --name server1 --network-id yyy --boot-volume-source-id xxx --boot-volume-source-type\
+    \ image --boot-volume-size 64 --keypair-name example`,\n\t\t\t),\n\t\t\texamples.NewExample(\n\
+    \t\t\t\t`Create a server with a network interface`,\n\t\t\t\t`$ stackit server\
+    \ create --machine-type g2i.1 --name server1 --boot-volume-source-id xxx --boot-volume-source-type\
+    \ image --boot-volume-size 64 --network-interface-ids yyy`,\n\t\t\t),\n\t\t\t\
+    examples.NewExample(\n\t\t\t\t`Create a server with an attached volume`,\n\t\t\
+    \t\t`$ stackit server create --machine-type g2i.1 --name server1 --network-id\
+    \ yyy --boot-volume-source-id xxx --boot-volume-source-type image --boot-volume-size\
+    \ 64 --volumes zzz`,\n\t\t\t),\n\t\t\texamples.NewExample(\n\t\t\t\t`Create a\
+    \ server with user data (cloud-init)`,\n\t\t\t\t`$ stackit server create --machine-type\
+    \ g2i.1 --name server1 --network-id yyy --boot-volume-source-id xxx --boot-volume-source-type\
+    \ image --boot-volume-size 64 --user-data @path/to/file.yaml`,\n\t\t\t),\n\t\t\
+    \texamples.NewExample(\n\t\t\t\t`Create a server with provisioned agent`,\n\t\t\
+    \t\t`$ stackit server create --machine-type g2i.1 --name server1 --network-id\
+    \ yyy --boot-volume-source-id xxx --boot-volume-source-type image --boot-volume-size\
+    \ 64 --agent-provisioning-policy ALWAYS`,\n\t\t\t),\n\t\t),\n\t\tRunE: func(cmd\
+    \ *cobra.Command, args []string) error {\n\t\t\tctx := context.Background()\n\n\
+    \t\t\tmodel, err := parseInput(params.Printer, cmd, args)\n\t\t\tif err != nil\
+    \ {\n\t\t\t\treturn err\n\t\t\t}\n\n\t\t\t// Configure API client\n\t\t\tapiClient,\
+    \ err := client.ConfigureClient(params.Printer, params.CliVersion)\n\t\t\tif err\
+    \ != nil {\n\t\t\t\treturn err\n\t\t\t}\n\n\t\t\tprojectLabel, err := projectname.GetProjectName(ctx,\
+    \ params.Printer, params.CliVersion, cmd)\n\t\t\tif err != nil {\n\t\t\t\tparams.Printer.Debug(print.ErrorLevel,\
+    \ \"get project name: %v\", err)\n\n\t\t\t\tprojectLabel = model.ProjectId\n\t\
+    \t\t}\n\n\t\t\tprompt := fmt.Sprintf(\"Are you sure you want to create a server\
+    \ for project %q?\", projectLabel)\n\n\t\t\terr = params.Printer.PromptForConfirmation(prompt)\n\
+    \t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\n\t\t\t// Call API\n\t\t\t\
+    req := buildRequest(ctx, model, apiClient)\n\n\t\t\tresp, err := req.Execute()\n\
+    \t\t\tif err != nil {\n\t\t\t\treturn fmt.Errorf(\"create server : %w\", err)\n\
+    \t\t\t}\n\n\t\t\tserverId := *resp.Id\n\n\t\t\t// Wait for async operation, if\
+    \ async mode not enabled\n\t\t\tif !model.Async {\n\t\t\t\terr := spinner.Run(params.Printer,\
+    \ \"Creating server\", func() error {\n\t\t\t\t\t_, err = wait.CreateServerWaitHandler(ctx,\
+    \ apiClient.DefaultAPI, model.ProjectId, model.Region, serverId).WaitWithContext(ctx)\n\
+    \t\t\t\t\treturn err\n\t\t\t\t})\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn fmt.Errorf(\"\
+    wait for server creation: %w\", err)\n\t\t\t\t}\n\t\t\t}\n\n\t\t\treturn outputResult(params.Printer,\
+    \ model.OutputFormat, model.Async, projectLabel, resp)\n\t\t},\n\t}\n\tconfigureFlags(cmd)\n\
+    \n\treturn cmd\n}\n\nfunc configureFlags(cmd *cobra.Command) {\n\tagentProvisioningPolicyFlag.Register(cmd.Flags())\n\
+    \tcmd.Flags().StringP(nameFlag, \"n\", \"\", \"Server name\")\n\tcmd.Flags().String(machineTypeFlag,\
+    \ \"\", \"Name of the type of the machine for the server. Possible values are\
+    \ documented in https://docs.stackit.cloud/products/compute-engine/server/basics/machine-types/\"\
+    )\n\tcmd.Flags().String(affinityGroupFlag, \"\", \"The affinity group the server\
+    \ is assigned to\")\n\tcmd.Flags().String(availabilityZoneFlag, \"\", \"The availability\
+    \ zone of the server\")\n\tcmd.Flags().String(bootVolumeSourceIdFlag, \"\", \"\
+    ID of the source object of boot volume. It can be either an image or volume ID\"\
+    )\n\tcmd.Flags().String(bootVolumeSourceTypeFlag, \"\", \"Type of the source object\
+    \ of boot volume. It can be either  'image' or 'volume'\")\n\tcmd.Flags().Int64(bootVolumeSizeFlag,\
+    \ 0, \"The size of the boot volume in GB. Must be provided when 'boot-volume-source-type'\
+    \ is 'image'\")\n\tcmd.Flags().String(bootVolumePerformanceClassFlag, \"\", \"\
+    Boot volume performance class\")\n\tcmd.Flags().Bool(bootVolumeDeleteOnTerminationFlag,\
+    \ false, \"Delete the volume during the termination of the server. Defaults to\
+    \ false\")\n\tcmd.Flags().String(imageIdFlag, \"\", \"The image ID to be used\
+    \ for an ephemeral disk on the server. Either 'image-id' or 'boot-volume-...'\
+    \ flags are required\")\n\tcmd.Flags().String(keypairNameFlag, \"\", \"The name\
+    \ of the SSH keypair used during the server creation\")\n\tcmd.Flags().StringToString(labelFlag,\
+    \ nil, \"Labels are key-value string pairs which can be attached to a server.\
+    \ E.g. '--labels key1=value1,key2=value2,...'\")\n\tcmd.Flags().String(networkIdFlag,\
+    \ \"\", \"ID of the network for the initial networking setup for the server creation\"\
+    )\n\tcmd.Flags().StringSlice(networkInterfaceIdsFlag, []string{}, \"List of network\
+    \ interface IDs for the initial networking setup for the server creation\")\n\t\
+    cmd.Flags().StringSlice(securityGroupsFlag, []string{}, \"The initial security\
+    \ groups for the server creation\")\n\tcmd.Flags().StringSlice(serviceAccountEmailsFlag,\
+    \ []string{}, \"List of the service account mails\")\n\tcmd.Flags().Var(flags.ReadFromFileFlag(),\
+    \ userDataFlag, \"User data that is passed via cloud-init to the server\")\n\t\
+    cmd.Flags().StringSlice(volumesFlag, []string{}, \"The list of volumes attached\
+    \ to the server\")\n\n\terr := flags.MarkFlagsRequired(cmd, nameFlag, machineTypeFlag)\n\
+    \tcmd.MarkFlagsMutuallyExclusive(imageIdFlag, bootVolumeSourceIdFlag)\n\tcmd.MarkFlagsMutuallyExclusive(imageIdFlag,\
+    \ bootVolumeSourceTypeFlag)\n\tcmd.MarkFlagsMutuallyExclusive(networkIdFlag, networkInterfaceIdsFlag)\n\
+    \tcmd.MarkFlagsOneRequired(networkIdFlag, networkInterfaceIdsFlag)\n\n\t// hide\
+    \ image-id flag from help command to prevent users from using it alone which leads\
+    \ to errors, because it works only with small images\n\t// instead of using image-id\
+    \ alone, boot-volume flags can be used with type image\n\tcobra.CheckErr(cmd.Flags().MarkHidden(imageIdFlag))\n\
+    \n\tcobra.CheckErr(err)\n}\n\nfunc parseInput(p *print.Printer, cmd *cobra.Command,\
+    \ _ []string) (*inputModel, error) {\n\tglobalFlags := globalflags.Parse(p, cmd)\n\
+    \tif globalFlags.ProjectId == \"\" {\n\t\treturn nil, &cliErr.ProjectIdError{}\n\
+    \t}\n\n\tbootVolumeSourceId := flags.FlagToStringPointer(p, cmd, bootVolumeSourceIdFlag)\n\
+    \tbootVolumeSourceType := flags.FlagToStringPointer(p, cmd, bootVolumeSourceTypeFlag)\n\
+    \tbootVolumeSize := flags.FlagToInt64Pointer(p, cmd, bootVolumeSizeFlag)\n\timageId\
+    \ := flags.FlagToStringPointer(p, cmd, imageIdFlag)\n\n\tif imageId == nil &&\
+    \ bootVolumeSourceId == nil && bootVolumeSourceType == nil {\n\t\treturn nil,\
+    \ &cliErr.ServerCreateMissingFlagsError{\n\t\t\tCmd: cmd,\n\t\t}\n\t}\n\n\tif\
+    \ imageId == nil {\n\t\terr := flags.MarkFlagsRequired(cmd, bootVolumeSourceIdFlag,\
+    \ bootVolumeSourceTypeFlag)\n\t\tcobra.CheckErr(err)\n\t}\n\n\tif bootVolumeSourceId\
+    \ != nil && bootVolumeSourceType == nil {\n\t\terr := cmd.MarkFlagRequired(bootVolumeSourceTypeFlag)\n\
+    \t\tcobra.CheckErr(err)\n\n\t\treturn nil, &cliErr.ServerCreateMissingVolumeTypeError{\n\
+    \t\t\tCmd: cmd,\n\t\t}\n\t}\n\n\tif bootVolumeSourceType != nil {\n\t\tif bootVolumeSourceId\
+    \ == nil {\n\t\t\terr := cmd.MarkFlagRequired(bootVolumeSourceIdFlag)\n\t\t\t\
+    cobra.CheckErr(err)\n\n\t\t\treturn nil, &cliErr.ServerCreateMissingVolumeIdError{\n\
+    \t\t\t\tCmd: cmd,\n\t\t\t}\n\t\t}\n\n\t\tif *bootVolumeSourceType == \"image\"\
+    \ && bootVolumeSize == nil {\n\t\t\terr := cmd.MarkFlagRequired(bootVolumeSizeFlag)\n\
+    \t\t\tcobra.CheckErr(err)\n\n\t\t\treturn nil, &cliErr.ServerCreateError{\n\t\t\
+    \t\tCmd: cmd,\n\t\t\t}\n\t\t}\n\t}\n\n\tif bootVolumeSourceId == nil && bootVolumeSourceType\
+    \ == nil {\n\t\terr := cmd.MarkFlagRequired(imageIdFlag)\n\t\tcobra.CheckErr(err)\n\
+    \t}\n\n\tmodel := inputModel{\n\t\tGlobalFlagModel:               globalFlags,\n\
+    \t\tName:                          flags.FlagToStringValue(p, cmd, nameFlag),\n\
+    \t\tMachineType:                   flags.FlagToStringValue(p, cmd, machineTypeFlag),\n\
+    \t\tAffinityGroup:                 flags.FlagToStringPointer(p, cmd, affinityGroupFlag),\n\
+    \t\tAvailabilityZone:              flags.FlagToStringPointer(p, cmd, availabilityZoneFlag),\n\
+    \t\tAgentProvisioningPolicy:       agentProvisioningPolicyFlag.Ptr(),\n\t\tBootVolumeSourceId:\
+    \            flags.FlagToStringValue(p, cmd, bootVolumeSourceIdFlag),\n\t\tBootVolumeSourceType:\
+    \          flags.FlagToStringValue(p, cmd, bootVolumeSourceTypeFlag),\n\t\tBootVolumeSize:\
+    \                flags.FlagToInt64Pointer(p, cmd, bootVolumeSizeFlag),\n\t\tBootVolumePerformanceClass:\
+    \    flags.FlagToStringPointer(p, cmd, bootVolumePerformanceClassFlag),\n\t\t\
+    BootVolumeDeleteOnTermination: flags.FlagToBoolPointer(p, cmd, bootVolumeDeleteOnTerminationFlag),\n\
+    \t\tImageId:                       flags.FlagToStringPointer(p, cmd, imageIdFlag),\n\
+    \t\tKeypairName:                   flags.FlagToStringPointer(p, cmd, keypairNameFlag),\n\
+    \t\tLabels:                        flags.FlagToStringToAny(p, cmd, labelFlag),\n\
+    \t\tNetworkId:                     flags.FlagToStringPointer(p, cmd, networkIdFlag),\n\
+    \t\tNetworkInterfaceIds:           flags.FlagToStringSliceValue(p, cmd, networkInterfaceIdsFlag),\n\
+    \t\tSecurityGroups:                flags.FlagToStringSliceValue(p, cmd, securityGroupsFlag),\n\
+    \t\tServiceAccountMails:           flags.FlagToStringSliceValue(p, cmd, serviceAccountEmailsFlag),\n\
+    \t\tUserData:                      flags.FlagToStringPointer(p, cmd, userDataFlag),\n\
+    \t\tVolumes:                       flags.FlagToStringSliceValue(p, cmd, volumesFlag),\n\
+    \t}\n\n\tp.DebugInputModel(model)\n\n\treturn &model, nil\n}\n\nfunc buildRequest(ctx\
+    \ context.Context, model *inputModel, apiClient *iaas.APIClient) iaas.ApiCreateServerRequest\
+    \ {\n\treq := apiClient.DefaultAPI.CreateServer(ctx, model.ProjectId, model.Region)\n\
+    \n\tvar userData *string\n\tif model.UserData != nil {\n\t\tuserData = utils.Ptr(base64.StdEncoding.EncodeToString([]byte(*model.UserData)))\n\
+    \t}\n\n\tpayload := iaas.CreateServerPayload{\n\t\tName:             model.Name,\n\
+    \t\tMachineType:      model.MachineType,\n\t\tAffinityGroup:    model.AffinityGroup,\n\
+    \t\tAvailabilityZone: model.AvailabilityZone,\n\n\t\tImageId:             model.ImageId,\n\
+    \t\tKeypairName:         model.KeypairName,\n\t\tSecurityGroups:      model.SecurityGroups,\n\
+    \t\tServiceAccountMails: model.ServiceAccountMails,\n\t\tUserData:           \
+    \ userData,\n\t\tVolumes:             model.Volumes,\n\t\tLabels:            \
+    \  model.Labels,\n\t}\n\n\tif model.AgentProvisioningPolicy != nil {\n\t\tswitch\
+    \ *model.AgentProvisioningPolicy {\n\t\tcase \"ALWAYS\":\n\t\t\tpayload.Agent\
+    \ = &iaas.ServerAgent{Provisioned: utils.Ptr(true)}\n\t\tcase \"NEVER\":\n\t\t\
+    \tpayload.Agent = &iaas.ServerAgent{Provisioned: utils.Ptr(false)}\n\t\t}\n\t\
+    }\n\n\tif model.BootVolumePerformanceClass != nil || model.BootVolumeSize != nil\
+    \ || model.BootVolumeDeleteOnTermination != nil || (model.BootVolumeSourceId !=\
+    \ \"\" && model.BootVolumeSourceType != \"\") {\n\t\tpayload.BootVolume = &iaas.BootVolume{\n\
+    \t\t\tPerformanceClass:    model.BootVolumePerformanceClass,\n\t\t\tSize:    \
+    \            model.BootVolumeSize,\n\t\t\tDeleteOnTermination: model.BootVolumeDeleteOnTermination,\n\
+    \t\t\tSource: &iaas.BootVolumeSource{\n\t\t\t\tId:   model.BootVolumeSourceId,\n\
+    \t\t\t\tType: model.BootVolumeSourceType,\n\t\t\t},\n\t\t}\n\t}\n\n\tif model.NetworkInterfaceIds\
+    \ != nil || model.NetworkId != nil {\n\t\tpayload.Networking = iaas.CreateServerPayloadAllOfNetworking{}\n\
+    \n\t\tif model.NetworkInterfaceIds != nil {\n\t\t\tpayload.Networking.CreateServerNetworkingWithNics\
+    \ = &iaas.CreateServerNetworkingWithNics{\n\t\t\t\tNicIds: model.NetworkInterfaceIds,\n\
+    \t\t\t}\n\t\t}\n\n\t\tif model.NetworkId != nil {\n\t\t\tpayload.Networking.CreateServerNetworking\
+    \ = &iaas.CreateServerNetworking{\n\t\t\t\tNetworkId: model.NetworkId,\n\t\t\t\
+    }\n\t\t}\n\t}\n\n\treturn req.CreateServerPayload(payload)\n}\n\nfunc outputResult(p\
+    \ *print.Printer, outputFormat string, async bool, projectLabel string, server\
+    \ *iaas.Server) error {\n\tif server == nil {\n\t\treturn fmt.Errorf(\"server\
+    \ response is empty\")\n\t}\n\n\treturn p.OutputResult(outputFormat, server, func()\
+    \ error {\n\t\toperationState := \"Created\"\n\t\tif async {\n\t\t\toperationState\
+    \ = \"Triggered creation of\"\n\t\t}\n\n\t\tp.Outputf(\"%s server for project\
+    \ %q.\\nServer ID: %s\\n\", operationState, projectLabel, utils.PtrString(server.Id))\n\
+    \n\t\treturn nil\n\t})\n}\n"
+  sha256: 7725027a921c31dacab29320b96e4945c512059b9db59b995c5b7dd7de92d9ff
+- id: cli-network-create
+  repository: stackitcloud/stackit-cli
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  path: docs/stackit_network_create.md
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit_network_create.md
+  text: "## stackit network create\n\nCreates a network\n\n### Synopsis\n\nCreates\
+    \ a network.\n\n```\nstackit network create [flags]\n```\n\n### Examples\n\n```\n\
+    \  Create a network with name \"network-1\"\n  $ stackit network create --name\
+    \ network-1\n\n  Create a network with name \"network-1\" and a description\n\
+    \  $ stackit network create --name network-1 --description \"My network\"\n\n\
+    \  Create a non-routed network with name \"network-1\"\n  $ stackit network create\
+    \ --name network-1 --non-routed\n\n  Create a network with name \"network-1\"\
+    \ and no gateway\n  $ stackit network create --name network-1 --no-ipv4-gateway\n\
+    \n  Create a network with name \"network-1\" and labels \"key=value,key1=value1\"\
+    \n  $ stackit network create --name network-1 --labels key=value,key1=value1\n\
+    \n  Create an IPv4 network with name \"network-1\" with DNS name servers, a prefix\
+    \ and a gateway\n  $ stackit network create --name network-1 --non-routed --ipv4-dns-name-servers\
+    \ \"1.1.1.1,8.8.8.8,9.9.9.9\" --ipv4-prefix \"10.1.2.0/24\" --ipv4-gateway \"\
+    10.1.2.3\"\n\n  Create an IPv6 network with name \"network-1\" with DNS name servers,\
+    \ a prefix and a gateway\n  $ stackit network create --name network-1  --ipv6-dns-name-servers\
+    \ \"2001:4860:4860::8888,2001:4860:4860::8844\" --ipv6-prefix \"2001:4860:4860::8888\"\
+    \ --ipv6-gateway \"2001:4860:4860::8888\"\n\n  Create a network with name \"network-1\"\
+    \ and attach routing-table \"xxx\"\n  $ stackit network create --name network-1\
+    \ --routing-table-id xxx\n```\n\n### Options\n\n```\n      --description string\
+    \              Description of the network (up to 255 characters)\n  -h, --help[=true|false]\
+    \               Help for \"stackit network create\"\n      --ipv4-dns-name-servers\
+    \ strings   List of DNS name servers for IPv4. Nameservers cannot be defined for\
+    \ routed networks\n      --ipv4-gateway string             The IPv4 gateway of\
+    \ a network. If not specified, the first IP of the network will be assigned as\
+    \ the gateway\n      --ipv4-prefix string              The IPv4 prefix of the\
+    \ network (CIDR)\n      --ipv4-prefix-length int          The prefix length of\
+    \ the IPv4 network\n      --ipv6-dns-name-servers strings   List of DNS name servers\
+    \ for IPv6. Nameservers cannot be defined for routed networks\n      --ipv6-gateway\
+    \ string             The IPv6 gateway of a network. If not specified, the first\
+    \ IP of the network will be assigned as the gateway\n      --ipv6-prefix string\
+    \              The IPv6 prefix of the network (CIDR)\n      --ipv6-prefix-length\
+    \ int          The prefix length of the IPv6 network\n      --labels stringToString\
+    \           Labels are key-value string pairs which can be attached to a network.\
+    \ E.g. '--labels key1=value1,key2=value2,...' (default [])\n  -n, --name string\
+    \                     Network name\n      --no-ipv4-gateway[=true|false]    If\
+    \ set to true, the network doesn't have an IPv4 gateway\n      --no-ipv6-gateway[=true|false]\
+    \    If set to true, the network doesn't have an IPv6 gateway\n      --non-routed[=true|false]\
+    \         If set to true, the network is not routed and therefore not accessible\
+    \ from other networks\n      --routing-table-id string         The ID of the routing-table\
+    \ for the network\n```\n\n### Options inherited from parent commands\n\n```\n\
+    \  -y, --assume-yes[=true|false]   If set, skips all confirmation prompts\n  \
+    \    --async[=true|false]        If set, runs the command asynchronously\n  -o,\
+    \ --output-format string      Output format, (one of: [json, pretty, none, yaml])\n\
+    \  -p, --project-id string         Project ID\n      --region string         \
+    \    Target region for region-specific requests\n      --verbosity string    \
+    \      Verbosity of the CLI, (one of: [debug, info, warning, error]) (default\
+    \ \"info\")\n```\n\n### SEE ALSO\n\n* [stackit network](./stackit_network.md)\t\
+    \ - Provides functionality for networks\n\n"
+  sha256: 37fadf8062107180139995c15cee64aeac92b9c57f5bb212771d222de714fe65
+- id: cli-network-interface-create
+  repository: stackitcloud/stackit-cli
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  path: docs/stackit_network-interface_create.md
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit_network-interface_create.md
+  text: "## stackit network-interface create\n\nCreates a network interface\n\n###\
+    \ Synopsis\n\nCreates a network interface.\n\n```\nstackit network-interface create\
+    \ [flags]\n```\n\n### Examples\n\n```\n  Create a network interface for network\
+    \ with ID \"xxx\"\n  $ stackit network-interface create --network-id xxx\n\n \
+    \ Create a network interface with allowed addresses, labels, a name, security\
+    \ groups and nic security enabled for network with ID \"xxx\"\n  $ stackit network-interface\
+    \ create --network-id xxx --allowed-addresses \"1.1.1.1,8.8.8.8,9.9.9.9\" --labels\
+    \ key=value,key2=value2 --name NAME --security-groups \"UUID1,UUID2\" --nic-security\n\
+    ```\n\n### Options\n\n```\n      --allowed-addresses strings   List of allowed\
+    \ IPs\n  -h, --help[=true|false]           Help for \"stackit network-interface\
+    \ create\"\n  -i, --ipv4 string                 IPv4 address\n  -s, --ipv6 string\
+    \                 IPv6 address\n      --labels stringToString       Labels are\
+    \ key-value string pairs which can be attached to a network-interface. E.g. '--labels\
+    \ key1=value1,key2=value2,...' (default [])\n  -n, --name string             \
+    \    Network interface name\n      --network-id string           Network ID\n\
+    \  -b, --nic-security[=true|false]   If this is set to false, then no security\
+    \ groups will apply to this network interface. (default true)\n      --security-groups\
+    \ strings     List of security groups\n```\n\n### Options inherited from parent\
+    \ commands\n\n```\n  -y, --assume-yes[=true|false]   If set, skips all confirmation\
+    \ prompts\n      --async[=true|false]        If set, runs the command asynchronously\n\
+    \  -o, --output-format string      Output format, (one of: [json, pretty, none,\
+    \ yaml])\n  -p, --project-id string         Project ID\n      --region string\
+    \             Target region for region-specific requests\n      --verbosity string\
+    \          Verbosity of the CLI, (one of: [debug, info, warning, error]) (default\
+    \ \"info\")\n```\n\n### SEE ALSO\n\n* [stackit network-interface](./stackit_network-interface.md)\t\
+    \ - Provides functionality for network interfaces\n\n"
+  sha256: b71b3097e427466811f755d434a84a7df78f6d5d56790bc33e607dbe7a2d5009
+- id: accelerator-architecture
+  repository: stackitcloud/stackit-landing-zone
+  revision: 437bfe800d1c020a81797d35b5d0237220d4433e
+  path: docs/architecture.md
+  url: https://github.com/stackitcloud/stackit-landing-zone/blob/437bfe800d1c020a81797d35b5d0237220d4433e/docs/architecture.md
+  text: "# Architecture\n\n[English](architecture.md) | [Deutsch](architecture.de.md)\n\
+    \nThe [repository separation concept](repository-separation-concept.md) proposes\
+    \ a slimmer independently usable Accelerator and extraction of the Configurator.\
+    \ The repository move has not been implemented.\n\nThe [private runner concept](private-runner-concept.md)\
+    \ describes a proposed extension for private service APIs using STACKIT Git and\
+    \ VM runners in the SNA. It is not an implemented execution option.\n\nThis repository\
+    \ is a production-ready OpenTofu/Terraform framework for deploying a STACKIT Landing\
+    \ Zone. It provisions the complete cloud foundation, covering governance hierarchy,\
+    \ identity and access management, shared networking, optional firewall, DNS, secrets\
+    \ management, observability, and repeatable per-workload project templates.\n\n\
+    Everything is composed from six modules under `src/modules/` and wired together\
+    \ in `src/main.tf`. A single `terraform apply` with one of the complete reference\
+    \ configurations in `src/config/` stands up the full platform.\n\n## Two-Layer\
+    \ Model\n\n```\nOrganization\n├── Platform Landing Zone   ← managed by platform\
+    \ team, provisioned once\n│   ├── Management project  (automation, state, secrets,\
+    \ observability)\n│   ├── Connectivity project (network hub, firewall, DNS)\n\
+    │   └── DevOps project      (optional managed Git)\n└── Application Landing Zones\
+    \  ← one per workload/environment\n    ├── Corporate LZ        (attached to shared\
+    \ network, routed via firewall)\n    └── Public LZ           (standalone network,\
+    \ internet-facing)\n```\n\n**Platform Landing Zone** is the company-wide foundation.\
+    \ It is deployed once and owned by the platform team. It establishes the governance\
+    \ structure, shared network infrastructure, and automation tooling that all workloads\
+    \ build on.\n\n**Application Landing Zone** is instantiated once per workload\
+    \ and environment (e.g. `data-prod`, `api-staging`). Each instance is an isolated\
+    \ STACKIT project with pre-wired networking, RBAC, secrets, and storage: ready\
+    \ for a team to deploy into without any platform decisions left to make.\n\n##\
+    \ Modules\n\nAll modules live under `src/modules/`. The root `src/main.tf` calls\
+    \ them in dependency order.\n\n| Module | Folder in repo | What it builds |\n\
+    |---|---|---|\n| `governance` | `src/modules/governance/` | Resource manager folder\
+    \ hierarchy, org-level RBAC, custom roles |\n| `management` | `src/modules/management/`\
+    \ | Automation project: service account, Terraform state bucket, Secrets Manager,\
+    \ Observability |\n| `connectivity` | `src/modules/connectivity/` | Network hub:\
+    \ Network Area, WAN routing table, optional firewall VM, DNS zones |\n| `devops`\
+    \ | `src/modules/devops/` | Optional DevOps project with managed Git instance\
+    \ |\n| `landing-zone` | `src/modules/landing-zone/` | Per-workload project: network,\
+    \ RBAC, Secrets Manager, object storage, DNS child zone, routing |\n| `sandboxes`\
+    \ | `src/modules/sandboxes/` | Lightweight sandbox projects for experimentation\
+    \ |\n| `firewall-config` | `src/modules/firewall-config/` | Optional: rules, NAT\
+    \ and internet hardening pushed to the OPNsense appliance through its API |\n\n\
+    ### Governance\n\nBuilds the resource manager folder hierarchy under the root\
+    \ organization. Default folders:\n\n- **Platform**: parent for all platform projects\
+    \ (management, connectivity, devops)\n- **Landing Zones - Corporate**: parent\
+    \ for network-connected workload projects\n- **Landing Zones - Public**: parent\
+    \ for internet-facing workload projects\n- **Sandboxes**: parent for ephemeral\
+    \ sandbox projects\n\nAlso manages organization-level role assignments for owners\
+    \ (`organization_owners`) and read-only auditors (`organization_auditors`).\n\n\
+    Source: `src/modules/governance/`\n\n### Management\n\nProvisions the central\
+    \ automation project (`<company_code>-pltfm-mgmt-prod`). Contains:\n\n- **Service\
+    \ account**: used by CI/CD pipelines to run Terraform. Supports OIDC federation\
+    \ (e.g. GitHub Actions) so pipelines authenticate without long-lived keys.\n-\
+    \ **Object storage buckets**: one for Terraform remote state, one for general\
+    \ platform use.\n- **Secrets Manager instance**: stores platform secrets such\
+    \ as service account keys and credentials.\n- **Observability instance** (optional):\
+    \ centralized logs, metrics, and traces with configurable retention. Enabled via\
+    \ the `observability` variable.\n\n#### Audit coverage\n\nThe Logs ACL combines\
+    \ configured client networks with current public STACKIT networks from the native\
+    \ `stackit_public_ip_ranges` data source. These networks are broader than Telemetry\
+    \ Router egress alone; bearer-token authentication still applies. `audit_logs.router_egress_cidrs`\
+    \ accepts a reviewed non-empty IPv4 CIDR override for a narrower service allowance.\
+    \ An empty range feed blocks provisioning rather than creating an unreachable\
+    \ sink. This works with the Accelerator alone and needs no Configurator lookup.\
+    \ Changes require a reviewed Platform Plan/Apply; already deployed ACLs are not\
+    \ updated merely by saving configuration. See the [Telemetry Router networking\
+    \ FAQ](https://docs.stackit.cloud/products/logging-and-monitoring/telemetry-router/faq/).\n\
+    \nA Telemetry Link captures events of its own resource; an organization link does\n\
+    not cover child folders or projects. Existing `audit_logs` configurations retain\n\
+    that organization-only default. Set `audit_logs.managed_resources = true` to add\n\
+    links for management, connectivity, DevOps, platform Kubernetes, sandbox and\n\
+    concrete Application projects and all managed folders. This opt-in currently\n\
+    requires one shared platform region. Multi-region deployment is rejected rather\n\
+    than advertised as fully covered; public handoff targets are restricted to that\n\
+    region. Automatic coverage cannot be combined with explicit `link_scopes`,\nincluding\
+    \ an empty list.\n\nFolder links use Resource Manager folder UUIDs (`governance.folder_ids`),\
+    \ not\nthe readable container IDs used for project parents and platform handoffs.\n\
+    \nNew Application orders receive non-secret central router references through\
+    \ the\npublished platform contract. The central deployment identity creates their\
+    \ link\nand a separate ingestion token in the management project, after the Application\n\
+    resources exist. Workload defaults grant neither audit-link mutation nor access\n\
+    to central router credentials through project IAM. The Application State contains\n\
+    its ingestion token and must use a centrally protected backend that workload\n\
+    identities cannot read. Configuring project Owner rights or inherited\nprivileged\
+    \ grants remains a customer choice and can allow changing the link;\nthis is not\
+    \ an IAM deny policy. Keep privileged platform identities outside\nApplication\
+    \ projects. Link activation captures future events, not retroactive\nhistory from\
+    \ project creation.\n\nExisting orders remain unchanged. After opting in, review\
+    \ and Apply the platform\nPlan, bind its new contract, publish an approved platform\
+    \ upgrade path, and let\nthe requester create and review a fresh Plan/Apply for\
+    \ the same order and State.\nUse the new reviewed execution source; older native\
+    \ roots cannot implement the\nnew audit handoff. Existing explicit links keep\
+    \ their original State addresses.\nBefore enabling automatic coverage on projects/folders\
+    \ that already have links,\ninspect ownership and import the reviewed links into\
+    \ the new stable addresses;\nnever let two States own one resource. There is one\
+    \ link per resource and region.\nThe guided Application recovery supports importing\
+    \ an interrupted link and\nexplicitly revoking a lost ingestion token before a\
+    \ normal Plan/Apply creates a\nreplacement. Recovery never silently redirects\
+    \ an existing link.\n\nAfter infrastructure Apply, verify an actual project event\
+    \ in both Logs and the\nS3 archive and test allowed workload operations and denied\
+    \ audit mutations with\nthe actual Application identity. Offline Plans and Configurator\
+    \ deployment do\nnot establish these operational facts.\n\n#### Audit archive\
+    \ retention\n\n`audit_logs = null` (or omitting it) creates no audit routing,\
+    \ retention resources\nor archive bucket. Disabling an existing deployment plans\
+    \ deletion of its audit\nresources, including the archive bucket, without recreating\
+    \ an unlocked bucket.\nThe default and Terraform State buckets remain independent.\
+    \ The declared State\nmove from `audit_logs` to `audit_logs[0]` preserves an enabled\
+    \ legacy archive’s\nidentity. Enabling audit with `{}`\nuses the existing native\
+    \ defaults: `s3_object_lock = true` and\n`retention_days = 180`. A null nested\
+    \ `s3_object_lock` also uses `true`.\nSet `s3_object_lock = false` explicitly\
+    \ **before creating the archive** to opt\nout. The Configurator requires an explicit\
+    \ Object Lock decision instead of\nsilently accepting this native default.\n\n\
+    Object Lock creates the project compliance lock, enables bucket Object Lock and\n\
+    sets a GOVERNANCE default retention of 1–365 days. This preserves the historical\n\
+    protection defaults while audit logging is enabled.\nTurning the setting off later\
+    \ is not a supported reversal of bucket protection.\nReview the real Plan and\
+    \ existing retention before changing an installed archive;\nGOVERNANCE bypass\
+    \ rights and retained object versions affect deletion separately.\nNeither this\
+    \ mode nor an audit configuration is a compliance certification.\n\nSource: `src/modules/management/`\n\
+    \n#### Audit dashboard and upgrades\n\nWith `audit_logs` and central management\
+    \ `observability` enabled, the Telemetry\nRouter sends audits to **Observability\
+    \ and S3**. Without management Observability,\nit sends to **dedicated STACKIT\
+    \ Logs and S3**. Exactly one query store is deployed.\nOpen management Grafana\
+    \ → **Dashboards → STACKIT → Audit Logs Dashboard**, or use\nthe non-secret `audit_grafana_url`\
+    \ output. Start with **Last 24 hours** and all\nfilters; event delivery can lag.\
+    \ Resource UUIDs are structured metadata.\n\nThe route uses a dedicated technical\
+    \ Observability credential, with no Grafana\nadmin provisioning, browser session\
+    \ or Configurator runtime dependency. Choose a\nlogs-capable plan, such as `Observability-Starter-EU01`;\
+    \ Monitoring, Frontend and\nMetricsEndpoint are rejected with audit delivery.\
+    \ Observability retention/cost is\nindependent of `audit_logs.retention_days`,\
+    \ which controls the S3 archive and,\nonly without Observability, the fallback\
+    \ Logs store. `audit_logs.acl` applies to\nthe Logs fallback; `observability.acl`\
+    \ controls Observability clients. Both modes\nadd Router egress to the selected\
+    \ store's ACL and preserve configured clients.\n\n**Direct Dev migration:** retain\
+    \ the platform variables/backend, update the\nAccelerator source and review a\
+    \ fresh platform **Plan → Apply**. When Observability\nis configured, the plan\
+    \ removes the old dedicated Logs instance, its history,\nread/write tokens and\
+    \ destination, adds the Observability credential/destination,\nand updates the\
+    \ ACL and protected audit secret. This deliberately avoids a second\nquery store;\
+    \ no automatic historical replay or retention waiting period is provided.\nThe\
+    \ existing S3 archive, central Router, Telemetry Links and projects retain their\n\
+    identities. Review any unrelated source changes separately. No State move/import\n\
+    or individual order upgrade is needed for **already linked** projects. Unlinked\n\
+    projects still follow the normal platform/Application contract upgrade for coverage.\n\
+    In the Configurator, adopt the release containing this native source and prepare\n\
+    the saved platform configuration before its reviewed Plan/Apply; template\npublication\
+    \ alone does not migrate the platform. After Apply, generate a fresh\nharmless\
+    \ audit event and confirm it in the built-in dashboard. The old dedicated\nLogs\
+    \ URL/token no longer works after removal. The protected audit secret identifies\n\
+    the active backend and supplies the matching query URL/authentication.\n\nAudit-only\
+    \ platforms retain Logs/S3 without Grafana. Observability without audit\nkeeps\
+    \ its existing ACL behavior. This integration follows [STACKIT's audit guide](https://docs.stackit.cloud/products/logging-and-monitoring/observability/how-tos/push-audit-logs/).\n\
+    \n### Connectivity\n\nBuilds one network hub project per configured connectivity\
+    \ domain. Each corporate landing zone attaches explicitly to one domain. This\
+    \ is the most complex module.\n\n#### Network Area\n\nA STACKIT Network Area (SNA)\
+    \ defines a shared private IP address space at the organization level. Corporate\
+    \ landing zone networks created in the same SNA can reach each other over private\
+    \ IPs without additional peering.\n\nConfiguration drives the area's address plan:\n\
+    \n```hcl\nnetwork_area = {\n  ranges                = [\"10.0.0.0/16\"]   # total\
+    \ address space\n  transfer_network      = \"10.255.0.0/24\"   # internal STACKIT\
+    \ routing fabric\n  min_prefix_length     = 24                # smallest subnet\
+    \ a landing zone may request\n  max_prefix_length     = 28                # largest\
+    \ subnet a landing zone may request\n  default_prefix_length = 25            \
+    \   # default if landing zone doesn't specify\n}\n```\n\n#### Multiple Network\
+    \ Areas\n\n`connectivity.network_areas` creates multiple independent connectivity\
+    \ domains. It is a map keyed by stable, meaningful identifiers; keys may represent\
+    \ any business, security, tenant, connectivity, or regional boundary, such as\
+    \ `regulated`, `tenant_a`, `private_connectivity`, `eu01`, or `eu02`. They are\
+    \ not restricted to development and production environments.\n\nEach key creates\
+    \ its own SNA, connectivity project, WAN routing table, and DNS defaults. Corporate\
+    \ landing zones select their domain with `network_area_key`; DNS zones use `dns_zones.<zone>.network_area_key`.\
+    \ Platform Kubernetes uses `platform_kubernetes.<key>.network.network_area_key`.\
+    \ Connectivity projects are labeled with the SNA ID and the corresponding key,\
+    \ and the `*_by_area` outputs use the same keys.\n\nUse multiple SNAs only for\
+    \ a required private network boundary. Suitable reasons include regulatory separation,\
+    \ tenant isolation in a shared company-level STACKIT organization, and business\
+    \ units with independent ownership, address plans, or external connectivity requirements.\
+    \ See [the complete regulated/shared configuration](../src/config/hub-and-spoke-multi-area.tfvars),\
+    \ [the finance/research configuration](../src/config/hub-and-spoke-finance-research.tfvars),\
+    \ and [the tenant-isolation configuration](../src/config/hub-and-spoke-tenant-isolation.tfvars).\n\
+    \n#### Shared Services Across SNAs\n\nA STACKIT project can attach to exactly\
+    \ one SNA. A centrally operated private service, such as an internal Git platform,\
+    \ therefore cannot be directly attached to both a `prod` and a `nonprod` SNA.\
+    \ SNAs also have no shared private routing path.\n\nChoose multiple SNAs only\
+    \ when this constraint is intentional. Shared services must be public or SaaS\
+    \ services secured by IAM and network restrictions, be duplicated per SNA, or\
+    \ be connected through explicit external endpoints, such as site-to-site VPN over\
+    \ the internet. The latter adds operational and security responsibilities and\
+    \ must be designed and verified separately. A shared SNA with separate projects,\
+    \ IAM roles, and subnet allocations is usually the simpler choice when workloads\
+    \ need frequent private access to the same platform services.\n\nThe legacy `connectivity.network_area`\
+    \ input remains supported for single-area deployments and maps to the `default`\
+    \ key. Existing scalar connectivity outputs continue to reference that legacy\
+    \ default area.\n\n#### Multi-Region Deployments\n\nThe root module supports a\
+    \ single-stack topology in `eu01` and `eu02` through static STACKIT provider aliases.\
+    \ Each region receives its own connectivity hub, SNA, landing zones, and optional\
+    \ Platform Kubernetes cluster; select the region explicitly in the configuration.\
+    \ Provider aliases cannot be selected dynamically, so supporting another region\
+    \ requires a corresponding provider alias and regional module instances.\n\nRegional\
+    \ hubs remain isolated by default. Inter-region connectivity requires explicit\
+    \ external VPN endpoints and routes; it is not created by the multi-region scenario.\
+    \ See [the complete multi-region configuration](../src/config/hub-and-spoke-multi-region.tfvars).\n\
+    \n#### WAN Routing Table\n\nA routing table named `wan` is created with a single\
+    \ default route:\n\n```\n0.0.0.0/0 → internet\n```\n\nThis is the route for outgoing\
+    \ traffic used by the firewall´s wan network. Traffic exits directly to the internet\
+    \ via STACKIT's default gateway.\n\n#### DNS Zones\n\nOne or more DNS zones are\
+    \ created in the connectivity project and serve as the authoritative zones for\
+    \ the platform. Child zones are delegated to individual landing zones automatically.\
+    \ Subdomains are not allowed with domains provided by STACKIT like .stackit.run.\n\
+    \nExample: if the hub zone is `example-corp.stackit.run.`, a landing zone for\
+    \ the `data` workload in `prod` in region `eu01` gets a delegated child zone `data-prod-eu01-example-corp.stackit.run.`.\n\
+    \n#### Firewall VM (optional)\n\nWhen `connectivity.firewall` is set, a VM running\
+    \ OPNsense (provided as a `.qcow2` image) is deployed with two network interfaces:\n\
+    \n| Interface | STACKIT network | Purpose |\n|---|---|---|\n| `vtnet0` (WAN) |\
+    \ `wan_network`: attached to the WAN routing table | Outbound internet egress,\
+    \ assigned a static public IP |\n| `vtnet1` (LAN) | `lan_network`: a dedicated\
+    \ private subnet | Internal next-hop for all corporate landing zone traffic |\n\
+    \nThe firewall's LAN IP is exported as `firewall_next_hop_ip` and passed to every\
+    \ corporate landing zone so they can point their default route at it. Everything\
+    \ the platform sends outwards therefore crosses the appliance.\n\nBoth interfaces\
+    \ are DHCP clients and pick up the fixed addresses STACKIT assigns them. The image\
+    \ boots with almost no policy: only the two default `allow LAN to any` rules (IPv4\
+    \ and IPv6), no gateways, no static routes, no IPsec, and outbound NAT on `automatic`.\
+    \ It filters nothing until a policy is pushed.\n\n> [!WARNING]\n> After the first\
+    \ apply the web GUI answers on the public IP to the whole internet, and it still\
+    \ carries the `root` password shipped in the image, which is identical on every\
+    \ copy. Port 443 is open, 80 and 22 are not, and there is no security group in\
+    \ front of the WAN interface. Pushing the policy closes it, so do not leave a\
+    \ deployment sitting between the two applies — see [Configure OPNsense firewall](getting-started.md#configure-opnsense-firewall).\
+    \ Binding the GUI to the LAN interface only (**System → Settings → Administration\
+    \ → Listen Interfaces**) is the alternative that does not depend on the ruleset.\n\
+    \n#### High availability (optional)\n\nA single appliance is a single point of\
+    \ failure for every corporate landing zone: it is their default route. Setting\
+    \ `connectivity.firewall.ha` turns it into an active/passive CARP pair.\n\n| |\
+    \ Primary | Backup |\n|---|---|---|\n| Availability zone | `firewall.zone` | `firewall.ha.backup_zone`\
+    \ (must differ) |\n| LAN address | `.4` of `lan_network_range` | `.5` |\n| WAN\
+    \ address | `.4` of `wan_network_range` | `.5` |\n| Public IP | own, static |\
+    \ own, static |\n| CARP advskew | 0 (wins the election) | 100 |\n\nA CARP virtual\
+    \ IP on the LAN — `.6` of `lan_network_range` by default — replaces the primary's\
+    \ LAN address in the `firewall_next_hop_ip` output, so the landing zone routes\
+    \ point at the VIP instead of at a node. Failover moves the VIP to the surviving\
+    \ node in about a second and the routes never change.\n\n**CARP runs in unicast\
+    \ mode** (OPNsense >= 24.7). Not a preference: the STACKIT fabric delivers traffic\
+    \ *to* the CARP virtual MAC but drops advertisements sourced *from* it, so multicast\
+    \ CARP ends in a split brain. The module refuses to configure a node whose OPNsense\
+    \ has no unicast `peer` field.\n\nTwo things are pushed outside the OPNsense provider,\
+    \ because it only ever talks to the primary:\n\n- `modules/connectivity/scripts/configure-ha.sh`\
+    \ writes the node-local half into each appliance during apply: the CARP VIP, `advskew`,\
+    \ the pfsync peer, and the XMLRPC sync target. These are exactly the settings\
+    \ the config sync does not replicate. It authenticates with the appliance login,\
+    \ so it works on the backup, which has no API key and never needs one.\n- `modules/firewall-config/scripts/sync-ha-peer.sh`\
+    \ replicates the policy to the backup after every change. OPNsense's XMLRPC sync\
+    \ only fires on GUI saves, never on API writes, so without this the backup runs\
+    \ an empty ruleset and black-holes traffic the moment it becomes CARP master.\
+    \ A failover test without the policy sync measured an 86 second outage, against\
+    \ about one second with it.\n\nThe `fw_cluster` alias and the `allow-fw-carp`\
+    \ / `allow-fw-pfsync` rules that let the two nodes talk are injected into `firewall_config`\
+    \ automatically when HA is on, sequenced at 90 and 91 — ahead of every rule the\
+    \ example policy ships. They are not in the `.tfvars` because a `block-lz-to-lz`\
+    \ rule placed above them silently kills the election and the state sync.\n\n###\
+    \ Landing Zone\n\nInstantiated once per workload/environment via `for_each` over\
+    \ the `landing_zones` variable. Each instance creates a fully isolated STACKIT\
+    \ project containing:\n\n- **STACKIT project**: placed under the corporate or\
+    \ public folder depending on the `corporate` flag.\n- **Network**: corporate landing\
+    \ zones get a routed network attached to the shared Network Area; public landing\
+    \ zones get a standalone network.\n- **Routing table** (corporate + firewall only):\
+    \ a per-project routing table with a single default route pointing to the firewall\
+    \ LAN IP:\n  ```\n  0.0.0.0/0 → <firewall_lan_ip>\n  ```\n  Without a firewall,\
+    \ corporate landing zones use east-west routing through the Network Area but egress\
+    \ directly to the internet via the WAN routing table.\n- **RBAC**: role assignments\
+    \ for the application team, defined per landing zone in the `role_assignments`\
+    \ list.\n- **Secrets Manager**: isolated instance for workload secrets.\n- **Object\
+    \ storage buckets**: one for application data, one for Terraform state.\n- **DNS\
+    \ child zone**: delegated from the connectivity hub zone (hub-spoke and firewall\
+    \ flavors only).\n- **Service account**: workload-scoped service account with\
+    \ a rotating key stored in Secrets Manager.\n\nThe `corporate` flag is the key\
+    \ switch:\n\n| `corporate` | Network attachment | Default route | DNS |\n|---|---|---|---|\n\
+    | `true` | Shared Network Area | Firewall LAN IP (if firewall deployed), else\
+    \ internet via WAN table | Child zone delegated from hub |\n| `false` | Standalone\
+    \ network | Internet directly | No DNS delegation |\n\nSource: `src/modules/landing-zone/`\n\
+    \n### Landing Zone on Kubernetes\n\nEvery entry in `landing_zone_namespace_services`\
+    \ gets a tenant slice of the shared platform cluster: its own namespace, a scoped\
+    \ service account with a Role limited to that namespace, and optionally a Kyverno\
+    \ policy that blocks direct Secret management, so credentials have to come through\
+    \ the Secrets Manager.\n\nThe sample workload behind `sample_load` is demo material\
+    \ and not part of the landing zone contract. It deploys a pod, a Gateway API route\
+    \ and a DNS record that together prove the path from the internet to a namespace\
+    \ works. Remove it once real workloads move in.\n\nSource: `src/_landing-zone-kubernetes.tf`,\
+    \ `src/modules/namespace-service-demo/`\n\n### DevOps (optional)\n\nProvisions\
+    \ a separate DevOps project (`<company_code>-pltfm-devops-prod`) with a managed\
+    \ Git instance (Gitea or equivalent, controlled by `git_flavor`). Network access\
+    \ can be restricted to specific CIDR ranges via `allowed_network_ranges`. Disabled\
+    \ by default: enable by setting the `devops` variable.\n\nSource: `src/modules/devops/`\n\
+    \n### Sandboxes (optional)\n\nProvisions one or more lightweight STACKIT projects\
+    \ under the Sandboxes folder for experimentation and PoCs. Each sandbox is a minimal\
+    \ project with an owner: no shared networking or platform integration. Useful\
+    \ for testing before promoting workloads to a proper landing zone.\n\nSource:\
+    \ `src/modules/sandboxes/`\n\n## Deployment Flavors\n\nComplete reference configurations\
+    \ are provided in `src/config/`. The diagrams below intentionally focus on topology\
+    \ boundaries, traffic paths, and the projects a user receives rather than every\
+    \ provisioned resource. Select the configuration that matches your network and\
+    \ isolation requirements; [Getting Started](getting-started.md#deployment-flavours)\
+    \ describes how to deploy it.\n\n### Standalone\n\nThe simplest configuration.\
+    \ It provisions governance, management, a sandbox, and a public landing zone with\
+    \ an independent network. No shared Network Area or connectivity hub is created.\n\
+    \n![Standalone topology](diagrams/standalone.svg)\n\nConfiguration: [`standalone.tfvars`](../src/config/standalone.tfvars)\n\
+    \n### Hub-Spoke\n\nAdds a connectivity hub with a shared Network Area and central\
+    \ DNS. The corporate Data Platform joins the private area, while the public API\
+    \ landing zone retains an independent network.\n\n![Hub-and-spoke topology](diagrams/hub-and-spoke.svg)\n\
+    \nConfiguration: [`hub-and-spoke.tfvars`](../src/config/hub-and-spoke.tfvars)\n\
+    \n### Hub-Spoke + Firewall\n\nExtends the hub-spoke topology with an OPNsense\
+    \ firewall. Corporate traffic uses the appliance for centralized inspection and\
+    \ consistent egress, while the public landing zone remains direct.\n\n![Hub-and-spoke\
+    \ topology with firewall](diagrams/hub-and-spoke-firewall.svg)\n\nConfiguration:\
+    \ [`hub-and-spoke-firewall.tfvars`](../src/config/hub-and-spoke-firewall.tfvars)\n\
+    \n### Finance + Research\n\nCreates independent private connectivity domains for\
+    \ two business units in the same organization. Each unit has its own owner, address\
+    \ plan, connectivity project, Network Area, and workload landing zone.\n\n![Finance\
+    \ and research topology](diagrams/hub-and-spoke-finance-research.svg)\n\nConfiguration:\
+    \ [`hub-and-spoke-finance-research.tfvars`](../src/config/hub-and-spoke-finance-research.tfvars)\n\
+    \n### Multi-Area\n\nSeparates regulated and shared workloads into distinct Network\
+    \ Areas and DNS zones. The two private domains have no implicit routing between\
+    \ them.\n\n![Multi-area topology](diagrams/hub-and-spoke-multi-area.svg)\n\nConfiguration:\
+    \ [`hub-and-spoke-multi-area.tfvars`](../src/config/hub-and-spoke-multi-area.tfvars)\n\
+    \n### Multi-Region\n\nCreates independent regional hubs in `eu01` and `eu02`,\
+    \ each with its own Network Area, workload landing zone, and Platform Kubernetes\
+    \ cluster. Inter-region connectivity is deliberately not implicit.\n\n![Multi-region\
+    \ topology](diagrams/hub-and-spoke-multi-region.svg)\n\nConfiguration: [`hub-and-spoke-multi-region.tfvars`](../src/config/hub-and-spoke-multi-region.tfvars)\n\
+    \n### Prod / Nonprod + Firewalls\n\nSeparates production and non-production into\
+    \ independent Network Areas with dedicated OPNsense firewalls. Development and\
+    \ test share the non-production domain but remain separate landing zones.\n\n\
+    ![Production and non-production topology with firewalls](diagrams/hub-and-spoke-prod-nonprod-firewall.svg)\n\
+    \nConfiguration: [`hub-and-spoke-prod-nonprod-firewall.tfvars`](../src/config/hub-and-spoke-prod-nonprod-firewall.tfvars)\n\
+    \n### Tenant Isolation\n\nCreates three private tenant domains inside one organization.\
+    \ Every tenant receives a dedicated Network Area, address plan, workload landing\
+    \ zone, and owner without private routing to the other tenants.\n\n![Three-tenant\
+    \ isolation topology](diagrams/hub-and-spoke-tenant-isolation.svg)\n\nConfiguration:\
+    \ [`hub-and-spoke-tenant-isolation.tfvars`](../src/config/hub-and-spoke-tenant-isolation.tfvars)\n\
+    \n## Network Topology\n\nThe eight deployment flavors build on three base networking\
+    \ modes. These modes differ in what the connectivity module deploys and how landing\
+    \ zone traffic is routed.\n\n### Standalone\n\nNo connectivity module. Each landing\
+    \ zone has an independent network with direct internet access. No shared IP space,\
+    \ no private east-west connectivity, no DNS federation.\n\n```\n[LZ Project A]──internet\n\
+    [LZ Project B]──internet\n```\n\n### Hub-Spoke\n\nConnectivity module deploys\
+    \ a Network Area and WAN routing table. All corporate landing zones join the Network\
+    \ Area and can reach each other over private IPs. Default route is the WAN routing\
+    \ table (internet egress, no inspection).\n\n```\n[LZ Corporate A] ──┐\n[LZ Corporate\
+    \ B] ──┤── Network Area (10.0.0.0/16) ──── internet (WAN table)\n[LZ Corporate\
+    \ C] ──┘\n[LZ Public D]   ──── standalone ──── internet\n```\n\n### Hub-Spoke\
+    \ + Firewall\n\nExtends hub-spoke: a firewall VM sits in the connectivity project.\
+    \ Each corporate landing zone routes all traffic (`0.0.0.0/0`) through the firewall\
+    \ LAN IP. The firewall's WAN interface holds a static public IP for consistent\
+    \ egress identity.\n\n```\n[LZ Corporate A] ──┐  routing: 0.0.0.0/0 → 10.0.0.4\
+    \ (firewall LAN)\n[LZ Corporate B] ──┤── Network Area (10.0.0.0/16) ──→ [Firewall\
+    \ VM]\n[LZ Corporate C] ──┘                                    vtnet1 (LAN) 10.0.0.4\n\
+    \                                                         vtnet0 (WAN) ──→ internet\n\
+    \                                                                         (static\
+    \ public IP)\n[LZ Public D]   ──── standalone ──── internet\n```\n\nTraffic flow\
+    \ for a corporate landing zone (firewall flavor):\n\n1. VM in LZ sends packet\
+    \ to any destination.\n2. Routing table entry `0.0.0.0/0 → 10.0.0.4` forwards\
+    \ it to the firewall LAN interface (`vtnet1`).\n3. Firewall inspects and NATs\
+    \ the packet out through `vtnet0` (WAN) using the static public IP.\n4. Return\
+    \ traffic arrives at the public IP, firewall translates back and delivers to the\
+    \ originating VM.\n\nEast-west traffic between corporate LZs stays within the\
+    \ Network Area and can be permitted or denied by firewall policies.\n\n## Site-to-Site\
+    \ VPN (optional)\n\nAny hub-spoke flavor can terminate an IPsec VPN in the connectivity\
+    \ project, connecting the Network Area to on-premises or another cloud. Enable\
+    \ it with the `connectivity.vpn` block — see the commented example in `src/config/hub-and-spoke.tfvars`.\n\
+    \nThe gateway is highly available: it runs two tunnels in separate availability\
+    \ zones, each with its own public IP. Because both sides need the other's address,\
+    \ roll it out in two applies — provision the gateway with `connections = {}`,\
+    \ read `tofu output connectivity_vpn_public_ips`, configure the remote peer, then\
+    \ add the connection.\n\nPre-shared keys are kept out of the config object in\
+    \ the separate `vpn_pre_shared_keys` variable, so the tunnel topology stays committable:\n\
+    \n```bash\nexport TF_VAR_vpn_pre_shared_keys='{\"onprem\"={\"tunnel1\"=\"<20+\
+    \ chars>\",\"tunnel2\"=\"<20+ chars>\"}}'\n```\n\nRoutes to the remote prefixes\
+    \ are distributed through the Network Area automatically, so every corporate landing\
+    \ zone reaches the remote site without per-spoke configuration.\n\n### What goes\
+    \ through the firewall\n\nIn the firewall flavor, two of the four traffic directions\
+    \ run through the appliance cleanly. Neither VPN direction can be filtered with\
+    \ the managed gateway: one breaks if you try, the other is not steerable at all.\n\
+    \n| Direction | Through the firewall? | Mechanism |\n|---|---|---|\n| LZ → Internet\
+    \ | Yes, by default | Default route of the landing zone routing table points at\
+    \ the firewall LAN address. Needs an `outbound_nat` entry too, otherwise traffic\
+    \ reaches the appliance and stops there. |\n| LZ → LZ | Yes, by default | `system_routes\
+    \ = false` suppresses project-to-project routes, so spoke-to-spoke falls to the\
+    \ default route. Needs a static route back into the Network Area, otherwise the\
+    \ traffic leaves through WAN and the egress NAT rewrites the source address. |\n\
+    | LZ → on-premises (VPN) | **No** | The VPN prefix beats `0.0.0.0/0`, so it bypasses\
+    \ the appliance. |\n| on-premises → LZ (VPN) | **No** | Delivered straight to\
+    \ the spoke through the STACKIT-managed routing table. Not steerable. |\n\nInbound\
+    \ VPN traffic bypasses the appliance because `static_routes` of a VPN connection\
+    \ are distributed as *dynamic* routes across the Network Area, and a remote prefix\
+    \ is always more specific than `0.0.0.0/0`. The VPN gateway itself forwards through\
+    \ a STACKIT-managed routing table that cannot be modified or reassigned.\n\n>\
+    \ [!WARNING]\n> Setting `dynamic_routes = false` does not fix the outbound direction,\
+    \ it breaks it. Outbound then goes through the firewall while inbound still bypasses\
+    \ it, and the stateful filter drops the half-flow it sees.\n\nIf VPN traffic has\
+    \ to be inspected, terminate the tunnel on the OPNsense appliance itself instead\
+    \ of using the managed gateway — it is already the default route for every corporate\
+    \ landing zone, so both directions stay symmetric. The trade-off is losing the\
+    \ managed gateway's active-active HA.\n\n\n## Resource Naming\n\nAll resources\
+    \ follow a consistent convention driven by `company_code`:\n\n```\n<company_code>-<layer>-<component>-<env>\n\
+    ```\n\n| Example name | What it is |\n|---|---|\n| `exc-pltfm-mgmt-prod` | Management\
+    \ project |\n| `exc-pltfm-hub-prod` | Connectivity (hub) project |\n| `exc-pltfm-devops-prod`\
+    \ | DevOps project |\n| `exc-lz-data-prod` | Application landing zone for workload\
+    \ `data` in `prod` |\n| `exc-sbx-*` | Sandbox projects |\n\n`exc` is the `company_code`\
+    \ from the example config. Replace with your organization's short code.\n"
+  sha256: caa3b4fa5e7bb4708dadd34fc2e5c64cadb615a77ba89b9f0f1f118e4a8d8221
+- id: accelerator-modules
+  repository: stackitcloud/stackit-landing-zone
+  revision: 437bfe800d1c020a81797d35b5d0237220d4433e
+  path: src/main.tf
+  url: https://github.com/stackitcloud/stackit-landing-zone/blob/437bfe800d1c020a81797d35b5d0237220d4433e/src/main.tf
+  text: "################\n## GOVERNANCE ##\n################\n\nmodule \"governance\"\
+    \ {\n  source = \"./modules/governance\"\n\n  owner_email           = var.owner_email\n\
+    \  organization_id       = var.organization_id\n  rm_folder_parent_id   = var.rm_folder_parent_id\n\
+    \  labels                = local.resource_labels\n  organization_owners   = var.organization_owners\n\
+    \  organization_auditors = var.organization_auditors\n\n  rm_folders = var.rm_folders\n\
+    }\n\n################\n## MANAGEMENT ##\n################\n\nmodule \"management\"\
+    \ {\n  source = \"./modules/management\"\n\n  owner_email                  = var.owner_email\n\
+    \  naming_pattern               = \"${var.company_code}-pltfm-mgmt-prod\"\n  parent_container_id\
+    \          = module.governance.folder_container_ids[\"platform\"]\n  organization_id\
+    \              = var.organization_id\n  labels                       = local.resource_labels\n\
+    \  observability                = var.observability\n  bucket_naming         \
+    \       = var.bucket_naming\n  audit_logs                   = var.audit_logs\n\
+    \  federated_identity_providers = var.federated_identity_providers\n}\n\n##################\n\
+    ## CONNECTIVITY ##\n##################\n\nmodule \"connectivity\" {\n  source\
+    \ = \"./modules/connectivity\"\n  count  = var.connectivity != null && var.connectivity_regions\
+    \ == null ? 1 : 0\n\n  owner_email         = var.owner_email\n  naming_pattern\
+    \      = coalesce(var.connectivity.naming_pattern, \"${var.company_code}-pltfm-hub-prod\"\
+    )\n  parent_container_id = module.governance.folder_container_ids[\"platform\"\
+    ]\n  organization_id     = var.organization_id\n  labels              = local.resource_labels\n\
+    \  region              = var.region\n  dns_zones           = var.connectivity.dns_zones\n\
+    \  network_areas = var.connectivity.network_areas != null ? {\n    for key, area\
+    \ in var.connectivity.network_areas : key => {\n      name                  =\
+    \ area.name\n      ranges                = area.ranges\n      transfer_network\
+    \      = area.transfer_network\n      min_prefix_length     = area.min_prefix_length\n\
+    \      max_prefix_length     = area.max_prefix_length\n      default_prefix_length\
+    \ = area.default_prefix_length\n      default_nameservers   = area.default_nameservers\n\
+    \    }\n    } : var.connectivity.network_area != null ? {\n    default = {\n \
+    \     name                  = null\n      ranges                = var.connectivity.network_area.ranges\n\
+    \      transfer_network      = var.connectivity.network_area.transfer_network\n\
+    \      min_prefix_length     = var.connectivity.network_area.min_prefix_length\n\
+    \      max_prefix_length     = var.connectivity.network_area.max_prefix_length\n\
+    \      default_prefix_length = var.connectivity.network_area.default_prefix_length\n\
+    \      default_nameservers   = var.connectivity.network_area.default_nameservers\n\
+    \  } } : {}\n  firewall            = var.connectivity.firewall\n  firewalls  \
+    \         = var.connectivity.firewalls\n  vpn                 = var.connectivity.vpn\n\
+    \  vpn_pre_shared_keys = var.vpn_pre_shared_keys\n\n  # Desired credentials initialize\
+    \ new VMs and authenticate HA setup. Image credentials\n  # are creation-only;\
+    \ the optional endpoint override applies to HA, not initialization.\n  firewall_admin_endpoint\
+    \     = try(var.firewall_config.endpoint, null)\n  firewall_admin_username   \
+    \  = var.firewall_admin_username\n  firewall_admin_password     = var.firewall_admin_password\n\
+    \  firewall_bootstrap_username = var.firewall_bootstrap_username\n  firewall_bootstrap_password\
+    \ = var.firewall_bootstrap_password\n}\n\nmodule \"connectivity_eu01\" {\n  source\
+    \    = \"./modules/connectivity\"\n  count     = try(var.connectivity_regions[\"\
+    eu01\"], null) != null ? 1 : 0\n  providers = { stackit = stackit.eu01 }\n\n \
+    \ owner_email         = var.owner_email\n  naming_pattern      = coalesce(try(var.connectivity_regions[\"\
+    eu01\"].naming_pattern, null), \"${var.company_code}-pltfm-connectivity-eu01\"\
+    )\n  parent_container_id = module.governance.folder_container_ids[\"platform\"\
+    ]\n  organization_id     = var.organization_id\n  labels              = local.resource_labels\n\
+    \  region              = \"eu01\"\n  dns_zones           = try(var.connectivity_regions[\"\
+    eu01\"].dns_zones, {})\n  network_areas       = try(var.connectivity_regions[\"\
+    eu01\"].network_areas, {})\n  firewalls           = try(var.connectivity_regions[\"\
+    eu01\"].firewalls, null)\n  vpn                 = try(var.connectivity_regions[\"\
+    eu01\"].vpn, null)\n  vpn_pre_shared_keys = var.vpn_pre_shared_keys\n\n  firewall_admin_endpoint\
+    \     = try(var.firewall_config.endpoint, null)\n  firewall_admin_username   \
+    \  = var.firewall_admin_username\n  firewall_admin_password     = var.firewall_admin_password\n\
+    \  firewall_bootstrap_username = var.firewall_bootstrap_username\n  firewall_bootstrap_password\
+    \ = var.firewall_bootstrap_password\n}\n\nmodule \"connectivity_eu02\" {\n  source\
+    \    = \"./modules/connectivity\"\n  count     = try(var.connectivity_regions[\"\
+    eu02\"], null) != null ? 1 : 0\n  providers = { stackit = stackit.eu02 }\n\n \
+    \ owner_email         = var.owner_email\n  naming_pattern      = coalesce(try(var.connectivity_regions[\"\
+    eu02\"].naming_pattern, null), \"${var.company_code}-pltfm-connectivity-eu02\"\
+    )\n  parent_container_id = module.governance.folder_container_ids[\"platform\"\
+    ]\n  organization_id     = var.organization_id\n  labels              = local.resource_labels\n\
+    \  region              = \"eu02\"\n  dns_zones           = try(var.connectivity_regions[\"\
+    eu02\"].dns_zones, {})\n  network_areas       = try(var.connectivity_regions[\"\
+    eu02\"].network_areas, {})\n  firewalls           = try(var.connectivity_regions[\"\
+    eu02\"].firewalls, null)\n  vpn                 = try(var.connectivity_regions[\"\
+    eu02\"].vpn, null)\n  vpn_pre_shared_keys = var.vpn_pre_shared_keys\n\n  firewall_admin_endpoint\
+    \     = try(var.firewall_config.endpoint, null)\n  firewall_admin_username   \
+    \  = var.firewall_admin_username\n  firewall_admin_password     = var.firewall_admin_password\n\
+    \  firewall_bootstrap_username = var.firewall_bootstrap_username\n  firewall_bootstrap_password\
+    \ = var.firewall_bootstrap_password\n}\n\n#####################\n## FIREWALL POLICY\
+    \ ##\n#####################\n\nmodule \"firewall_config\" {\n  source = \"./modules/firewall-config\"\
+    \n  count  = local.firewall_config_enabled ? 1 : 0\n\n  aliases       = merge(var.firewall_config.aliases,\
+    \ local.firewall_ha_aliases)\n  routes        = var.firewall_config.routes\n \
+    \ rules         = merge(var.firewall_config.rules, local.firewall_ha_rules)\n\
+    \  outbound_nat  = var.firewall_config.outbound_nat\n  port_forwards = var.firewall_config.port_forwards\n\
+    \n  # OPNsense never replicates API-written config on its own, so the policy is\
+    \ pushed to\n  # the peer explicitly after every change.\n  endpoint       = local.firewall_endpoint\n\
+    \  ha_sync        = local.firewall_ha_enabled\n  admin_username = var.firewall_admin_username\n\
+    \  admin_password = var.firewall_admin_password\n\n  depends_on = [terraform_data.firewall_api_bootstrap,\
+    \ module.connectivity]\n}\n\n############\n## DEVOPS ##\n############\n\nmodule\
+    \ \"devops\" {\n  source = \"./modules/devops\"\n  count  = var.devops != null\
+    \ ? 1 : 0\n\n  owner_email            = var.owner_email\n  naming_pattern    \
+    \     = \"${var.company_code}-pltfm-devops-prod\"\n  company_name           =\
+    \ var.company_name\n  parent_container_id    = module.governance.folder_container_ids[\"\
+    platform\"]\n  labels                 = local.resource_labels\n  git_flavor  \
+    \           = var.devops.git_flavor\n  allowed_network_ranges = var.devops.allowed_network_ranges\n\
+    }\n\n#########################\n## PLATFORM KUBERNETES ##\n#########################\n\
+    \nmodule \"platform_kubernetes\" {\n  source   = \"./modules/platform-kubernetes\"\
+    \n  for_each = var.connectivity_regions == null ? var.platform_kubernetes : {}\n\
+    \n  owner_email         = var.owner_email\n  organization_id     = var.organization_id\n\
+    \  naming_pattern      = \"${var.company_code}-pltfm-k8s-${each.value.region}\"\
+    \n  parent_container_id = module.governance.folder_container_ids[\"platform\"\
+    ]\n  labels              = local.resource_labels\n  region              = each.value.region\n\
+    \  role_assignments    = each.value.role_assignments\n  cluster             =\
+    \ each.value.cluster\n  observability       = each.value.observability\n  encrypted_volumes\
+    \   = each.value.encrypted_volumes\n  debug_bastion       = each.value.debug_bastion\n\
+    \n  network = {\n    sna_enabled               = each.value.network.sna_enabled\n\
+    \    sna_network_area_id       = each.value.network.sna_network_area_id != null\
+    \ ? each.value.network.sna_network_area_id : try(module.connectivity[0].network_area_id[each.value.network.network_area_key],\
+    \ null)\n    firewall_next_hop_ip      = try(module.connectivity[0].firewall_next_hop_ip[each.value.network.network_area_key],\
+    \ null)\n    sna_network_prefix_length = each.value.network.sna_network_prefix_length\n\
+    \  }\n\n  dns = {\n    enabled      = each.value.dns.enabled\n    create_zones\
+    \ = each.value.dns.create_zones\n    zones        = length(each.value.dns.zones)\
+    \ > 0 ? each.value.dns.zones : compact(distinct([for lz in values(module.landing_zone)\
+    \ : try(lz.dns_zone_dns_name, null)]))\n    gateway_api  = each.value.dns.gateway_api\n\
+    \  }\n}\n\nmodule \"platform_kubernetes_eu01\" {\n  source    = \"./modules/platform-kubernetes\"\
+    \n  for_each  = var.connectivity_regions != null ? { for key, cluster in var.platform_kubernetes\
+    \ : key => cluster if cluster.region == \"eu01\" } : {}\n  providers = { stackit\
+    \ = stackit.eu01 }\n\n  owner_email         = var.owner_email\n  organization_id\
+    \     = var.organization_id\n  naming_pattern      = \"${var.company_code}-pltfm-k8s-eu01\"\
+    \n  parent_container_id = module.governance.folder_container_ids[\"platform\"\
+    ]\n  labels              = local.resource_labels\n  region              = each.value.region\n\
+    \  role_assignments    = each.value.role_assignments\n  cluster             =\
+    \ each.value.cluster\n  observability       = each.value.observability\n  encrypted_volumes\
+    \   = each.value.encrypted_volumes\n  debug_bastion       = each.value.debug_bastion\n\
+    \  network = {\n    sna_enabled               = each.value.network.sna_enabled\n\
+    \    sna_network_area_id       = each.value.network.sna_network_area_id != null\
+    \ ? each.value.network.sna_network_area_id : try(module.connectivity_eu01[0].network_area_id[each.value.network.network_area_key],\
+    \ null)\n    firewall_next_hop_ip      = try(module.connectivity_eu01[0].firewall_next_hop_ip[each.value.network.network_area_key],\
+    \ null)\n    sna_network_prefix_length = each.value.network.sna_network_prefix_length\n\
+    \  }\n  dns = each.value.dns\n}\n\nmodule \"platform_kubernetes_eu02\" {\n  source\
+    \    = \"./modules/platform-kubernetes\"\n  for_each  = var.connectivity_regions\
+    \ != null ? { for key, cluster in var.platform_kubernetes : key => cluster if\
+    \ cluster.region == \"eu02\" } : {}\n  providers = { stackit = stackit.eu02 }\n\
+    \n  owner_email         = var.owner_email\n  organization_id     = var.organization_id\n\
+    \  naming_pattern      = \"${var.company_code}-pltfm-k8s-eu02\"\n  parent_container_id\
+    \ = module.governance.folder_container_ids[\"platform\"]\n  labels           \
+    \   = local.resource_labels\n  region              = each.value.region\n  role_assignments\
+    \    = each.value.role_assignments\n  cluster             = each.value.cluster\n\
+    \  observability       = each.value.observability\n  encrypted_volumes   = each.value.encrypted_volumes\n\
+    \  debug_bastion       = each.value.debug_bastion\n  network = {\n    sna_enabled\
+    \               = each.value.network.sna_enabled\n    sna_network_area_id    \
+    \   = each.value.network.sna_network_area_id != null ? each.value.network.sna_network_area_id\
+    \ : try(module.connectivity_eu02[0].network_area_id[each.value.network.network_area_key],\
+    \ null)\n    firewall_next_hop_ip      = try(module.connectivity_eu02[0].firewall_next_hop_ip[each.value.network.network_area_key],\
+    \ null)\n    sna_network_prefix_length = each.value.network.sna_network_prefix_length\n\
+    \  }\n  dns = each.value.dns\n}\n\n###############\n## SANDBOXES ##\n###############\n\
+    \nmodule \"sandboxes\" {\n  source = \"./modules/sandboxes\"\n  count  = length(var.sandboxes)\
+    \ > 0 ? 1 : 0\n\n  naming_prefix       = \"${var.company_code}-sbx\"\n  parent_container_id\
+    \ = module.governance.folder_container_ids[\"sandboxes\"]\n  sandboxes       \
+    \    = var.sandboxes\n}\n\n###################\n## LANDING ZONES ##\n###################\n\
+    \nmodule \"landing_zone\" {\n  source   = \"./modules/landing-zone\"\n  for_each\
+    \ = var.connectivity_regions == null ? var.landing_zones : {}\n\n  organization_id\
+    \        = var.organization_id\n  parent_container_id    = each.value.corporate\
+    \ ? module.governance.folder_container_ids[\"landing_zones_corporate\"] : module.governance.folder_container_ids[\"\
+    landing_zones_public\"]\n  naming_pattern         = \"${var.company_code}-lz-${each.value.project_code}-${each.value.env}\"\
+    \n  bucket_naming          = var.bucket_naming\n  dns_zone_name          = try(\"\
+    ${each.value.project_code}-${each.value.env}-${var.region}-${split(\".\", values(module.connectivity[0].dns_zone_dns_names)[0])[0]}.stackit.run\"\
+    , null)\n  network_area_id        = each.value.corporate ? try(module.connectivity[0].network_area_id[each.value.network_area_key],\
+    \ null) : null\n  corporate              = each.value.corporate\n  owner_email\
+    \            = each.value.owner_email\n  labels                 = local.resource_labels\n\
+    \  role_assignments       = each.value.role_assignments\n  automation_role   \
+    \     = each.value.automation_role\n  network_enabled        = each.value.network_enabled\n\
+    \  network_prefix_length  = each.value.network_prefix_length\n  ipv4_nameservers\
+    \       = each.value.corporate ? try(module.connectivity[0].network_area_nameservers[each.value.network_area_key],\
+    \ null) : null\n  custom_roles           = each.value.custom_roles\n  observability\
+    \          = each.value.observability\n  secretsmanager_enabled = each.value.secretsmanager_enabled\n\
+    \  git                    = each.value.git\n  firewall_next_hop_ip   = each.value.corporate\
+    \ ? try(module.connectivity[0].firewall_next_hop_ip[each.value.network_area_key],\
+    \ null) : null\n}\n\nmodule \"landing_zone_eu01\" {\n  source    = \"./modules/landing-zone\"\
+    \n  for_each  = var.connectivity_regions != null ? { for key, landing_zone in\
+    \ var.landing_zones : key => landing_zone if landing_zone.region == \"eu01\" }\
+    \ : {}\n  providers = { stackit = stackit.eu01 }\n\n  organization_id        =\
+    \ var.organization_id\n  parent_container_id    = each.value.corporate ? module.governance.folder_container_ids[\"\
+    landing_zones_corporate\"] : module.governance.folder_container_ids[\"landing_zones_public\"\
+    ]\n  naming_pattern         = \"${var.company_code}-lz-${each.value.project_code}-${each.value.env}\"\
+    \n  bucket_naming          = var.bucket_naming\n  dns_zone_name          = try(\"\
+    ${each.value.project_code}-${each.value.env}-eu01-${split(\".\", values(module.connectivity_eu01[0].dns_zone_dns_names)[0])[0]}.stackit.run\"\
+    , null)\n  network_area_id        = each.value.corporate ? try(module.connectivity_eu01[0].network_area_id[each.value.network_area_key],\
+    \ null) : null\n  corporate              = each.value.corporate\n  owner_email\
+    \            = each.value.owner_email\n  labels                 = local.resource_labels\n\
+    \  role_assignments       = each.value.role_assignments\n  automation_role   \
+    \     = each.value.automation_role\n  network_enabled        = each.value.network_enabled\n\
+    \  network_prefix_length  = each.value.network_prefix_length\n  ipv4_nameservers\
+    \       = each.value.corporate ? try(module.connectivity_eu01[0].network_area_nameservers[each.value.network_area_key],\
+    \ null) : null\n  custom_roles           = each.value.custom_roles\n  observability\
+    \          = each.value.observability\n  secretsmanager_enabled = each.value.secretsmanager_enabled\n\
+    \  git                    = each.value.git\n  firewall_next_hop_ip   = each.value.corporate\
+    \ ? try(module.connectivity_eu01[0].firewall_next_hop_ip[each.value.network_area_key],\
+    \ null) : null\n}\n\nmodule \"landing_zone_eu02\" {\n  source    = \"./modules/landing-zone\"\
+    \n  for_each  = var.connectivity_regions != null ? { for key, landing_zone in\
+    \ var.landing_zones : key => landing_zone if landing_zone.region == \"eu02\" }\
+    \ : {}\n  providers = { stackit = stackit.eu02 }\n\n  organization_id        =\
+    \ var.organization_id\n  parent_container_id    = each.value.corporate ? module.governance.folder_container_ids[\"\
+    landing_zones_corporate\"] : module.governance.folder_container_ids[\"landing_zones_public\"\
+    ]\n  naming_pattern         = \"${var.company_code}-lz-${each.value.project_code}-${each.value.env}\"\
+    \n  bucket_naming          = var.bucket_naming\n  dns_zone_name          = try(\"\
+    ${each.value.project_code}-${each.value.env}-eu02-${split(\".\", values(module.connectivity_eu02[0].dns_zone_dns_names)[0])[0]}.stackit.run\"\
+    , null)\n  network_area_id        = each.value.corporate ? try(module.connectivity_eu02[0].network_area_id[each.value.network_area_key],\
+    \ null) : null\n  corporate              = each.value.corporate\n  owner_email\
+    \            = each.value.owner_email\n  labels                 = local.resource_labels\n\
+    \  role_assignments       = each.value.role_assignments\n  automation_role   \
+    \     = each.value.automation_role\n  network_enabled        = each.value.network_enabled\n\
+    \  network_prefix_length  = each.value.network_prefix_length\n  ipv4_nameservers\
+    \       = each.value.corporate ? try(module.connectivity_eu02[0].network_area_nameservers[each.value.network_area_key],\
+    \ null) : null\n  custom_roles           = each.value.custom_roles\n  observability\
+    \          = each.value.observability\n  secretsmanager_enabled = each.value.secretsmanager_enabled\n\
+    \  git                    = each.value.git\n  firewall_next_hop_ip   = each.value.corporate\
+    \ ? try(module.connectivity_eu02[0].firewall_next_hop_ip[each.value.network_area_key],\
+    \ null) : null\n}\n"
+  sha256: d516767ee5f77cf2d6e50c4308e77a8a93fecda6afccb7119bf6c2e085bc85a5

@@ -1,0 +1,21 @@
+id: stackit-website
+kind: knowledge
+enabled: true
+sources:
+- id: website
+  kind: sitemap
+  url: https://stackit.com
+  include_paths:
+  - /de/
+  pdf_hosts:
+  - stackit.com
+  - www.stackit.com
+  - assets.contentstack.io
+  refresh_seconds: 86400
+  contract_paths:
+  - /de/agb
+  - /de/agb/cloud-services
+  description: STACKIT website, product descriptions, service specifications, terms and conditions, and
+    contracts.
+description: STACKIT website, product descriptions, service specifications, terms and conditions, and
+  contracts.

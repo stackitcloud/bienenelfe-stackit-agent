@@ -1,0 +1,68 @@
+cases:
+- id: general-dns
+  turns:
+  - question: Erkläre mir einfach, was DNS ist.
+    task: general
+    sources: []
+- id: home-assistant-concept
+  turns:
+  - question: Was ist Home Assistant und wozu verwendet man es?
+    task: general
+    sources: []
+- id: email-writing
+  turns:
+  - question: Formuliere eine freundliche E-Mail, in der ich meine Kollegen für morgen zum Mittagessen einlade.
+    task: general
+    sources: []
+- id: general-vm
+  turns:
+  - question: Was brauche ich grundsätzlich für eine Linux-VM mit 4 CPUs, die ich über SSH erreichen möchte? Bitte unabhängig vom Cloud-Anbieter erklären.
+    task: general
+    sources: []
+- id: pim-to-general
+  turns:
+  - question: Welche Flavors mit 4 CPU gibt es bei STACKIT?
+    task: research
+    sources: [pim]
+  - question: Schreib mir nun ein kurzes Gedicht über den Herbst.
+    task: general
+    sources: []
+- id: cli-empty-project
+  turns:
+  - question: Gib mir eine Liste von STACKIT CLI Befehlen, mit denen ich eine VM in einem leeren STACKIT Projekt anlegen kann. Es existiert bisher nur das leere Projekt.
+    task: research
+    sources: [cli]
+    format: cli
+- id: lza-to-cli
+  turns:
+  - question: Gib mir eine Liste aller Platform Services des STACKIT Landing Zone Accelerators.
+    task: research
+    sources: [landing-zone]
+  - question: Gib mir eine Liste von STACKIT CLI Befehlen, mit denen ich eine VM in einem leeren STACKIT Projekt anlegen kann. Es existiert bisher nur das leere Projekt.
+    task: research
+    sources: [cli]
+    format: cli
+- id: general-web
+  turns:
+  - question: Recherchiere im Internet anhand der offiziellen Python-Webseite, welche Python-Version aktuell als stabile Version veröffentlicht ist.
+    task: research
+    sources: []
+    plugins: [web-research]
+- id: terraform-to-cli
+  turns:
+  - question: Erzeuge ein minimales STACKIT Terraform-Beispiel für ein Netzwerk in einem bereits vorhandenen Projekt. Die Projekt-ID ist eine Variable.
+    task: terraform
+    sources: [terraform]
+    format: hcl
+  - question: Und nun bitte die STACKIT CLI Befehle dafür, kein Terraform.
+    task: research
+    sources: [cli]
+    format: cli
+- id: general-to-pim
+  turns:
+  - question: Erkläre mir den Unterschied zwischen CPU und RAM einfach.
+    task: general
+    sources: []
+  - question: Welche STACKIT Flavors haben 4 vCPUs?
+    task: research
+    sources: [pim]

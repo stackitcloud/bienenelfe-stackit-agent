@@ -1,0 +1,168 @@
+"""Media boundaries and artifact access; no model weights/GPU needed."""
+
+import importlib.util, json, os, sys, tempfile, time, unittest
+from pathlib import Path
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "services/media"))
+TEMP = tempfile.TemporaryDirectory()
+os.environ.update(
+    MEDIA_DATA_DIR=TEMP.name,
+    MEDIA_CONFIG=str(ROOT / "services/media/models.yaml"),
+    SERVICE_TOKEN="test-internal",
+    MEDIA_SIGNING_KEY="test-signing-secret",
+    MEDIA_PUBLIC_BASE_URL="http://testserver",
+)
+spec = importlib.util.spec_from_file_location("media_app", ROOT / "services/media/app.py")
+app = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(app)
+
+
+class MediaTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app.app)
+        self.auth = {"Authorization": "Bearer test-internal"}
+        with app.db() as c:
+            c.execute("DELETE FROM jobs")
+
+    def create(self, **kw):
+        with patch.object(
+            app,
+            "health",
+            return_value={
+                "status": "ok",
+                "models": {"image": True, "video": True, "analysis": True, "video_image": True},
+            },
+        ):
+            return self.client.post(
+                "/jobs", json={"kind": "image", "prompt": "A small bird", **kw}, headers=self.auth
+            )
+
+    def test_auth(self):
+        self.assertEqual(
+            self.client.post("/jobs", json={"kind": "image", "prompt": "bird"}).status_code, 401
+        )
+
+    def test_strict_inputs(self):
+        self.assertEqual(self.create(seconds=9).status_code, 422)
+        self.assertEqual(self.create(model="external").status_code, 422)
+
+    def test_queue_bound(self):
+        for i in range(3):
+            self.assertEqual(self.create().status_code, 202)
+        self.assertEqual(self.create().status_code, 429)
+
+    def test_scoped_access_and_no_prompt(self):
+        job = self.create().json()
+        self.assertNotIn("prompt", json.dumps(job))
+        self.assertEqual(self.client.get(job["status_url"]).status_code, 200)
+        self.assertEqual(self.client.get(job["status_url"] + "x").status_code, 403)
+        self.assertEqual(self.client.get("/jobs/" + job["id"]).status_code, 401)
+        self.assertEqual(self.client.get("/media/jobs").status_code, 404)
+
+    def test_expiry(self):
+        job = self.create().json()
+        with patch.object(app.time, "time", return_value=time.time() + 31 * 86400):
+            self.assertEqual(self.client.get(job["view_url"]).status_code, 403)
+
+    def test_pending_and_cancel(self):
+        job = self.create().json()
+        self.assertEqual(self.client.get(job["file_url"]).status_code, 409)
+        self.assertIn("refresh", self.client.get(job["view_url"]).text)
+        r = self.client.post("/jobs/" + job["id"] + "/cancel", headers=self.auth)
+        self.assertEqual(r.json()["status"], "cancelled")
+        self.assertNotIn("refresh", self.client.get(job["view_url"]).text)
+
+    def test_video_download_and_range(self):
+        job = self.create(kind="video").json()
+        d = app.DATA / job["id"]
+        (d / "result.mp4").write_bytes(bytes(range(100)))
+        app.update(job["id"], "completed")
+        r = self.client.get(job["file_url"], headers={"Range": "bytes=10-19"})
+        self.assertEqual(r.status_code, 206)
+        self.assertEqual(r.content, bytes(range(10, 20)))
+        self.assertEqual(r.headers["content-type"], "video/mp4")
+        self.assertIn(
+            "attachment", self.client.get(job["download_url"]).headers["content-disposition"]
+        )
+        self.assertEqual(self.client.get(job["file_url"].replace(".mp4", ".png")).status_code, 404)
+
+    def image(self):
+        import io, base64
+        from PIL import Image
+
+        data = io.BytesIO()
+        Image.new("RGB", (64, 48), "red").save(data, format="PNG")
+        return "data:image/png;base64," + base64.b64encode(data.getvalue()).decode()
+
+    def test_private_inputs_and_analysis(self):
+        image = self.image()
+        job = self.create(kind="analysis", images=[image]).json()
+        self.assertNotIn("file_url", job)
+        saved = app.row(job["id"])["request"]
+        self.assertNotIn("base64", saved)
+        self.assertNotIn("images", saved)
+        directory = app.DATA / job["id"]
+        self.assertTrue((directory / "input-0.png").exists())
+        self.assertNotIn(image, (directory / "request.json").read_text())
+        (directory / "answer.txt").write_text("Private observation")
+        app.update(job["id"], "completed")
+        self.assertEqual(
+            self.client.get("/jobs/" + job["id"], headers=self.auth).json()["answer"],
+            "Private observation",
+        )
+        expires = int(job["created"]) + 30 * 86400
+        for suffix in ("status", "view", "result.png", "input-0.png"):
+            self.assertEqual(
+                self.client.get(
+                    f"/media/jobs/{job['id']}/{suffix}?expires={expires}&key={app.sign(job['id'], expires)}"
+                ).status_code,
+                404,
+            )
+
+    def test_input_validation_and_no_echo(self):
+        for value in (
+            "http://127.0.0.1/secrets",
+            "http://[invalid",
+            "file:///etc/passwd",
+            "data:image/png;base64,AAAA",
+            "data:image/svg+xml;base64,AAAA",
+        ):
+            result = self.create(images=[value])
+            self.assertEqual(result.status_code, 422)
+            self.assertNotIn(value, result.text)
+        result = self.create(images=[self.image()] * 3)
+        self.assertEqual(result.status_code, 422)
+        self.assertNotIn("base64", result.text)
+        self.assertEqual(self.create(kind="analysis").status_code, 422)
+        self.assertEqual(self.create(kind="video", images=[self.image()] * 2).status_code, 422)
+
+    def test_reuse_only_signed_local_output(self):
+        job = self.create().json()
+        directory = app.DATA / job["id"]
+        from PIL import Image
+
+        Image.new("RGB", (64, 64), "blue").save(directory / "result.png")
+        app.update(job["id"], "completed")
+        self.assertEqual(self.create(images=[job["file_url"]]).status_code, 202)
+        self.assertEqual(self.create(images=[job["file_url"] + "x"]).status_code, 403)
+        self.assertEqual(
+            self.create(images=[job["file_url"].split("key=")[0] + "key=%C3%BC"]).status_code, 403
+        )
+        self.assertEqual(
+            self.create(images=[job["file_url"].replace("testserver", "evil.example")]).status_code,
+            422,
+        )
+
+    def test_pixel_limit(self):
+        from unittest.mock import patch
+        import image_inputs
+
+        with patch.object(image_inputs, "MAX_PIXELS", 10):
+            self.assertEqual(self.create(images=[self.image()]).status_code, 422)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

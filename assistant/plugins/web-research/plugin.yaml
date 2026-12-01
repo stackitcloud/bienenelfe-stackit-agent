@@ -1,0 +1,12 @@
+id: web-research
+kind: web_research
+enabled: true
+options:
+  queries: 2
+  hits_per_query: 6
+  search_timeout_seconds: 18
+  discovery_documents: 3
+  external_documents: 5
+  cache_seconds: 900
+description: 'Public web research on any topic: current information, original external sources, recommendations
+  or an explicit web search request. No STACKIT connection required.'

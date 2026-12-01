@@ -1,0 +1,148 @@
+"""Invoke selected media adapters; preserve real progress and return UI-native media."""
+
+import asyncio, html, json, time
+import httpx
+import runtime_config as config
+from progress import report
+from attachments import references
+
+
+async def generate(payload, route, trace, backend):
+    from orchestrator import response
+
+    started = time.monotonic()
+    parts = []
+    jobs = []
+    trace["media_jobs"] = []
+    trace["counts"]["media_jobs"] = 0
+    if not route.media:
+        return response(payload, "Please describe the image or video you want me to create.", trace)
+    inputs = references(payload.get("messages", []), config.current().settings.limits.history_turns)
+    headers = {"Authorization": "Bearer " + backend.TOKEN}
+    budget = config.current().settings.runtime.media_deadline_seconds - 30
+    async with httpx.AsyncClient(timeout=15) as client:
+        try:
+            for spec in route.media:
+                capability = config.capability(
+                    "image_analysis" if spec.kind == "analysis" else spec.kind + "_generation"
+                )
+                if capability is None:
+                    parts.append("The requested media extension is unavailable for this profile.")
+                    continue
+                use_image = spec.use_image or spec.kind == "analysis"
+                if use_image and not inputs:
+                    parts.append("Please upload an image to analyze, edit or animate.")
+                    continue
+                await report(
+                    "media",
+                    state="I am starting image analysis."
+                    if spec.kind == "analysis"
+                    else "I am starting image generation."
+                    if spec.kind == "image"
+                    else "I am starting video generation. This may take a few minutes.",
+                )
+                result = await client.post(
+                    "http://media:8093/jobs",
+                    json={
+                        **spec.model_dump(exclude={"use_image"}),
+                        "images": inputs if use_image else [],
+                    },
+                    headers=headers,
+                )
+                if result.status_code != 202:
+                    detail = result.json().get("detail", "Media service unavailable")
+                    parts.append("The media job could not be started: " + str(detail))
+                    continue
+                job = result.json()
+                jobs.append(job)
+                trace["counts"]["media_jobs"] += 1
+                last = None
+                while (
+                    job["status"] in ("queued", "running") and time.monotonic() - started < budget
+                ):
+                    progress = job.get("progress", {})
+                    stage = progress.get("stage", "queued")
+                    step = progress.get("step", 0)
+                    total = progress.get("total", 0)
+                    state = {
+                        "queued": "The media job is waiting for a free generation slot.",
+                        "loading": "I am loading the media model.",
+                        "encoding_prompt": "The media model is processing the visual description.",
+                        "analyzing": "I am examining the image and reading visible text.",
+                        "saving": "I am saving the generated media.",
+                        "finished": "Generation is finishing.",
+                    }.get(stage, "The media is being generated.")
+                    if total and stage == "denoising":
+                        state = f"Generating media: step {step} of {total}."
+                    if state != last:
+                        await report("media", state=state)
+                        last = state
+                    await asyncio.sleep(2)
+                    result = await client.get(
+                        "http://media:8093/jobs/" + job["id"], headers=headers
+                    )
+                    result.raise_for_status()
+                    job = result.json()
+                # Never put scoped read tokens into the diagnostic log.
+                trace["media_jobs"].append(
+                    {k: job.get(k) for k in ("id", "kind", "status", "result", "error")}
+                )
+                if job["status"] == "completed":
+                    if spec.kind == "analysis":
+                        parts.append(job["answer"])
+                        continue
+                    url = job["file_url"]
+                    download = job["download_url"]
+                    meta = job["result"]
+                    if spec.kind == "image":
+                        parts.append(
+                            f"![Generated image]({url})\n\n[Download image]({download}) · FLUX.2 klein 4B · {meta['width']} × {meta['height']} pixels"
+                        )
+                    else:
+                        parts.append(
+                            f"<video>\n{html.escape(url, quote=False)}\n</video>\n\n[Download video]({download}) · {meta.get('model', 'Wan').split('/')[-1]} · {meta['width']} × {meta['height']} pixels · {meta['duration_seconds']:.1f} seconds · no audio"
+                        )
+                elif job["status"] == "cancelled":
+                    parts.append("The media job was cancelled.")
+                elif job["status"] == "failed":
+                    parts.append(
+                        "Media generation failed. "
+                        + (job.get("error") or "")
+                        + (
+                            f"\n\n[View job status]({job['view_url']})"
+                            if job.get("view_url")
+                            else ""
+                        )
+                    )
+                else:
+                    if job.get("view_url"):
+                        parts.append(
+                            "Generation is still running in the background. "
+                            + f"[View job and result]({job['view_url']}). The status page refreshes automatically."
+                        )
+                    else:
+                        await client.post(
+                            "http://media:8093/jobs/" + job["id"] + "/cancel", headers=headers
+                        )
+                        parts.append("Image analysis exceeded its time budget. Please try again.")
+        except httpx.HTTPError:
+            parts.append("The connection to the media service was interrupted.")
+            for job in jobs:
+                if job.get("view_url"):
+                    parts.append(f"[View job and result]({job['view_url']}).")
+        except asyncio.CancelledError:
+            for job in jobs:
+                try:
+                    await asyncio.shield(
+                        client.post(
+                            "http://media:8093/jobs/" + job["id"] + "/cancel", headers=headers
+                        )
+                    )
+                except Exception:
+                    pass
+            raise
+    trace["elapsed_seconds"] = round(time.monotonic() - started, 2)
+    backend.log.info("Media turn %s", json.dumps(trace, ensure_ascii=False))
+    with (backend.DATA / "bounded-turns.jsonl").open("a") as f:
+        f.write(json.dumps(trace, ensure_ascii=False) + "\n")
+    return response(payload, "\n\n".join(parts), trace)

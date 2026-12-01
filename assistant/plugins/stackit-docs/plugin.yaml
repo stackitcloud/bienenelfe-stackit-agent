@@ -1,0 +1,10 @@
+id: stackit-docs
+kind: knowledge
+enabled: true
+sources:
+- id: docs
+  kind: sitemap
+  url: https://docs.stackit.cloud
+  refresh_seconds: 86400
+  description: 'STACKIT service documentation: usage, prerequisites, configuration and limitations.'
+description: 'STACKIT service documentation: usage, prerequisites, configuration and limitations.'

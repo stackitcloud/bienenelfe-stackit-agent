@@ -1,0 +1,10 @@
+id: stackit-framework
+kind: knowledge
+enabled: true
+sources:
+- id: framework
+  kind: sitemap
+  url: https://framework.stackit.cloud
+  refresh_seconds: 86400
+  description: 'STACKIT Cloud Framework: architecture, migration, assets, solutions and contribution.'
+description: 'STACKIT Cloud Framework: architecture, migration, assets, solutions and contribution.'

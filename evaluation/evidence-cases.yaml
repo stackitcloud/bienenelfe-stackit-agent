@@ -1,0 +1,216 @@
+schema_version: 1
+review: Reference URLs and anchors verified against pinned public snapshots by the
+  implementation agent; no independent human review or factual answer scoring.
+cases:
+- id: cli-01
+  split: development
+  question: Wie installiere ich die STACKIT CLI unter Linux?
+  groups:
+  - id: cli-install
+    reference_url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/INSTALLATION.md
+    reference_sha256: 55636b7f49156de1a380b2ecfb93d93ee584ea048db6f8682b9676fe1ab08f63
+    revision: f0f2a011ee623422017d32556d87ace9b031b051
+    passage_anchors:
+    - linux
+    - snap install
+    reference_offsets_normalized:
+      linux: 736
+      snap install: 869
+- id: cli-02
+  split: development
+  question: Wie authentifiziere ich die STACKIT CLI mit einem Service Account?
+  groups:
+  - id: cli-auth
+    reference_url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/AUTHENTICATION.md
+    reference_sha256: 49d94c64284955e59bb4ace175b54023969c89fa878c5044e52fdfb5671a60f7
+    revision: f0f2a011ee623422017d32556d87ace9b031b051
+    passage_anchors:
+    - service account
+    - activate-service-account
+    reference_offsets_normalized:
+      service account: 108
+      activate-service-account: 597
+- id: cli-03
+  split: development
+  question: Wie wähle ich das Projekt in der STACKIT CLI aus?
+  groups:
+  - id: cli-config
+    reference_url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit_config_set.md
+    reference_sha256: 160548f29f6cdfc3f770da4c570d868558e892a0989f785311f19ec8716b398d
+    revision: f0f2a011ee623422017d32556d87ace9b031b051
+    passage_anchors:
+    - project-id
+    - stackit config set
+    reference_offsets_normalized:
+      project-id: 688
+      stackit config set: 3
+- id: cli-04
+  split: development
+  question: Wie finde ich die unterstützten Befehle der STACKIT CLI?
+  groups:
+  - id: cli-help
+    reference_url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit.md
+    reference_sha256: 04283a3fe2e65ac0872ee2fdb294c782d95a092c93c5769490060b20085aa3b1
+    revision: f0f2a011ee623422017d32556d87ace9b031b051
+    passage_anchors:
+    - --help
+    - see also
+    reference_offsets_normalized:
+      --help: 325
+      see also: 693
+- id: terraform-01
+  split: development
+  question: Erzeuge Terraform für eine VM in einem leeren STACKIT-Projekt mit Projekt-ID,
+    CPU, RAM, Diskgröße, Disk-Performance und OS als Eingaben.
+  groups:
+  - id: tf-server
+    reference_url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/server.md
+    reference_sha256: db20123551ca1e8806fc109679eaf48a4d2a50e0f63bb71b10fe244df8aaea7c
+    revision: c5f15c54518fd6b898686494ded92ddd42538491
+    passage_anchors:
+    - machine_type
+    - boot_volume
+    reference_offsets_normalized:
+      machine_type: 604
+      boot_volume: 479
+  - id: tf-network
+    reference_url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/network.md
+    reference_sha256: cd3560674c93e10ea1452436ae51025f2277e204a02b21a46f6e66d6625f1fd4
+    revision: c5f15c54518fd6b898686494ded92ddd42538491
+    passage_anchors:
+    - stackit_network
+    - project_id
+    reference_offsets_normalized:
+      stackit_network: 83
+      project_id: 435
+- id: terraform-02
+  split: development
+  question: Erzeuge ein Kubernetes-Beispiel mit nativer SKE-DNS-Anbindung.
+  groups:
+  - id: tf-ske
+    reference_url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/ske_cluster.md
+    reference_sha256: 281efa2399c2b87e28d8564fda829471e259a168190d4fa78e48fd824a57ff4b
+    revision: c5f15c54518fd6b898686494ded92ddd42538491
+    passage_anchors:
+    - extensions.dns
+    - enabled
+    - zones
+    reference_offsets_normalized:
+      extensions.dns: 10190
+      enabled: 1611
+      zones: 1365
+  - id: tf-dns
+    reference_url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/dns_zone.md
+    reference_sha256: 58f2be88803b3078b48e9e795459af6d6c178657cfd4577a5d7bcf2a069af170
+    revision: c5f15c54518fd6b898686494ded92ddd42538491
+    passage_anchors:
+    - stackit_dns_zone
+    - dns_name
+    reference_offsets_normalized:
+      stackit_dns_zone: 83
+      dns_name: 382
+- id: framework-01
+  split: development
+  question: Mit welchen Werkzeugen kann ich VMs möglichst automatisiert nach STACKIT
+    migrieren?
+  groups:
+  - id: coriolis
+    reference_url: https://framework.stackit.cloud/de/migration/assetcontainer/cloudbase/cloudbase-coriolis/
+    reference_sha256: 0f89524337936cd63983d286744015b5339ac7c422b668428d99c68f8e21a266
+    revision: published-page-snapshot
+    passage_anchors:
+    - coriolis
+    - migration
+    reference_offsets_normalized:
+      coriolis: 10
+      migration: 117
+  - id: acura
+    reference_url: https://framework.stackit.cloud/de/migration/assetcontainer/hystax/hystax-acura-live-migration/
+    reference_sha256: 8f7983458f06877139ead650fe0fa99aa179d66c922cec25c87dd239ba9b8d67
+    revision: published-page-snapshot
+    passage_anchors:
+    - stackit
+    - ziel
+    reference_offsets_normalized:
+      stackit: 269
+      ziel: 356
+- id: framework-02
+  split: development
+  question: Was unterscheidet Coriolis vom Coriolis STACKIT Installer?
+  groups:
+  - id: coriolis
+    reference_url: https://framework.stackit.cloud/de/migration/assetcontainer/cloudbase/cloudbase-coriolis/
+    reference_sha256: 0f89524337936cd63983d286744015b5339ac7c422b668428d99c68f8e21a266
+    revision: published-page-snapshot
+    passage_anchors:
+    - coriolis
+    - migration
+    reference_offsets_normalized:
+      coriolis: 10
+      migration: 117
+  - id: coriolis-installer
+    reference_url: https://framework.stackit.cloud/de/migration/assetcontainer/stackit/coriolis-stackit-installer/
+    reference_sha256: d11fa8b826c26d5518692d184aeb8bab7c09a4e3cf193e89bd215cedf9038da1
+    revision: published-page-snapshot
+    passage_anchors:
+    - installer
+    - coriolis
+    reference_offsets_normalized:
+      installer: 17
+      coriolis: 0
+- id: framework-03
+  split: development
+  question: Kann Hystax Acura STACKIT als Migrationsziel verwenden?
+  groups:
+  - id: acura
+    reference_url: https://framework.stackit.cloud/de/migration/assetcontainer/hystax/hystax-acura-live-migration/
+    reference_sha256: 8f7983458f06877139ead650fe0fa99aa179d66c922cec25c87dd239ba9b8d67
+    revision: published-page-snapshot
+    passage_anchors:
+    - stackit
+    - ziel
+    reference_offsets_normalized:
+      stackit: 269
+      ziel: 356
+- id: sdk-go-01
+  split: development
+  question: Wie binde ich das STACKIT Go SDK in ein Go-Projekt ein?
+  groups:
+  - id: sdk-go-readme
+    reference_url: https://github.com/stackitcloud/stackit-sdk-go/blob/062d35722c7de695aef373ceee373cac9fcd338a/README.md
+    reference_sha256: 1f6b64691a3b5dc89bf658ed0066ec336d8376ea5514950ffa953437ab0d4b9f
+    revision: 062d35722c7de695aef373ceee373cac9fcd338a
+    passage_anchors:
+    - go get
+    - services/dns
+    reference_offsets_normalized:
+      go get: 1026
+      services/dns: 1098
+- id: sdk-go-02
+  split: development
+  question: Wie authentifiziert sich das STACKIT Go SDK?
+  groups:
+  - id: sdk-go-readme
+    reference_url: https://github.com/stackitcloud/stackit-sdk-go/blob/062d35722c7de695aef373ceee373cac9fcd338a/README.md
+    reference_sha256: 1f6b64691a3b5dc89bf658ed0066ec336d8376ea5514950ffa953437ab0d4b9f
+    revision: 062d35722c7de695aef373ceee373cac9fcd338a
+    passage_anchors:
+    - key flow
+    - authentication
+    reference_offsets_normalized:
+      key flow: 4264
+      authentication: 673
+- id: sdk-python-01
+  split: development
+  question: Wie installiere und verwende ich das STACKIT Python SDK?
+  groups:
+  - id: sdk-python-readme
+    reference_url: https://github.com/stackitcloud/stackit-sdk-python/blob/f57da4ebddf60e4668e70c415adfca2d28a97a0e/README.md
+    reference_sha256: ea82fd3a056af6d503aea6ce1c97346ccb03b3d88539a35397ee76cd8a91d3e6
+    revision: f57da4ebddf60e4668e70c415adfca2d28a97a0e
+    passage_anchors:
+    - pip install
+    - stackit-redis
+    reference_offsets_normalized:
+      pip install: 1250
+      stackit-redis: 1262

@@ -1,0 +1,2219 @@
+schema_version: 1
+documents:
+- id: cli-readme
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/README.md
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  text: "<div align=\"center\">\r\n<br>\r\n<img src=\".github/images/stackit-logo.svg\"\
+    \ alt=\"STACKIT logo\" width=\"50%\"/>\r\n<br>\r\n<br>\r\n</div>\r\n\r\n# STACKIT\
+    \ CLI\r\n\r\n[![Go Report Card](https://goreportcard.com/badge/github.com/stackitcloud/stackit-cli)](https://goreportcard.com/report/github.com/stackitcloud/stackit-cli)\
+    \ ![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/stackitcloud/stackit-cli)\
+    \ [![GitHub License](https://img.shields.io/github/license/stackitcloud/stackit-cli)](https://www.apache.org/licenses/LICENSE-2.0)\r\
+    \n\r\nWelcome to the STACKIT CLI, a command-line interface for [STACKIT - The\
+    \ sovereign cloud for Europe](https://www.stackit.com/).\r\n\r\nThe STACKIT CLI\
+    \ allows you to manage your STACKIT services and resources as well as perform\
+    \ operations using the command-line or in scripts or automation, such as:\r\n\r\
+    \n- Projects, including permissions\r\n- STACKIT Kubernetes Engine clusters\r\n\
+    - Servers\r\n- DNS zones and record-sets\r\n- Databases such as PostgreSQL Flex,\
+    \ MongoDB Flex and SQLServer Flex\r\n\r\nYour feedback is appreciated! \r\nFeel\
+    \ free to open [GitHub issues](https://github.com/stackitcloud/stackit-cli) to\
+    \ provide feature requests and bug reports.\r\n\r\n## Installation\r\n\r\nPlease\
+    \ refer to our [installation guide](./INSTALLATION.md) for instructions on how\
+    \ to install and get started using the STACKIT CLI.\r\n\r\n## Documentation\r\n\
+    \r\nThere is some [documentation](./docs/stackit.md) available in the markdown\
+    \ format inside the `docs` directory of the repository.\r\n\r\n## Usage\r\n\r\n\
+    A typical command is structured as:\r\n\r\n```\r\nstackit <GROUP> <SUB-GROUP>\
+    \ <COMMAND> <ARGUMENT> <PARAMETER FLAGS> [OPTION FLAGS]\r\n```\r\n\r\n- `<GROUP>`\
+    \ can be the name of a service, such as `dns` or `mongodbflex`, or other groups\
+    \ for additional functionality, such as `config` to configure the CLI or `auth`\
+    \ to authenticate.\r\n- `<SUB-GROUP>` should be the name (singular form) of a\
+    \ service resource, when `<GROUP>` is the name of a service. Examples: `zone`,\
+    \ `instance`.\r\n- `<COMMAND>` is a command associated to the innermost group.\
+    \ Usually it's an action for the resource in question, such as `list` (to show\
+    \ all resources of the given type) or the CRUD operations `create`, `describe`,\
+    \ `update` and `delete`.\r\n- `<ARGUMENT>` is required by some commands to specify\
+    \ a resource identifier. Examples: `stackit dns zone delete ZONE_ID`, `stackit\
+    \ ske cluster create CLUSTER_NAME`.\r\n- `<PARAMETER FLAGS>` is a list of inputs\
+    \ necessary to execute the command, in the format `--[flag]` or `--[flag] [value]`.\
+    \ Some are required, while others are optional.\r\n- `[OPTION FLAGS]` is a set\
+    \ of optional settings that modify the command's execution context. Examples:\
+    \ `--output-format=json` changes the format of the output to JSON, `--assume-yes`\
+    \ skips confirmation prompts.\r\n\r\nExamples:\r\n\r\n- `stackit ske cluster describe\
+    \ my-cluster --project-id xxx --output-format json`\r\n- `stackit mongodbflex\
+    \ instance create --name my-instance --cpu 1 --ram 4 --acl 0.0.0.0/0 --assume-yes`\r\
+    \n- `stackit dns zone delete my-zone`\r\n\r\nSome commands are implemented at\
+    \ the root, group or subgroup level:\r\n\r\n- `stackit config` to define variables\
+    \ to be used in future commands.\r\n- `stackit ske enable` to enable the SKE engine\
+    \ on your project.\r\n\r\nHelp is available for any command by specifying the\
+    \ special flag `--help` (or simply `-h`):\r\n\r\n- `stackit --help`\r\n- `stackit\
+    \ -h`\r\n- `stackit <GROUP> --help`\r\n- `stackit <GROUP> <SUB-GROUP> --help`\r\
+    \n- `stackit <GROUP> <SUB-GROUP> <COMMAND> --help`\r\n\r\n## Available services\r\
+    \n\r\nUsing the commands below you can get an overview which services are supported\
+    \ by your installed STACKIT CLI version:\r\n\r\n```bash\r\n# show list of available\
+    \ services / commands\r\nstackit --help\r\n\r\n# show list of available services\
+    \ in alpha stage\r\nstackit alpha --help\r\n\r\n# show list of available services\
+    \ in beta stage\r\nstackit beta --help\r\n```\r\n\r\n## Authentication\r\n\r\n\
+    Most of the commands will require you to be authenticated. Currently, it's possible\
+    \ to authenticate with your personal user or with a service account.\r\n\r\nAfter\
+    \ successful authentication, the CLI stores credentials in your OS keychain. You\
+    \ won't need to log in again for the duration of your session, which is 2h by\
+    \ default but configurable by providing the `--session-time-limit` flag on the\
+    \ `config set` command (see [Configuration](#configuration)).\r\n\r\n### Login\
+    \ with a personal user account\r\n\r\nTo authenticate as a user, run the command\
+    \ below and follow the steps in your browser.\r\n\r\n```bash\r\nstackit auth login\r\
+    \n```\r\n\r\n### Activate a service account\r\n\r\nTo authenticate using a service\
+    \ account, run:\r\n\r\n```bash\r\nstackit auth activate-service-account\r\n```\r\
+    \n\r\nFor more details on how to set up authentication using a service account,\
+    \ check our [authentication guide](./AUTHENTICATION.md).\r\n\r\n## Configuration\r\
+    \n\r\nYou can configure the CLI using the command:\r\n\r\n```bash\r\nstackit config\r\
+    \n```\r\n\r\nThe configuration is saved in a file. The file's location varies\
+    \ depending on the operating system:\r\n\r\n- Unix - `$XDG_CONFIG_HOME/stackit/cli-config.json`\r\
+    \n- MacOS - `$HOME/Library/Application Support/stackit/cli-config.json`\r\n- Windows\
+    \ - `%AppData%\\stackit\\cli-config.json`\r\n\r\nThe configuration options apply\
+    \ to all commands and can be set using the `stackit config set` command. For example,\
+    \ you can set a default `project-id` by running:\r\n\r\n```bash\r\nstackit config\
+    \ set --project-id xxxx-xxxx-xxxxx\r\n```\r\n\r\nTo remove it, you can run:\r\n\
+    \r\n```bash\r\nstackit config unset --project-id\r\n```\r\n\r\nRun the `config\
+    \ set` command with the flag `--help` to get a list of all the available configuration\
+    \ options.\r\n\r\nYou can look up your current configuration by checking the configuration\
+    \ file or by running:\r\n\r\n```bash\r\nstackit config list\r\n```\r\n\r\nYou\
+    \ can also edit the configuration file manually.\r\n\r\n## Customization\r\n\r\
+    \n### Pager\r\n\r\nTo specify a custom pager, use the `PAGER` environment variable.\r\
+    \n\r\nIf the variable is not set, STACKIT CLI uses the `less` as default pager.\r\
+    \n\r\nWhen using `less` as a pager, STACKIT CLI will automatically pass following\
+    \ options\r\n\r\n- -F, --quit-if-one-screen - Less will automatically exit if\
+    \ the entire file can be displayed on the first screen.\r\n- -S, --chop-long-lines\
+    \ - Lines longer than the screen width will be chopped rather than being folded.\r\
+    \n- -w, --hilite-unread - Temporarily highlights the first \"new\" line after\
+    \ a forward movement of a full page.\r\n- -R, --RAW-CONTROL-CHARS - ANSI color\
+    \ and style sequences will be interpreted.\r\n\r\n> These options will not be\
+    \ added automatically if a custom pager is defined.\r\n>\r\n> In that case, users\
+    \ can define the parameters by using the specific environment variable required\
+    \ by the `PAGER` (if supported).\r\n\r\n> For example, if user sets the `PAGER`\
+    \ environment variable to `less` and would like to pass some arguments, `LESS`\
+    \ environment variable must be used as following:\r\n\r\n> export PAGER=\"less\"\
+    \r\n>\r\n> export LESS=\"-R\"\r\n\r\n## Autocompletion\r\n\r\nIf you wish to set\
+    \ up command autocompletion in your shell for the STACKIT CLI, please refer to\
+    \ our [autocompletion guide](./AUTOCOMPLETION.md).\r\n\r\n## Reporting issues\r\
+    \n\r\nIf you encounter any issues or have suggestions for improvements, please\
+    \ open an issue in the [repository](https://github.com/stackitcloud/stackit-cli/issues).\r\
+    \n\r\n## Contribute\r\n\r\nYour contribution is welcome! For more details on how\
+    \ to contribute, refer to our [contribution guide](./CONTRIBUTING.md).\r\n\r\n\
+    ## Release creation\r\n\r\nSee the [release documentation](./RELEASE.md) for further\
+    \ information.\r\n\r\n## License\r\n\r\nApache 2.0\r\n\r\n## Useful Links\r\n\r\
+    \n- [STACKIT Portal](https://portal.stackit.cloud/)\r\n\r\n- [STACKIT](https://www.stackit.com/)\r\
+    \n\r\n- [STACKIT Docs](https://docs.stackit.cloud/)\r\n\r\n- [STACKIT Terraform\
+    \ Provider](https://registry.terraform.io/providers/stackitcloud/stackit/latest/docs)\r\
+    \n"
+  sha256: 75c68bcd2898e049b21bd636ef1fb5ea59cd8c69108451a2f432dd033f0c704f
+  captured_at: 1795981740.1735966
+- id: sdk-go-readme
+  url: https://github.com/stackitcloud/stackit-sdk-go/blob/062d35722c7de695aef373ceee373cac9fcd338a/README.md
+  revision: 062d35722c7de695aef373ceee373cac9fcd338a
+  text: "<div align=\"center\">\r\n<br>\r\n<img src=\".github/images/stackit-logo.svg\"\
+    \ alt=\"STACKIT logo\" width=\"50%\"/>\r\n<br>\r\n<br>\r\n</div>\r\n\r\n# STACKIT\
+    \ SDK for Go\r\n\r\n[![GitHub License](https://img.shields.io/github/license/stackitcloud/stackit-sdk-go)](https://www.apache.org/licenses/LICENSE-2.0)\r\
+    \n[![Go Reference](https://pkg.go.dev/badge/github.com/stackitcloud/stackit-sdk-go.svg)](https://pkg.go.dev/github.com/stackitcloud/stackit-sdk-go)\r\
+    \n\r\nThis repository contains the published SDKs and [SDK releases](https://github.com/stackitcloud/stackit-sdk-go/releases/).\r\
+    \nThe modules are structured into a [core module](https://github.com/stackitcloud/stackit-sdk-go/tree/main/core)\
+    \ with service clients, authentication and shared functionality as well as the\
+    \ different STACKIT [services](https://github.com/stackitcloud/stackit-sdk-go/tree/main/services).\r\
+    \nThe usage of the SDK is shown in some [examples](https://github.com/stackitcloud/stackit-sdk-go/tree/main/examples).\r\
+    \n\r\n## Getting started\r\n\r\nRequires `Go 1.25` or higher.\r\n\r\nTo download\
+    \ the `core` module:\r\n\r\n```\r\ngo get github.com/stackitcloud/stackit-sdk-go/core\r\
+    \n```\r\n\r\nTo download the `services/dns` module:\r\n\r\n```\r\ngo get github.com/stackitcloud/stackit-sdk-go/services/dns\r\
+    \n```\r\n\r\n## Examples\r\n\r\nThis is an example on how to do create a client\
+    \ and interact with the STACKIT DNS service for reading and creating DNS zones.\
+    \ As prerequisite, you need a STACKIT project with its project ID.\r\nThe setup\
+    \ of the authentication is described below in section [Authentication](#authentication)\
+    \ in more detail.\r\n\r\n```go\r\npackage main\r\n\r\nimport (\r\n   \"context\"\
+    \r\n   \"fmt\"\r\n   \"os\"\r\n\r\n   dns \"github.com/stackitcloud/stackit-sdk-go/services/dns/v1api\"\
+    \r\n)\r\n\r\nfunc main() {\r\n   projectId := \"PROJECT_ID\" // the uuid of your\
+    \ STACKIT project\r\n\r\n   // Create a new API client, that uses default authentication\
+    \ and configuration\r\n   dnsClient, err := dns.NewAPIClient()\r\n   if err !=\
+    \ nil {\r\n      fmt.Fprintf(os.Stderr, \"[DNS API] Creating API client: %v\\\
+    n\", err)\r\n      os.Exit(1)\r\n   }\r\n\r\n   // Get the DNS Zones for your\
+    \ project\r\n   var getZoneResp *dns.ListZonesResponse\r\n   getZoneResp, err\
+    \ = dnsClient.DefaultAPI.ListZones(context.Background(), projectId).Execute()\r\
+    \n\r\n   // Get only active DNS Zones for your project by adding the filter \"\
+    ActiveEq(true)\" to the call. More filters are available and can be chained.\r\
+    \n   // dnsRespGetZones, err := dnsClient.ZoneApi.GetZones(context.Background(),\
+    \ projectId).ActiveEq(true).Execute()\r\n\r\n   if err != nil {\r\n      fmt.Fprintf(os.Stderr,\
+    \ \"[DNS API] Error when calling `ZoneApi.GetZones`: %v\\n\", err)\r\n   } else\
+    \ {\r\n      fmt.Printf(\"[DNS API] Number of zones: %v\\n\", len(getZoneResp.Zones))\r\
+    \n   }\r\n\r\n   // Create a DNS Zone\r\n   createZonePayload := dns.CreateZonePayload{\r\
+    \n      Name:    \"myZone\",\r\n      DnsName: \"testZone.com\",\r\n   }\r\n \
+    \  var createZoneResp *dns.ZoneResponse\r\n   createZoneResp, err = dnsClient.DefaultAPI.CreateZone(context.Background(),\
+    \ projectId).CreateZonePayload(createZonePayload).Execute()\r\n   if err != nil\
+    \ {\r\n      fmt.Fprintf(os.Stderr, \"[DNS API] Error when calling `ZoneApi.CreateZone`:\
+    \ %v\\n\", err)\r\n   } else {\r\n      var createdZone = createZoneResp.Zone\r\
+    \n      fmt.Printf(\"[DNS API] Created zone \\\"%s\\\" with DNS name \\\"%s\\\"\
+    \ and zone id \\\"%s\\\".\\n\", createdZone.Name, createdZone.DnsName, createdZone.Id)\r\
+    \n   }\r\n\r\n   // Get a record set of a DNS zone.\r\n   var recordSetResp *dns.RecordSetResponse\r\
+    \n   recordSetResp, err = dnsClient.DefaultAPI.GetRecordSet(context.Background(),\
+    \ projectId, \"zoneId\", \"recordSetId\").Execute()\r\n   if err != nil {\r\n\
+    \      fmt.Fprintf(os.Stderr, \"[DNS API] Error when calling `GetRecordSet`: %v\\\
+    n\", err)\r\n   } else {\r\n      fmt.Printf(\"[DNS API] Got record set with name\
+    \ \\\"%s\\\".\\n\", recordSetResp.Rrset.Name)\r\n   }\r\n}\r\n\r\n```\r\n\r\n\
+    More examples on other services, configuration and authentication possibilities\
+    \ can be found in the [examples folder](https://github.com/stackitcloud/stackit-sdk-go/tree/main/examples).\r\
+    \n\r\n## Authentication\r\n\r\nTo authenticate with the SDK, you need a [service\
+    \ account](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/)\
+    \ with appropriate permissions (e.g., `project.owner`, see [here](https://docs.stackit.cloud/platform/access-and-identity/roles-permissions/assign-roles-to-account/)).\
+    \ You can create a service account through the STACKIT Portal.\r\n\r\n### Authentication\
+    \ Methods\r\n\r\nThe SDK supports three authentication methods:\r\n\r\n1. **Workload\
+    \ Identity Federation Flow**\r\n\r\n   - Uses OIDC trusted tokens\r\n   - Provides\
+    \ best security through short-lived tokens without secrets\r\n\r\n2. **Key Flow**\r\
+    \n\r\n   - Uses RSA key-pair based authentication\r\n   - Provides better security\
+    \ through short-lived tokens\r\n   - Supports both STACKIT-generated and custom\
+    \ key pairs\r\n\r\n3. **Token Flow** (Deprecated)\r\n   - Uses long-lived service\
+    \ account tokens\r\n   - Simpler but less secure\r\n\r\n### Configuration Priority\r\
+    \n\r\nThe SDK searches for credentials in the following order:\r\n\r\n1. Explicit\
+    \ configuration in code\r\n2. Environment variables\r\n3. Credentials file (`$HOME/.stackit/credentials.json`)\r\
+    \n\r\nFor each authentication method, the try order is:\r\n1. Workload Identity\
+    \ Federation Flow\r\n2. Key Flow\r\n3. Token Flow\r\n\r\n### Using the Workload\
+    \ Identity Fedearion Flow\r\n\r\n1. Create a service account trusted relation\
+    \ in the STACKIT Portal:\r\n\r\n   - Navigate to `Service Accounts` → Select account\
+    \ → `Federated Identity Providers`\r\n   - [Configure a Federated Identity Provider](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-federations/#create-a-federated-identity-provider)\
+    \ and the required assertions to trust in.\r\n\r\n2. Configure authentication\
+    \ using any of these methods:\r\n\r\n   **A. Code Configuration**\r\n\r\n```go\r\
+    \n// Using wokload identity federation flow\r\nconfig.WithWorkloadIdentityFederationAuth()\r\
+    \n// With the custom path for the external OIDC token\r\nconfig.WithWorkloadIdentityFederationPath(\"\
+    /path/to/your/federated/token\")\r\n// For the service account\r\nconfig.WithServiceAccountEmail(\"\
+    my-sa@sa-stackit.cloud\")\r\n```\r\n**B. Environment Variables**\r\n```bash\r\n\
+    # With the custom path for the external OIDC token\r\nSTACKIT_FEDERATED_TOKEN_FILE=/path/to/your/federated/token\r\
+    \n# For the service account\r\nSTACKIT_SERVICE_ACCOUNT_EMAIL=my-sa@sa-stackit.cloud\r\
+    \n```\r\n\r\n### Using the Key Flow\r\n\r\n1. Create a service account key in\
+    \ the STACKIT Portal:\r\n\r\n   - Navigate to `Service Accounts` → Select account\
+    \ → `Service Account Keys` → Create key\r\n   - You can either let STACKIT generate\
+    \ the key pair or provide your own RSA key pair (see [Creating an RSA key-pair](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/)\
+    \ for more details)\r\n   - **Note**: it's also possible to create the service\
+    \ account key in other ways (see [Tutorials for Service Accounts](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-accounts/)\
+    \ for more details)\r\n\r\n2. Save the service account key JSON:\r\n\r\n```json\r\
+    \n{\r\n  \"id\": \"uuid\",\r\n  \"publicKey\": \"public key\",\r\n  \"credentials\"\
+    : {\r\n    \"kid\": \"string\",\r\n    \"iss\": \"my-sa@sa.stackit.cloud\",\r\n\
+    \    \"sub\": \"uuid\",\r\n    \"aud\": \"string\",\r\n    \"privateKey\": \"\
+    private key (if STACKIT-generated)\"\r\n  }\r\n  // ... other fields ...\r\n}\r\
+    \n```\r\n\r\n3. Configure authentication using any of these methods:\r\n\r\n \
+    \  **A. Code Configuration**\r\n\r\n   ```go\r\n   // Using service account key\
+    \ file\r\n   config.WithServiceAccountKeyPath(\"path/to/sa_key.json\")\r\n   //\
+    \ Or using key content directly\r\n   config.WithServiceAccountKey(keyJSON)\r\n\
+    \r\n   // Optional: For custom key pairs\r\n   config.WithPrivateKeyPath(\"path/to/private.pem\"\
+    )\r\n   // Or using private key content directly\r\n   config.WithPrivateKey(privateKeyJSON)\r\
+    \n   ```\r\n\r\n   **B. Environment Variables**\r\n\r\n   ```bash\r\n   # Using\
+    \ service account key\r\n   STACKIT_SERVICE_ACCOUNT_KEY_PATH=/path/to/sa_key.json\r\
+    \n   # or\r\n   STACKIT_SERVICE_ACCOUNT_KEY=<sa-key-content>\r\n\r\n   # Optional:\
+    \ For custom key pairs\r\n   STACKIT_PRIVATE_KEY_PATH=/path/to/private.pem\r\n\
+    \   # or\r\n   STACKIT_PRIVATE_KEY=<private-key-content>\r\n   ```\r\n\r\n   **C.\
+    \ Credentials File** (`$HOME/.stackit/credentials.json`)\r\n\r\n   ```json\r\n\
+    \   {\r\n     \"STACKIT_SERVICE_ACCOUNT_KEY_PATH\": \"/path/to/sa_key.json\",\r\
+    \n     \"STACKIT_PRIVATE_KEY_PATH\": \"/path/to/private.pem\"\r\n   }\r\n   ```\r\
+    \n\r\n### Using the Token Flow\r\n\r\n1. Create an access token in the STACKIT\
+    \ Portal:\r\n\r\n   - Navigate to `Service Accounts` → Select account → `Access\
+    \ Tokens` → Create token\r\n   - **Note**: it's also possible to create the service\
+    \ account access tokens in other ways (see [Tutorials for Service Accounts](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/get-access-token/)\
+    \ for more details)\r\n\r\n2. Configure authentication using any of these methods:\r\
+    \n\r\n   **A. Code Configuration**\r\n\r\n   ```go\r\n   config.WithToken(\"your-token\"\
+    )\r\n   ```\r\n\r\n   **B. Environment Variables**\r\n\r\n   ```bash\r\n   STACKIT_SERVICE_ACCOUNT_TOKEN=your-token\r\
+    \n   ```\r\n\r\n   **C. Credentials File** (`$HOME/.stackit/credentials.json`)\r\
+    \n\r\n   ```json\r\n   {\r\n     \"STACKIT_SERVICE_ACCOUNT_TOKEN\": \"your-token\"\
+    \r\n   }\r\n   ```\r\n\r\nFor detailed implementation examples, see the [authentication\
+    \ example](examples/authentication/authentication.go).\r\n\r\n## Reporting issues\r\
+    \n\r\nIf you encounter any issues or have suggestions for improvements, please\
+    \ open an issue in the repository or create a ticket in the [STACKIT Help Center](https://support.stackit.cloud/).\r\
+    \n\r\n## Contribute\r\n\r\nYour contribution is welcome! For more details on how\
+    \ to contribute, refer to our [Contribution Guide](./CONTRIBUTING.md).\r\n\r\n\
+    ## Release creation\r\n\r\nSee the [release documentation](./RELEASE.md) for further\
+    \ information.\r\n\r\n## License\r\n\r\nApache 2.0\r\n"
+  sha256: 1f6b64691a3b5dc89bf658ed0066ec336d8376ea5514950ffa953437ab0d4b9f
+  captured_at: 1795981740.1736124
+- id: sdk-python-readme
+  url: https://github.com/stackitcloud/stackit-sdk-python/blob/f57da4ebddf60e4668e70c415adfca2d28a97a0e/README.md
+  revision: f57da4ebddf60e4668e70c415adfca2d28a97a0e
+  text: "[![GitHub License](https://img.shields.io/github/license/stackitcloud/stackit-sdk-python)](https://www.apache.org/licenses/LICENSE-2.0)\n\
+    [![CI Workflow](https://github.com/stackitcloud/stackit-sdk-python/actions/workflows/ci.yaml/badge.svg)](https://github.com/stackitcloud/stackit-sdk-python/actions/workflows/ci.yaml)\n\
+    [![CD Workflow](https://github.com/stackitcloud/stackit-sdk-python/actions/workflows/cd.yaml/badge.svg)](https://github.com/stackitcloud/stackit-sdk-python/actions/workflows/cd.yaml)\n\
+    [![Dependency-Updater](https://github.com/stackitcloud/stackit-sdk-python/actions/workflows/dependency-checker.yaml/badge.svg)](https://github.com/stackitcloud/stackit-sdk-python/actions/workflows/dependency-checker.yaml)\n\
+    \n> [!NOTE]\n> The STACKIT Python SDK is in beta and in active development.\n\n\
+    # Overview\n\nThis repository contains the published Python SDKs and releases.\n\
+    The modules are structured into a core module with service clients, authentication\
+    \ and shared functionality as well as the different STACKIT services.\nThe usage\
+    \ of the SDK is shown in some examples.\n\n# Getting started\n\nThe SDK is structured\
+    \ into several packages, each of them implementing the REST client for a service.\n\
+    To use a specific service, you can install it as:\n\n```bash\npip install stackit-redis\n\
+    ```\n\nIt will install all needed dependencies automatically, so you can use the\
+    \ package right away.\n\n\n## Installation from source\n\nIn order to install\
+    \ the code from source you have to execute the following code:\n```bash\npip install\
+    \ services/<service-name>\n```\nWhere `<service-name>` has to be replaced by the\
+    \ name of the service you want to install.\nFor `redis` the command would be:\n\
+    ```bash\npip install services/redis\n```\nIf you want to install all services\
+    \ you can use the `Makefile` with the following command:\n```bash\nmake install\n\
+    ```\n\n# Examples\n\nYou can find several examples on how to use the SDK and also\
+    \ on how to configure the SDK to use your own custom implementation (to set proxies\
+    \ or implement a more fine-grained retry behaviour) in the [examples folder](/examples).\n\
+    \nThere are also several examples for each service to help you get started right\
+    \ away.\nThe only thing you need is a STACKIT account and valid credentials.\n\
+    \n## Authorization\n\nTo authenticate to the SDK, you will need a [service account](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/).\
+    \ Create it in the STACKIT Portal and assign it the necessary permissions, e.g.\
+    \ `project.owner`.\n\nThere are multiple ways to authenticate:\n\n- Key flow (recommended)\n\
+    - Token flow\n\nWhen setting up authentication, the SDK will always try to use\
+    \ the key flow first and search for credentials in several locations, following\
+    \ a specific order:\n\n1. Explicit configuration, e.g. by using the option `Configuration(service_account_key_path=\"\
+    path/to/sa_key.json\")`\n2. Environment variable, e.g. by setting `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\n\
+    3. Credentials file\n\n   The SDK will check the credentials file located in the\
+    \ path defined by the `STACKIT_CREDENTIALS_PATH` env var, if specified,\n   or\
+    \ in `$HOME/.stackit/credentials.json` as a fallback.\n   The credentials file\
+    \ should be a json and each credential should be set using the name of the respective\
+    \ environment variable, as stated below in each flow. Example:\n\n   ```json\n\
+    \   {\n     \"STACKIT_SERVICE_ACCOUNT_TOKEN\": \"foo_token\",\n     \"STACKIT_SERVICE_ACCOUNT_KEY_PATH\"\
+    : \"path/to/sa_key.json\"\n   }\n   ```\n\nCheck the [custom authentication example](examples/core/custom_auth.py)\
+    \ for more details.\n\n### Key flow\n\nThe following instructions assume that\
+    \ you have created a service account and assigned it the necessary permissions,\
+    \ e.g. `project.owner`.\n\nTo use the key flow, you need to have a service account\
+    \ key, which must have an RSA key-pair attached to it.\n\nWhen creating the service\
+    \ account key, a new pair can be created automatically, which will be included\
+    \ in the service account key.\nThis will make it much easier to configure the\
+    \ key flow authentication in the SDK, by just providing the service account key.\n\
+    \n> **Optionally**, you can provide your own private key when creating the service\
+    \ account key, which will then require you to also provide it explicitly to the\
+    \ SDK, additionally to the service account key.\n> Check the STACKIT Docs for\
+    \ an [example of how to create your own key-pair](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/).\n\
+    \nTo configure the key flow, follow this steps:\n\n1. Create a service account\
+    \ key:\n    - Use the STACKIT Portal: go to the `Service Accounts` tab, choose\
+    \ a `Service Account` and go to `Service Account Keys` to create a key. For more\
+    \ details, see [Create a service account key](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/).\n\
+    2. Save the content of the service account key by copying it and saving it in\
+    \ a JSON file. The expected format of the service account key is **JSON** with\
+    \ the following structure:\n\n    ```json\n    {\n      \"id\": \"uuid\",\n  \
+    \    \"publicKey\": \"public key\",\n      \"createdAt\": \"2023-08-24T14:15:22Z\"\
+    ,\n      \"validUntil\": \"2023-08-24T14:15:22Z\",\n      \"keyType\": \"USER_MANAGED\"\
+    ,\n      \"keyOrigin\": \"USER_PROVIDED\",\n      \"keyAlgorithm\": \"RSA_2048\"\
+    ,\n      \"active\": true,\n      \"credentials\": {\n        \"kid\": \"string\"\
+    ,\n        \"iss\": \"my-sa@sa.stackit.cloud\",\n        \"sub\": \"uuid\",\n\
+    \        \"aud\": \"string\",\n        \"privateKey\": \"(OPTIONAL) private key\
+    \ when generated by the SA service\"\n      }\n    }\n    ```\n\n3. Configure\
+    \ the service account key for authentication in the SDK by following one of the\
+    \ alternatives below:\n   - using the configuration options:\n     ```python\n\
+    \     config = Configuration(\n        ...\n        service_account_key_path=\"\
+    /path/to/service_account_key.json\"\n        ...\n     )\n     ```\n   - setting\
+    \ the environment variable: `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\n   - setting `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\
+    \ in the credentials file (see above)\n\n> **Optionally, only if you have provided\
+    \ your own RSA key-pair when creating the service account key**, you also need\
+    \ to configure your private key (takes precedence over the one included in the\
+    \ service account key, if present). **The private key must be PEM encoded** and\
+    \ can be provided using one of the options below:\n>\n> - using the configuration\
+    \ options:\n>   ```python\n>   config = Configuration(\n>       ...\n>       private_key_path=\"\
+    /path/to/private_key.json\"\n>       ...\n>   )\n>   ```\n> - setting the environment\
+    \ variable: `STACKIT_PRIVATE_KEY_PATH`\n> - setting `STACKIT_PRIVATE_KEY_PATH`\
+    \ in the credentials file (see above)\n\n4. The SDK will search for the keys and,\
+    \ if valid, will use them to get access and refresh tokens which will be used\
+    \ to authenticate all the requests.\n\n### Token flow\n\nUsing this flow is less\
+    \ secure since the token is long-lived. You can provide the token in several ways:\n\
+    \n1. Using the configuration option:\n    ```python\n    config = Configuration(\n\
+    \       ...\n       service_account_token=\"your token\"\n       ...\n    )\n\
+    \    ```\n2. Setting the environment variable `STACKIT_SERVICE_ACCOUNT_TOKEN`\n\
+    3. Setting it in the credentials file (see above)\n\n## Using custom endpoints\n\
+    \nThe example below shows how to use the STACKIT Python SDK in custom STACKIT\
+    \ environments.\n\n```python\nfrom stackit.iaas.api.default_api import DefaultApi\n\
+    from stackit.core.configuration import Configuration\n\nproject_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n\n# Create a new API client that uses custom authentication and service endpoints\n\
+    config = Configuration(\n    service_account_key_path=\"/home/bob/.stackit/sa_key.json\"\
+    ,\n    custom_token_endpoint=\"https://service-account.api.stackit.cloud/token\"\
+    ,\n    custom_endpoint=\"https://iaas.api.eu01.stackit.cloud\",\n)\nclient = DefaultApi(config)\n\
+    \nprint(client.list_project_nics(\n    project_id=project_id,\n))\n```\n\n## Reporting\
+    \ issues\n\nIf you encounter any issues or have suggestions for improvements,\
+    \ please open an issue in the repository or create a ticket in the [STACKIT Help\
+    \ Center](https://support.stackit.cloud/).\n\n## Contribute\n\n### Installing\
+    \ in editable mode\nFor developing it is recommended to install [`poetry`](https://python-poetry.org/).\
+    \ An installation guide can be found [here](https://python-poetry.org/docs/#installation).\n\
+    \nFor development it is best to install the packages in editable mode.\nYou can\
+    \ install a single package in editable mode using the following command:\n```bash\n\
+    pip install -e services/<service-name>\n```\nWhere `<service-name>` has to be\
+    \ replaced by the name of the service you want to install.\nFor `redis` the command\
+    \ would be:\n```bash\npip install -e services/redis\n```\nThere are optional dev-dependencies\
+    \ that require `poetry`. Those can be installed with:\n```bash\npoetry install\
+    \ -C <path-to-the-service> --only dev --no-root\n```\n\nIf you want to install\
+    \ all services in editable mode, as well as the dev-dependencies, you can use\
+    \ the `Makefile` with the following command:\n```bash\nmake install-dev\n```\n\
+    When using the `make install-dev` command it is important to prevent `poetry`\
+    \ from creating a different environment for every package.\nThis can be achieved\
+    \ by running `poetry config virtualenvs.create false`, but there are multiple\
+    \ way to achieve this. You can check the [`poetry` docs](https://python-poetry.org/docs/configuration/)\
+    \ to see which option fits best for you.\n\n## Release creation\n\nSee the [release\
+    \ documentation](./RELEASE.md) for further information.\n\n## License\n\nApache\
+    \ 2.0\n"
+  sha256: ea82fd3a056af6d503aea6ce1c97346ccb03b3d88539a35397ee76cd8a91d3e6
+  captured_at: 1795981740.1736221
+- id: sdk-java-readme
+  url: https://github.com/stackitcloud/stackit-sdk-java/blob/5dcf9b8e103b15a5d8c2c8edc9c9d80a79f492f7/README.md
+  revision: 5dcf9b8e103b15a5d8c2c8edc9c9d80a79f492f7
+  text: "<div align=\"center\">\n<br>\n<img src=\".github/images/stackit-logo.svg\"\
+    \ alt=\"STACKIT logo\" width=\"50%\"/>\n<br>\n<br>\n</div>\n\n# STACKIT SDK for\
+    \ Java (BETA)\n\n[![GitHub License](https://img.shields.io/github/license/stackitcloud/stackit-sdk-java)](https://www.apache.org/licenses/LICENSE-2.0)\n\
+    [![CI/CD](https://github.com/stackitcloud/stackit-sdk-java/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/stackitcloud/stackit-sdk-java/actions/workflows/ci.yaml)\n\
+    \nThis repository contains the STACKIT SDKs for Java.\n\n## Getting started\n\n\
+    Requires Java 8 or higher.\n\nThe release artifacts of the STACKIT Java SDK are\
+    \ available on [Maven Central](https://central.sonatype.com/namespace/cloud.stackit.sdk).\n\
+    See below how to use them in your Java project.\n\n### Maven\n\nAdd the dependencies\
+    \ for the services you want to interact with to your project's POM, e.g. `iaas`\
+    \ and `resourcemanager` (replace `<SDK_VERSION>` with the latest version of each\
+    \ SDK submdoule):\n\n```xml\n<dependency>\n  <groupId>cloud.stackit.sdk</groupId>\n\
+    \  <artifactId>iaas</artifactId>\n  <version><SDK_VERSION></version>\n  <scope>compile</scope>\n\
+    </dependency>\n<dependency>\n  <groupId>cloud.stackit.sdk</groupId>\n  <artifactId>resourcemanager</artifactId>\n\
+    \  <version><SDK_VERSION></version>\n  <scope>compile</scope>\n</dependency>\n\
+    ```\n\n### Gradle\n\nAdd the dependencies to your project's build file (replace\
+    \ `<SDK_VERSION>` with the latest version of each SDK submdoule):\n\n```groovy\n\
+    \  repositories {\n    mavenCentral()\n  }\n\n  dependencies {\n     // add the\
+    \ dependencies of the services you want to interact with here,\n     // e.g. \"\
+    iaas\" and \"resourcemanager\"\n     implementation \"cloud.stackit.sdk:iaas:<SDK_VERSION>\"\
+    \n     implementation \"cloud.stackit.sdk:resourcemanger:<SDK_VERSION>\"\n  }\n\
+    ```\n\n## Examples\n\nExamples on services, configuration and authentication possibilities\
+    \ can be found in the [examples folder](/examples).\n\n> [!WARNING]\n> For production\
+    \ usage, especially when working with multiple STACKIT SDK modules, consider passing\
+    \ your own `OkHttpClient` \n> object (as recommended in the [OkHttpClient lib\
+    \ docs](https://square.github.io/okhttp/3.x/okhttp/index.html?okhttp3/OkHttpClient.html)).\n\
+    > See our [custom HTTP client example](/examples/custom-http-client/src/main/java/cloud/stackit/sdk/customhttpclient/examples/CustomHttpClientExample.java)\
+    \ for reference.\n\n## Authorization\n\nTo authenticate to the SDK, you will need\
+    \ a [service account](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/).\
+    \ Create it in the STACKIT Portal and assign it the necessary permissions, e.g.\
+    \ `project.owner`.\n\nThe Java SDK supports only Key flow for authentication.\n\
+    \nWhen setting up authentication, the SDK will search for credentials in several\
+    \ locations, following a specific order:\n\n1. Explicit configuration, e.g. by\
+    \ using the option `new CoreConfiguration().serviceAccountKeyPath(\"path/to/sa_key.json\"\
+    )`\n2. Environment variable, e.g. by setting `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\n\
+    3. Credentials file\n\n   The SDK will check the credentials file located in the\
+    \ path defined by the `STACKIT_CREDENTIALS_PATH` env var, if specified,\n   or\
+    \ in `$HOME/.stackit/credentials.json` as a fallback.\n   The credentials file\
+    \ should be a json and each credential should be set using the name of the respective\
+    \ environment variable, as stated below in each flow. Example:\n\n   ```json\n\
+    \   {\n     \"STACKIT_SERVICE_ACCOUNT_KEY_PATH\": \"path/to/sa_key.json\",\n \
+    \    \"STACKIT_PRIVATE_KEY_PATH\": \"(OPTIONAL) when the private key isn't included\
+    \ in the Service Account key\"\n   }\n   ```\n\n### Example\n\nThe following instructions\
+    \ assume that you have created a service account and assigned it the necessary\
+    \ permissions, e.g. `project.owner`.\n\nTo use the key flow, you need to have\
+    \ a service account key, which must have an RSA key-pair attached to it.\n\nWhen\
+    \ creating the service account key, a new pair can be created automatically, which\
+    \ will be included in the service account key.\nThis will make it much easier\
+    \ to configure the key flow authentication in the SDK, by just providing the service\
+    \ account key.\n\n> **Optionally**, you can provide your own private key when\
+    \ creating the service account key, which will then require you to also provide\
+    \ it explicitly to the SDK, additionally to the service account key.\n> Check\
+    \ the STACKIT Docs for an [example of how to create your own key-pair](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/).\n\
+    \nTo configure the key flow, follow this steps:\n\n1. Create a service account\
+    \ key:\n   - Use the STACKIT Portal: go to the `Service Accounts` tab, choose\
+    \ a `Service Account` and go to `Service Account Keys` to create a key. For more\
+    \ details, see [Create a service account key](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/).\n\
+    2. Save the content of the service account key by copying it and saving it in\
+    \ a JSON file. The expected format of the service account key is **JSON** with\
+    \ the following structure:\n\n   ```json\n   {\n     \"id\": \"uuid\",\n     \"\
+    publicKey\": \"public key\",\n     \"createdAt\": \"2023-08-24T14:15:22Z\",\n\
+    \     \"validUntil\": \"2023-08-24T14:15:22Z\",\n     \"keyType\": \"USER_MANAGED\"\
+    ,\n     \"keyOrigin\": \"USER_PROVIDED\",\n     \"keyAlgorithm\": \"RSA_2048\"\
+    ,\n     \"active\": true,\n     \"credentials\": {\n       \"kid\": \"string\"\
+    ,\n       \"iss\": \"my-sa@sa.stackit.cloud\",\n       \"sub\": \"uuid\",\n  \
+    \     \"aud\": \"string\",\n       \"privateKey\": \"(OPTIONAL) private key when\
+    \ generated by the SA service\"\n     }\n   }\n   ```\n\n3. Configure the service\
+    \ account key for authentication in the SDK by following one of the alternatives\
+    \ below:\n\n   - using the configuration options:\n\n     ```java\n     CoreConfiguration\
+    \ config =\n                new CoreConfiguration()\n                        ...\n\
+    \                        .serviceAccountKeyPath(\"/path/to/service_account_key.json\"\
+    );\n\n     ResourceManagerApi api = new ResourceManagerApi(config);\n     ```\n\
+    \n   - setting the environment variable: `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\n\
+    \   - setting `STACKIT_SERVICE_ACCOUNT_KEY_PATH` in the credentials file (see\
+    \ above)\n\n> **Optionally, only if you have provided your own RSA key-pair when\
+    \ creating the service account key**, you also need to configure your private\
+    \ key (takes precedence over the one included in the service account key, if present).\
+    \ **The private key must be PEM encoded** and can be provided using one of the\
+    \ options below:\n>\n> - using the configuration options:\n>   ```java\n>    \
+    \ CoreConfiguration config =\n>                new CoreConfiguration()\n>    \
+    \                    ...\n>                        .privateKeyPath(\"/path/to/private_key.pem\"\
+    );\n>   ```\n> - setting the environment variable: `STACKIT_PRIVATE_KEY_PATH`\n\
+    > - setting `STACKIT_PRIVATE_KEY_PATH` in the credentials file (see above)\n\n\
+    > **Alternatively, if you can't store the credentials in a file, e.g. when using\
+    \ it in a pipeline**, you can store the credentials in environment variables:\n\
+    >\n> - setting the environment variable `STACKIT_SERVICE_ACCOUNT_KEY` with the\
+    \ content of the service account key\n> - (OPTIONAL) setting the environment variable\
+    \ `STACKIT_PRIVATE_KEY` with the content of the private key\n\n4. The SDK will\
+    \ search for the keys and, if valid, will use them to get access and refresh tokens\
+    \ which will be used to authenticate all the requests.\n\nCheck the [authentication\
+    \ example](examples/authentication/src/main/java/cloud/stackit/sdk/authentication/examples/AuthenticationExample.java)\
+    \ for more details.\n\n## Using custom endpoints\n\nThe example below shows how\
+    \ to use the STACKIT Java SDK in custom STACKIT enviroments.\n\n```java\nimport\
+    \ cloud.stackit.sdk.core.config.CoreConfiguration;\nimport cloud.stackit.sdk.resourcemanager.api.ResourceManagerApi;\n\
+    import cloud.stackit.sdk.resourcemanager.model.ListOrganizationsResponse;\n\n\
+    import java.io.IOException;\n\nclass CustomEndpointExample {\n    public static\
+    \ void main(String[] args) {\n        CoreConfiguration config =\n           \
+    \     new CoreConfiguration()\n                        .serviceAccountKey(\"/path/to/sa_key.json\"\
+    )\n                        .customEndpoint(\"https://resource-manager.api.stackit.cloud\"\
+    )\n                        .tokenCustomUrl(\"https://service-account.api.stackit.cloud/token\"\
+    );\n\n        try {\n            ResourceManagerApi resourceManagerApi = new ResourceManagerApi(config);\n\
+    \n            /* list all organizations */\n            ListOrganizationsResponse\
+    \ response =\n                    resourceManagerApi.listOrganizations(\n    \
+    \                        null,\n                            \"service-account-mail@sa.stackit.cloud\"\
+    ,\n                            null,\n                            null,\n    \
+    \                        null\n                    );\n\n            System.out.println(response);\n\
+    \        } catch (Exception e) {\n            throw new RuntimeException(e);\n\
+    \        }\n    }\n}\n```\n\n## Reporting issues\n\nIf you encounter any issues\
+    \ or have suggestions for improvements, please open an issue in the repository\
+    \ or create a ticket in the [STACKIT Help Center](https://support.stackit.cloud/).\n\
+    \n## Contribute\n\nYour contribution is welcome! For more details on how to contribute,\
+    \ refer to our [Contribution Guide](./CONTRIBUTING.md).\n\n## Release creation\n\
+    \nSee the [release documentation](./RELEASE.md) for further information.\n\n##\
+    \ License\n\nApache 2.0\n"
+  sha256: 18e36fe373baf01d8d00968ab39b20eb26f3372e66534c6071eec55731730329
+  captured_at: 1795981740.1736321
+- id: coriolis
+  url: https://framework.stackit.cloud/de/migration/assetcontainer/cloudbase/cloudbase-coriolis/
+  revision: published-page-snapshot
+  text: 'Cloudbase Coriolis
+
+    Zuletzt aktualisiert am
+
+    10. Sept. 2026
+
+    Übersicht
+
+    Abschnitt betitelt „Übersicht“
+
+    Coriolis ist eine Migrations- und Disaster-Recovery-Software für Workloads jeder
+    Größe. Cloudbase Solutions hat mit Schwarz Digits Cloud zusammengearbeitet, um
+    STACKIT als unterstützten Coriolis-Endpoint hinzuzufügen.
+
+    Coriolis führt softwaredefinierte Migrationen virtueller Workloads zwischen Cloud-
+    und Virtualisierungslösungen in großem Maßstab durch. Es unterstützt außerdem
+    DRaaS-Szenarien und hilft Organisationen, von traditionellen Virtualisierungstechnologien
+    zu moderner Cloud-Infrastruktur zu migrieren.
+
+    Coriolis automatisiert Cloud-Migrationen skalierbar und zuverlässig und reduziert
+    manuelle, fehleranfällige Schritte, die nur schwer konsistent dokumentiert werden
+    können.
+
+    Typische Fähigkeiten
+
+    Abschnitt betitelt „Typische Fähigkeiten“
+
+    Agentenlos
+
+    : Auf Guest-VMs muss keine Coriolis-Komponente installiert werden, und für Migration
+    oder Replikation sind keine Guest-Zugangsdaten erforderlich. Für Physical-to-Virtual-Migrationen
+    wird weiterhin ein Agent benötigt.
+
+    Skalierbare Architektur
+
+    : Eine beliebige Anzahl von Migrationen oder Replikaten kann gleichzeitig durchgeführt
+    werden.
+
+    Datenreplikation ohne Workload-Downtime
+
+    : Laufende VMs können repliziert werden, ohne die Geschäftskontinuität zu beeinträchtigen,
+    sofern die zugrunde liegende Infrastruktur Live-Snapshots unterstützt.
+
+    Sichere Protokolle
+
+    : Coriolis führt externe API- und Datenübertragungsoperationen über sichere Protokolle
+    wie HTTPS und SSH aus.
+
+    Typische Eignungskriterien
+
+    Abschnitt betitelt „Typische Eignungskriterien“
+
+    VM-Migration zwischen Hypervisoren
+
+    : Unterstützt Migrationen mit integriertem OS-Morphing.
+
+    Minimale Downtime und Unterbrechung
+
+    : Die Quell-VM läuft während der Datensynchronisierung weiter, ohne den Service
+    zu beeinträchtigen.
+
+    Standortübergreifendes VM-Disaster-Recovery
+
+    : Synchronisiert den Storage eines laufenden Workloads kontinuierlich von einer
+    Quell-Cloud zu einer unabhängigen Ziel-Cloud und unterstützt das Erstellen einer
+    Ziel-VM aus dem synchronisierten Storage, falls die Quelle ausfällt.
+
+    Referenz
+
+    Abschnitt betitelt „Referenz“
+
+    Produktseite:
+
+    Cloudbase Coriolis'
+  sha256: 0f89524337936cd63983d286744015b5339ac7c422b668428d99c68f8e21a266
+  captured_at: 1795981740.1736374
+- id: coriolis-installer
+  url: https://framework.stackit.cloud/de/migration/assetcontainer/stackit/coriolis-stackit-installer/
+  revision: published-page-snapshot
+  text: 'Coriolis STACKIT Installer
+
+    Zuletzt aktualisiert am
+
+    3. Nov. 2026
+
+    Übersicht
+
+    Abschnitt betitelt „Übersicht“
+
+    Der Coriolis STACKIT Installer stellt eine Cloudbase Coriolis Appliance auf STACKIT
+    bereit und
+
+    unterstützt ihre Wartung. Für die Bereitstellung validiert ein einzelnes Go-Binary
+    das OVA und die
+
+    Zielplatzierung, bereitet ein wiederverwendbares STACKIT-Image vor, stellt die
+
+    Laufzeitinfrastruktur bereit und konfiguriert den Zugriff ohne Terraform, STACKIT
+    CLI, serielle
+
+    Konsole oder manuelle Schritte in der WebConsole.
+
+    Dieses Asset deckt Bereitstellung, wiederholbare Provisionierung, Statusprüfungen
+    und
+
+    ausdrücklich freigegebene In-place-Service-Updates mit verpflichtenden Volume-Snapshots
+    ab.
+
+    Die Wartung erfolgt auf der bestehenden VM über STACKIT Server Agent und Run Command,
+    ohne
+
+    manuelle SSH- oder Konsolenanmeldung. Cloudbase Coriolis stellt nach der erfolgreichen
+
+    Bereitstellung die eigentlichen Migrations- und Disaster-Recovery-Funktionen bereit.
+
+    Cloud Framework
+
+    Cloudbase Coriolis
+
+    Informieren Sie sich über die Migrations-, Replikations- und Disaster-Recovery-Funktionen
+    des bereitgestellten Produkts.
+
+    Seite öffnen
+
+    Automatisierter Funktionsumfang
+
+    Abschnitt betitelt „Automatisierter Funktionsumfang“
+
+    OVA-Prüfung und Platzierungsvalidierung
+
+    : Liest OVF-Metadaten, berechnet den SHA-256-Hash des
+
+    OVA und lehnt ungeeignete Disk-Größen, Availability Zones oder Machine Types vor
+    dem Image-Upload
+
+    ab.
+
+    Image-Normalisierung
+
+    : Überträgt die VMDK auf eine temporäre STACKIT-Hilfs-VM, konvertiert sie
+
+    über RAW nach QCOW2, installiert den STACKIT Server Agent offline und importiert
+    ein
+
+    wiederverwendbares Image.
+
+    Image-Wiederverwendung und -Freigabe
+
+    : Findet normalisierte Images anhand des OVA-Hashs, setzt
+
+    unterbrochene Importe fort und unterstützt projektbezogene, organisationsweite
+    oder zentrale
+
+    Image-Projekte.
+
+    STACKIT-Infrastruktur
+
+    : Erstellt oder verwendet Netzwerk, Security Group, Appliance-VM, Public
+
+    IP, DNS-Record und unterstützende Ressourcen anhand deklarativer YAML-Einstellungen.
+
+    Bootstrap und Erreichbarkeit
+
+    : Konfiguriert Hostname und Appliance-Administratorkennwort über
+
+    Run Command und stellt anschließend direktes HTTPS mit ACME DNS-01 oder optional
+    eine
+
+    TLS-Terminierung über einen STACKIT Application Load Balancer bereit.
+
+    Wiederholbare Ausführung
+
+    : Verwendet passende Infrastruktur, generierte Zugangsdaten und
+
+    gültige Zertifikate bei Folgeläufen erneut und liefert ein strukturiertes JSON-Ergebnis
+    für
+
+    nachgelagerte Automatisierung.
+
+    Status und Versionssuche
+
+    : Meldet installierte Release, Container-Zustand, Speicherbelegung,
+
+    aktive Ausführungen und aktivierte Zeitpläne. Ermittelt veröffentlichte Releases
+    und prüft die
+
+    Verfügbarkeit der benötigten Komponenten-Images für neuere Ziele im selben Release-Stream.
+
+    Freigegebene Service-Updates
+
+    : Verlangt eine ausdrückliche Planfreigabe und ein exklusives
+
+    Wartungsfenster. Stoppt Appliance-Dienste und VM, erstellt kalte Snapshots aller
+    angeschlossenen
+
+    Volumes, startet dieselbe VM erneut und führt das Service-Update aus. Eine persistente
+
+    Statusdatei ermöglicht die Überwachung und unabhängige Prüfungen von Zielversion,
+
+    Datenbestand, Konfiguration und TLS.
+
+    Eingaben und Ausgaben
+
+    Abschnitt betitelt „Eingaben und Ausgaben“
+
+    Typische Eingaben für die Bereitstellung sind:
+
+    ein STACKIT Service-Account-Key und die ID des Zielprojekts;
+
+    die STACKIT-Zielregion;
+
+    ein unterstütztes Cloudbase-Coriolis-OVA;
+
+    eine YAML-Konfiguration auf Basis des Repository-Beispiels.
+
+    Das erfolgreiche Bereitstellungsergebnis enthält das ermittelte Image, Netzwerk,
+    Server,
+
+    Security Group, Public IP und die Anmeldedaten als JSON. Wenn die Ausgabe eines
+    generierten
+
+    Appliance-Kennworts aktiviert ist, leiten Sie stdout direkt an einen geschützten
+    Secret Store
+
+    weiter, statt die Ausgabe in Terminal- oder Build-Logs aufzubewahren.
+
+    Die Wartung verwendet Projekt, Region und Zugangsdaten derselben Konfiguration
+    und wählt eine
+
+    bestehende Appliance anhand der Server-ID aus; ein OVA ist nicht erforderlich.
+    Statusprüfung,
+
+    Versionssuche und Update-Planung liefern JSON. Bewahren Sie die Update-Statusdatei
+    geschützt auf
+
+    persistentem Speicher auf, bis der Versuch vollständig geprüft ist.
+
+    Empfohlener Ablauf
+
+    Abschnitt betitelt „Empfohlener Ablauf“
+
+    Für eine neue Bereitstellung:
+
+    Erstellen Sie das Binary mit
+
+    make check
+
+    oder verwenden Sie ein geeignetes vorkompiliertes Binary, sobald eines verfügbar
+    ist.
+
+    Kopieren Sie die Beispiel-YAML-Datei, ergänzen Sie projektspezifische Werte und
+    schützen Sie den Service-Account-Key sowie fest vorgegebene Kennwörter.
+
+    Führen Sie
+
+    --dry-run
+
+    aus, um Konfiguration, OVA-Metadaten, Dimensionierung und den aufgelösten Bereitstellungsplan
+    ohne Cloud-Änderungen zu prüfen.
+
+    Führen Sie
+
+    --check-cloud
+
+    aus, um Authentifizierung, Platzierung und optionalen DNS- oder Load-Balancer-Zugriff
+    zu prüfen, und validieren Sie Quotas separat.
+
+    Starten Sie die Bereitstellung, speichern Sie das JSON-Ergebnis sicher und wiederholen
+    Sie denselben Befehl, um die Wiederverwendung der Ressourcen zu bestätigen.
+
+    Bestehende Appliance warten
+
+    Abschnitt betitelt „Bestehende Appliance warten“
+
+    Seitlich wischen, um die ganze Tabelle zu sehen
+
+    Befehl
+
+    Zweck
+
+    status
+
+    Installierte Release und Appliance-Zustand ohne Konfigurationsänderung prüfen
+
+    versions
+
+    Veröffentlichte Releases und geeignete Update-Ziele ermitteln
+
+    update
+
+    Einen Plan ausgeben; nur mit ausdrücklicher Freigabe und
+
+    --apply
+
+    ausführen
+
+    update-status
+
+    Den gestarteten Updater überwachen und das Ergebnis verifizieren
+
+    Verwenden Sie die bestehende Deployment-Konfiguration und wählen Sie die Appliance
+    ausdrücklich aus:
+
+    Terminal-Fenster
+
+    CONFIG
+
+    =
+
+    "config.local.yaml"
+
+    SERVER_ID
+
+    =
+
+    "<appliance-server-id>"
+
+    bin/coriolis-stackit
+
+    status
+
+    --config
+
+    "
+
+    $CONFIG
+
+    "
+
+    --server-id
+
+    "
+
+    $SERVER_ID
+
+    "
+
+    bin/coriolis-stackit
+
+    versions
+
+    --config
+
+    "
+
+    $CONFIG
+
+    "
+
+    --server-id
+
+    "
+
+    $SERVER_ID
+
+    "
+
+    bin/coriolis-stackit
+
+    update
+
+    --config
+
+    "
+
+    $CONFIG
+
+    "
+
+    \
+
+    --server-id
+
+    "
+
+    $SERVER_ID
+
+    "
+
+    --latest-compatible
+
+    --latest-compatible
+
+    wählt das neueste geeignete Ziel im installierten YYMM-Release-Stream,
+
+    nicht die neueste Release über alle Streams hinweg. Alternativ planen Sie mit
+    einer numerischen
+
+    --target-version
+
+    . Der wörtliche Wert
+
+    latest
+
+    wird nicht unterstützt. Prüfen Sie die Release
+
+    Notes, die numerische
+
+    target_version
+
+    des Plans, die Snapshot-Volumes und den Wert
+
+    approval
+
+    .
+
+    Eine fehlgeschlagene Versionsabfrage bedeutet nicht, dass die Appliance aktuell
+    ist.
+
+    Planen Sie vor der Ausführung ein Wartungsfenster mit Ausfallzeit ein. Lassen
+    Sie Ausführungen
+
+    aller Mandanten abschließen, deaktivieren Sie sämtliche Transfer-Zeitpläne und
+    verhindern Sie
+
+    neue Aufträge durch Benutzer, Automatisierung und Worker. Appliance und Paketmanager
+    müssen
+
+    bereit sein; die geprüften Dateisysteme müssen unter 80 % belegt sein.
+
+    Führen Sie das geprüfte numerische Ziel mit einer neuen persistenten Statusdatei
+    je Versuch aus:
+
+    Terminal-Fenster
+
+    TARGET_VERSION
+
+    =
+
+    "<numeric-target-from-plan>"
+
+    STATE_FILE
+
+    =
+
+    "<new-persistent-status-file.json>"
+
+    bin/coriolis-stackit
+
+    update
+
+    --config
+
+    "
+
+    $CONFIG
+
+    "
+
+    \
+
+    --server-id
+
+    "
+
+    $SERVER_ID
+
+    "
+
+    --target-version
+
+    "
+
+    $TARGET_VERSION
+
+    "
+
+    \
+
+    --apply
+
+    --approve-plan
+
+    "<approval-from-reviewed-plan>"
+
+    \
+
+    --confirm-server-id
+
+    "
+
+    $SERVER_ID
+
+    "
+
+    --state-file
+
+    "
+
+    $STATE_FILE
+
+    "
+
+    bin/coriolis-stackit
+
+    update-status
+
+    --config
+
+    "
+
+    $CONFIG
+
+    "
+
+    \
+
+    --server-id
+
+    "
+
+    $SERVER_ID
+
+    "
+
+    --state-file
+
+    "
+
+    $STATE_FILE
+
+    "
+
+    Ohne
+
+    --apply
+
+    stoppt die Planung keine Dienste, erstellt keine Snapshots und führt kein Update
+
+    aus. Bei der Ausführung entstehen neue native STACKIT-Snapshots aller angeschlossenen
+    Volumes
+
+    einschließlich Boot-Volume, während die VM gestoppt ist. Erst wenn alle Snapshots
+    verfügbar sind,
+
+    startet die VM erneut. Die Snapshots sind verpflichtend und bleiben erhalten;
+    VM und Boot-Volume
+
+    werden nicht ersetzt.
+
+    Lassen Sie die CLI bis zur Rückkehr von
+
+    update --apply
+
+    verbunden. Ein erfolgreicher Aufruf
+
+    bestätigt den Start des Updaters, nicht den Abschluss. Wiederholen Sie
+
+    update-status
+
+    mit
+
+    derselben Datei bis
+
+    stage: verified
+
+    und führen Sie danach einen repräsentativen Funktionstest
+
+    durch, bevor Sie den Normalbetrieb freigeben. Eine fehlgeschlagene Verifikation
+    muss untersucht
+
+    werden; wiederholen Sie nicht ungeprüft
+
+    --apply
+
+    und entfernen Sie keine Wartungssperre.
+
+    Voraussetzungen
+
+    Abschnitt betitelt „Voraussetzungen“
+
+    Bedienrechner
+
+    : Benötigt das Installer-Binary, Lesezugriff auf das OVA, ausgehendes HTTPS zu
+
+    den STACKIT APIs und während eines neuen Image-Imports temporär ausgehendes TCP/22
+    zur Hilfs-VM.
+
+    Zum Bauen aus dem Quellcode ist Go 1.25 oder neuer erforderlich.
+
+    Service-Account-Berechtigungen
+
+    : Die automatische Aktivierung von Run Command erfordert die
+
+    Rolle
+
+    Project Editor
+
+    . Der gewählte Ablauf benötigt außerdem Lese- und Schreibzugriff auf die
+
+    verwendeten IaaS-, Server-Agent-, DNS- sowie optionalen Load-Balancer- und
+
+    Zertifikatsressourcen.
+
+    Quota und Konnektivität
+
+    : Der erste Import verwendet zusätzlich zum finalen Image und den
+
+    Appliance-Ressourcen temporär eine Hilfs-VM, zwei Datenvolumes, eine Public IP,
+    eine Security
+
+    Group und ein Keypair.
+
+    OVA-Format
+
+    : Das OVA muss TAR-basiert sein und genau eine OVF-Datei sowie eine referenzierte
+
+    virtuelle Disk enthalten. Der Installer unterstützt derzeit eine Appliance-Disk.
+
+    Storage-Performance
+
+    : Der dokumentierte Standard verwendet
+
+    storage_premium_perf12
+
+    für
+
+    Appliance- und Normalisierungsvolumes, da Konvertierung, Image-Upload, Migration
+    und Backup
+
+    anhaltende I/O-Last erzeugen.
+
+    Wartungszugriff
+
+    : Bestehende Appliances benötigen einen funktionsfähigen Server Agent und
+
+    einen bereits aktivierten Run-Command-Service. Updates erfordern zusätzlich Rechte
+    für
+
+    Server-Stopp/-Start und Volume-Snapshots, Snapshot-Quota sowie Zugriff auf Release
+    Notes und
+
+    benötigte Images. Das ursprüngliche OVA wird für die Wartung nicht benötigt.
+
+    Sicherheit und betriebliche Grenzen
+
+    Abschnitt betitelt „Sicherheit und betriebliche Grenzen“
+
+    Die Security Group der Appliance öffnet standardmäßig nur TCP/443. Der STACKIT
+    Server Agent nutzt
+
+    einen ausgehenden Managementkanal und benötigt keine Ingress-Regel.
+
+    Ein neuer OVA-Import erlaubt temporär TCP/22 von
+
+    0.0.0.0/0
+
+    zur Hilfs-VM. Der Zugriff erfordert
+
+    einen einmaligen Schlüssel und einen über den Server Agent verifizierten Hostkey.
+    Wiederholen Sie
+
+    nach einem fehlgeschlagenen Import zeitnah den Lauf oder bereinigen Sie verbliebene
+
+    Hilfsressourcen.
+
+    Bei direktem TLS verbleibt der private Schlüssel auf der Appliance. Der optionale
+    Application
+
+    Load Balancer deckt nur den HTTPS-Webpfad ab und leitet nicht jede Coriolis-Migrations-
+    oder
+
+    Worker-Verbindung weiter.
+
+    Vorhandene Server, fehlerhafte VMs, Security-Group-Regeln und lizenzierter Appliance-Zustand
+
+    werden niemals implizit gelöscht oder ersetzt.
+
+    Update-Snapshots sichern die Appliance-Volumes, nicht externe Datenbanken, Worker
+    oder entfernte
+
+    Quell- und Zielsysteme. Halten Sie für den Produktivbetrieb ein unabhängiges Backup
+    und einen
+
+    getesteten Wiederherstellungsplan vor.
+
+    Es gibt keinen automatischen Rollback. Bewahren Sie Statusdatei und Snapshots
+    für die
+
+    Wiederherstellung auf; laufende Container oder eine erreichbare Weboberfläche
+    allein ersetzen
+
+    keine funktionale Abnahme.
+
+    Einschränkungen
+
+    Abschnitt betitelt „Einschränkungen“
+
+    Service-Updates unterstützen nur neuere numerische Releases im installierten YYMM-Stream,
+
+    keine Stream-Wechsel, Downgrades oder Neuinstallationen. Technische Eignung ersetzt
+    nicht die
+
+    Abstimmung des unterstützten Upgrade-Pfads mit Cloudbase.
+
+    Ein Service-Update enthält nicht zwingend alle Betriebssystemänderungen eines
+    neueren OVA.
+
+    Der Installer überträgt keine Lizenzen, Projekte, Endpoints, Transferzustände
+    oder
+
+    Anwendungsdaten auf eine andere Appliance.
+
+    Ein neues OVA erzeugt ein neues normalisiertes Image, ersetzt aber niemals automatisch
+    einen
+
+    vorhandenen zustandsbehafteten Server.
+
+    --check-cloud
+
+    prüft Zugriff und Platzierung, reserviert jedoch keine Ressourcen und ersetzt
+
+    keine vollständige Quota-Prüfung.
+
+    Bei der Übernahme eines vorhandenen Servers können aktivierte Verwaltungsfunktionen
+    Hostname,
+
+    Administratorkennwort oder TLS-Konfiguration ändern. Sichern Sie eine lizenzierte
+
+    Produktiv-Appliance vor der ersten Übernahme.
+
+    Referenzen
+
+    Abschnitt betitelt „Referenzen“
+
+    Code & Registry
+
+    github.com
+
+    Repository des Coriolis STACKIT Installers
+
+    Repository öffnen
+
+    Code & Registry
+
+    github.com
+
+    Schnellstart
+
+    Repository öffnen
+
+    Code & Registry
+
+    github.com
+
+    Technische Voraussetzungen
+
+    Repository öffnen
+
+    Code & Registry
+
+    github.com
+
+    Konfigurationsreferenz
+
+    Repository öffnen
+
+    Code & Registry
+
+    github.com
+
+    Netzwerk und Sicherheit
+
+    Repository öffnen
+
+    Code & Registry
+
+    github.com
+
+    Wartungs- und Update-Anleitung
+
+    Repository öffnen
+
+    Externe Quelle
+
+    cloudbase.github.io
+
+    Offizielle Coriolis Release Notes
+
+    Externe Seite öffnen
+
+    Führt von der Route weg'
+  sha256: d11fa8b826c26d5518692d184aeb8bab7c09a4e3cf193e89bd215cedf9038da1
+  captured_at: 1795981740.173655
+- id: cli-install
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/INSTALLATION.md
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  text: "# Installation\r\n\r\n## Package managers\r\n\r\n[![Packaging status](https://repology.org/badge/vertical-allrepos/stackit-cli.svg?columns=1)](https://repology.org/project/stackit-cli/versions)\r\
+    \n\r\n### Platform independent\r\n\r\n#### mise\r\n\r\nThe STACKIT CLI is available\
+    \ on all major platforms via [mise](https://mise.jdx.dev/):\r\n\r\n```shell\r\n\
+    mise u -g github:stackitcloud/stackit-cli\r\n```\r\n\r\n### macOS\r\n\r\nThe STACKIT\
+    \ CLI can be installed through the [Homebrew](https://brew.sh/) package manager.\r\
+    \n\r\n1. First, you need to register the [STACKIT tap](https://github.com/stackitcloud/homebrew-tap)\
+    \ via:\r\n\r\n```shell\r\nbrew tap stackitcloud/tap\r\n```\r\n\r\n2. You can then\
+    \ install the CLI via (this also trusts the STACKIT CLI cask):\r\n\r\n```shell\r\
+    \nbrew install --cask stackitcloud/tap/stackit\r\n```\r\n\r\n### Linux\r\n\r\n\
+    #### Snapcraft\r\n\r\nThe STACKIT CLI is available as a [Snap](https://snapcraft.io/stackit),\
+    \ and can be installed via:\r\n\r\n```shell\r\nsudo snap install stackit --classic\r\
+    \n```\r\n\r\nor via the [Snap Store](https://snapcraft.io/snap-store) for desktop.\r\
+    \n\r\n#### Debian/Ubuntu (`APT`)\r\n\r\nThe STACKIT CLI can be installed through\
+    \ the [`APT`](https://ubuntu.com/server/docs/package-management) package manager.\r\
+    \n\r\n##### Before you begin\r\n\r\nTo install the STACKIT CLI package, you will\
+    \ need to have the `curl` and `gnupg` packages installed:\r\n\r\n```shell\r\n\
+    sudo apt-get update\r\nsudo apt-get install curl gnupg\r\n```\r\n\r\n##### Installing\r\
+    \n\r\n1. Import the STACKIT public key:\r\n\r\n```shell\r\ncurl https://packages.stackit.cloud/keys/key.gpg\
+    \ | sudo gpg --dearmor -o /usr/share/keyrings/stackit.gpg\r\n```\r\n\r\n2. Add\
+    \ the STACKIT CLI package repository as a package source:\r\n\r\n```shell\r\n\
+    echo \"deb [signed-by=/usr/share/keyrings/stackit.gpg] https://packages.stackit.cloud/apt/cli\
+    \ stackit main\" | sudo tee -a /etc/apt/sources.list.d/stackit.list\r\n```\r\n\
+    \r\n3. Update repository information and install the `stackit` package:\r\n\r\n\
+    ```shell\r\nsudo apt-get update\r\nsudo apt-get install stackit\r\n```\r\n\r\n\
+    > If you can't install the `stackit` package due to an expired key, please go\
+    \ back to step `1` to import the latest public key.\r\n\r\n#### Nix / NixOS\r\n\
+    \r\nThe STACKIT CLI is available as a [Nix package](https://search.nixos.org/packages?channel=unstable&show=stackit-cli),\
+    \ and can be used via:\r\n\r\n```shell\r\nnix-shell -p stackit-cli\r\n```\r\n\r\
+    \n#### Eget\r\n\r\nThe STACKIT CLI binaries are available via our [GitHub releases](https://github.com/stackitcloud/stackit-cli/releases),\
+    \ you can install them from there using [Eget](https://github.com/zyedidia/eget).\r\
+    \n\r\n```toml\r\n# ~/.eget.toml\r\n[\"stackitcloud/stackit-cli\"]\r\nasset_filters=[\"\
+    stackit-cli_\", \"_linux_amd64.tar.gz\"]\r\n```\r\n\r\n```shell\r\neget stackitcloud/stackit-cli\r\
+    \n```\r\n\r\n#### RHEL/Fedora/Rocky/Alma/openSUSE/... (`DNF/YUM/Zypper`)\r\n\r\
+    \nThe STACKIT CLI can be installed through the [`DNF/YUM`](https://docs.fedoraproject.org/en-US/fedora/f40/system-administrators-guide/package-management/DNF/)\
+    \ / [`Zypper`](https://de.opensuse.org/Zypper) package managers.\r\n\r\n> Requires\
+    \ rpm version 4.15 or newer to support Ed25519 signatures.\r\n\r\n> `$basearch`\
+    \ is supported by modern distributions. On older systems that don't expand `$basearch`,\
+    \ replace it in the `baseurl` with your architecture explicitly (for example,\
+    \ `.../rpm/cli/x86_64` or `.../rpm/cli/aarch64`).\r\n\r\n##### Installation via\
+    \ DNF/YUM\r\n\r\n1. Add the repository:\r\n\r\n```shell\r\nsudo tee /etc/yum.repos.d/stackit.repo\
+    \ > /dev/null << 'EOF'\r\n[stackit]\r\nname=STACKIT CLI\r\nbaseurl=https://packages.stackit.cloud/rpm/cli/$basearch\r\
+    \nenabled=1\r\ngpgcheck=1\r\ngpgkey=https://packages.stackit.cloud/keys/key.gpg\r\
+    \nEOF\r\n```\r\n\r\n2. Install the CLI:\r\n\r\n```shell\r\nsudo dnf install stackit\r\
+    \n```\r\n\r\n##### Installation via Zypper\r\n\r\n1. Add the repository:\r\n\r\
+    \n```shell\r\nsudo tee /etc/zypp/repos.d/stackit.repo > /dev/null << 'EOF'\r\n\
+    [stackit]\r\nname=STACKIT CLI\r\nbaseurl=https://packages.stackit.cloud/rpm/cli/$basearch\r\
+    \nenabled=1\r\ngpgcheck=1\r\ngpgkey=https://packages.stackit.cloud/keys/key.gpg\r\
+    \nEOF\r\n```\r\n\r\n2. Install the CLI:\r\n\r\n```shell\r\nsudo zypper install\
+    \ stackit\r\n```\r\n\r\n#### Any distribution\r\n\r\nAlternatively, you can install\
+    \ via [Homebrew](https://brew.sh/) or refer to one of the installation methods\
+    \ below.\r\n\r\n> We are currently working on distributing the CLI on more package\
+    \ managers for Linux.\r\n\r\n### Windows\r\n\r\n#### Scoop\r\n\r\nThe STACKIT\
+    \ CLI can be installed through the [Scoop](https://scoop.sh/) package manager.\r\
+    \n\r\n1. Install Scoop (if not already installed):\r\n\r\n```powershell\r\nSet-ExecutionPolicy\
+    \ -ExecutionPolicy RemoteSigned -Scope CurrentUser\r\nInvoke-RestMethod -Uri https://get.scoop.sh\
+    \ | Invoke-Expression\r\n```\r\n\r\n2. Install the CLI:\r\n\r\n```powershell\r\
+    \nscoop install stackit\r\n```\r\n\r\n## Manual installation\r\n\r\nYou can also\
+    \ get the STACKIT CLI by compiling it from source or downloading a pre-compiled\
+    \ binary.\r\n\r\n### Compile from source\r\n\r\n1. Clone the repository\r\n2.\
+    \ Build the application locally by running:\r\n\r\n   ```bash\r\n   make build\r\
+    \n   ```\r\n\r\n   To use the application from the root of the repository, you\
+    \ can run:\r\n\r\n   ```bash\r\n   ./bin/stackit <GROUP> <SUB-GROUP> <COMMAND>\
+    \ <ARGUMENT> <FLAGS>\r\n   ```\r\n\r\n3. Skip building and run the Go application\
+    \ directly using:\r\n\r\n   ```bash\r\n   go run . <GROUP> <SUB-GROUP> <COMMAND>\
+    \ <ARGUMENT> <FLAGS>\r\n   ```\r\n\r\n### FreeBSD\r\n\r\nThe STACKIT CLI can be\
+    \ installed through the [FreeBSD ports or packages](https://docs.freebsd.org/en/books/handbook/ports/).\r\
+    \n\r\nTo install the port:\r\n\r\n```shell\r\ncd /usr/ports/sysutils/stackit/\
+    \ && make install clean\r\n```\r\n\r\nTo add the package, run one of these commands:\r\
+    \n\r\n```shell\r\npkg install sysutils/stackit\r\n# OR\r\npkg install stackit\r\
+    \n```\r\n\r\n### Pre-compiled binary\r\n\r\n1. Download the binary corresponding\
+    \ to your operating system and CPU architecture from our [Releases](https://github.com/stackitcloud/stackit-cli/releases)\
+    \ page\r\n2. Extract the contents of the file to your file system and move it\
+    \ to your preferred location (make sure the directory is added to your `PATH`)\r\
+    \n"
+  sha256: 55636b7f49156de1a380b2ecfb93d93ee584ea048db6f8682b9676fe1ab08f63
+- id: cli-auth
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/AUTHENTICATION.md
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  text: "# Authentication Guide\n\nThis document describes how you can configure authentication\
+    \ for the STACKIT CLI.\n\n## Service account\n\nYou can use a [service account](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/)\
+    \ to authenticate to the STACKIT CLI.\nThe CLI will search for service account\
+    \ credentials similarly to the [STACKIT SDK](https://github.com/stackitcloud/stackit-sdk-go)\
+    \ and [STACKIT Terraform Provider](https://github.com/stackitcloud/terraform-provider-stackit),\
+    \ so if you have already set up your environment for those tools, you can just\
+    \ run:\n\n```bash\n$ stackit auth activate-service-account\n```\n\nYou can also\
+    \ configure the service account credentials directly in the CLI. To get help and\
+    \ to get a list of the available options run the command with the `-h` flag.\n\
+    \n**_Note:_** There is an optional flag `--only-print-access-token` which can\
+    \ be used to only obtain the access token which prevents writing the credentials\
+    \ to the keyring or into `cli-auth-storage.txt` ([File Location](./README.md#configuration)).\
+    \ This access token can be stored as environment variable (STACKIT_ACCESS_TOKEN)\
+    \ in order to be used for all subsequent commands by default.\n\n### Overview\n\
+    \nIf you don't have a service account, create one in the [STACKIT Portal](https://portal.stackit.cloud/)\
+    \ and assign the necessary permissions to it, e.g. `owner`. There are two ways\
+    \ to authenticate:\n\n- Key flow (recommended)\n- Token flow\n\nWhen setting up\
+    \ authentication, the CLI will always try to use the key flow first and search\
+    \ for credentials in several locations, following a specific order:\n\n1. Explicitly\
+    \ provided credentials, e.g. by using the flag `--service-account-key-path`\n\
+    2. Environment variable, e.g. by setting `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\n\
+    3. Credentials file\n\n   The CLI will check the credentials file located in the\
+    \ path defined by the `STACKIT_CREDENTIALS_PATH` env var, if specified,\n   or\
+    \ in `$HOME/.stackit/credentials.json` as a fallback.\n   The credentials file\
+    \ should be a JSON and each credential should be set using the name of the respective\
+    \ environment variable, as stated below in each flow. Example:\n\n   ```json\n\
+    \   {\n     \"STACKIT_SERVICE_ACCOUNT_TOKEN\": \"foo_token\",\n     \"STACKIT_SERVICE_ACCOUNT_KEY_PATH\"\
+    : \"path/to/sa_key.json\"\n   }\n   ```\n\n### Key flow\n\n    The following instructions\
+    \ assume that you have created a service account and assigned the necessary permissions\
+    \ to it, e.g. `owner`.\n\nTo use the key flow, you need to have a service account\
+    \ key, which must have an RSA key-pair attached to it.\n\nWhen creating the service\
+    \ account key, a new RSA key-pair can be created automatically, which will be\
+    \ included in the service account key. This will make it much easier to configure\
+    \ the key flow authentication in the CLI, by just providing the service account\
+    \ key.\n\n**Optionally**, you can provide your own private key when creating the\
+    \ service account key, which will then require you to also provide it explicitly\
+    \ to the CLI, additionally to the service account key. Check the STACKIT Docs\
+    \ for an [example of how to create your own key-pair](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/).\n\
+    \nTo configure the key flow, follow this steps:\n\n1.  Create a service account\
+    \ key:\n\n- In the CLI, run `stackit service-account key create --email <SERVICE_ACCOUNT_EMAIL>`\n\
+    - As an alternative, use the [STACKIT Portal](https://portal.stackit.cloud/):\
+    \ go to the `Service Accounts` tab, choose a `Service Account` and go to `Service\
+    \ Account Keys` to create a key. For more details, see [Create a service account\
+    \ key](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-keys/)\n\
+    \n2.  Save the content of the service account key by copying it and saving it\
+    \ in a JSON file.\n\nThe expected format of the service account key is a **json**\
+    \ with the following structure:\n\n```json\n{\n  \"id\": \"uuid\",\n  \"publicKey\"\
+    : \"public key\",\n  \"createdAt\": \"2023-08-24T14:15:22Z\",\n  \"validUntil\"\
+    : \"2023-08-24T14:15:22Z\",\n  \"keyType\": \"USER_MANAGED\",\n  \"keyOrigin\"\
+    : \"USER_PROVIDED\",\n  \"keyAlgorithm\": \"RSA_2048\",\n  \"active\": true,\n\
+    \  \"credentials\": {\n    \"kid\": \"string\",\n    \"iss\": \"my-sa@sa.stackit.cloud\"\
+    ,\n    \"sub\": \"uuid\",\n    \"aud\": \"string\",\n    (optional) \"privateKey\"\
+    : \"private key when generated by the SA service\"\n  }\n}\n```\n\n3. Configure\
+    \ the service account key for authentication in the CLI by following one of the\
+    \ alternatives below:\n\n   - using the flag `--service-account-key-path`\n  \
+    \ - setting the environment variable `STACKIT_SERVICE_ACCOUNT_KEY_PATH`\n   -\
+    \ setting `STACKIT_SERVICE_ACCOUNT_KEY_PATH` in the credentials file (see above)\n\
+    \n> **Optionally, only if you have provided your own RSA key-pair when creating\
+    \ the service account key**, you also need to configure your private key (takes\
+    \ precedence over the one included in the service account key, if present). **The\
+    \ private key must be PEM encoded** and can be provided using one of the options\
+    \ below:\n>\n> - using the flag `--private-key-path`\n> - setting the environment\
+    \ variable `STACKIT_PRIVATE_KEY_PATH`\n> - setting `STACKIT_PRIVATE_KEY_PATH`\
+    \ in the credentials file (see above)\n\n4. Alternative, if you want to pass the\
+    \ keys directly without storing a file on disk:\n\n   - setting the environment\
+    \ variable `STACKIT_SERVICE_ACCOUNT_KEY` with the content of the service account\
+    \ key\n   - optional: setting the environment variable `STACKIT_PRIVATE_KEY` with\
+    \ the content of the private key\n\n5. The CLI will search for the keys and, if\
+    \ valid, will use them to get access and refresh tokens which will be used to\
+    \ authenticate all the requests.\n\n### Token flow\n\nUsing this flow is less\
+    \ secure since the token is long-lived. You can provide the token in several ways:\n\
+    \n1. Providing the flag `--service-account-token`\n2. Setting the environment\
+    \ variable `STACKIT_SERVICE_ACCOUNT_TOKEN`\n3. Setting `STACKIT_SERVICE_ACCOUNT_TOKEN`\
+    \ in the credentials file (see above)\n\n### Workload Identity Federation (OIDC)\n\
+    \n1. Create a service account trusted relation in the STACKIT Portal:\n\n   -\
+    \ Navigate to `Service Accounts` → Select account → `Federated Identity Providers`\n\
+    \   - [Configure a Federated Identity Provider](https://docs.stackit.cloud/platform/access-and-identity/service-accounts/how-tos/manage-service-account-federations/#create-a-federated-identity-provider)\
+    \ and the required assertions. For detailed assertion configuration per platform,\
+    \ see the [Terraform provider WIF guide](https://github.com/stackitcloud/terraform-provider-stackit/blob/main/docs/guides/workload_identity_federation.md).\n\
+    \n2. Configure authentication for `stackit auth activate-service-account` using\
+    \ one of the options below:\n\n   - Explicit flag: `--use-oidc` (takes precedence)\n\
+    \   - Environment variable: `STACKIT_USE_OIDC=1`\n\n   If both are provided, the\
+    \ explicit flag value is used.\n\n   Example using environment variables:\n\n\
+    \   ```bash\n   STACKIT_USE_OIDC=1\n   STACKIT_SERVICE_ACCOUNT_EMAIL=my-sa@sa.stackit.cloud\n\
+    \   # Optional: provide the OIDC token directly instead of auto-detecting it from\
+    \ the CI environment\n   STACKIT_SERVICE_ACCOUNT_FEDERATED_TOKEN=<oidc-token>\n\
+    \   # Optional: provide a file path containing the OIDC token\n   STACKIT_FEDERATED_TOKEN_FILE=/path/to/oidc-token.jwt\n\
+    \   ```\n\n   When running in Azure DevOps with the [STACKIT Service Connection](https://marketplace.visualstudio.com/items?itemName=SchwarzDigits.stackit-service-connection),\
+    \ the CLI reads `STACKIT_SERVICE_CONNECTION_ID` and requests the OIDC token for\
+    \ that service connection.\n"
+  sha256: 49d94c64284955e59bb4ace175b54023969c89fa878c5044e52fdfb5671a60f7
+- id: cli-help
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit.md
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  text: "## stackit\n\nManage STACKIT resources using the command line\n\n### Synopsis\n\
+    \nManage STACKIT resources using the command line.\nYour feedback is appreciated!\n\
+    \n```\nstackit [flags]\n```\n\n### Options\n\n```\n  -y, --assume-yes[=true|false]\
+    \   If set, skips all confirmation prompts\n      --async[=true|false]       \
+    \ If set, runs the command asynchronously\n  -h, --help[=true|false]         Help\
+    \ for \"stackit\"\n  -o, --output-format string      Output format, (one of: [json,\
+    \ pretty, none, yaml])\n  -p, --project-id string         Project ID\n      --region\
+    \ string             Target region for region-specific requests\n      --verbosity\
+    \ string          Verbosity of the CLI, (one of: [debug, info, warning, error])\
+    \ (default \"info\")\n  -v, --version[=true|false]      Show \"stackit\" version\n\
+    ```\n\n### SEE ALSO\n\n* [stackit affinity-group](./stackit_affinity-group.md)\t\
+    \ - Manage server affinity groups\n* [stackit alpha](./stackit_alpha.md)\t - Contains\
+    \ alpha STACKIT CLI commands\n* [stackit auth](./stackit_auth.md)\t - Authenticates\
+    \ the STACKIT CLI\n* [stackit beta](./stackit_beta.md)\t - Contains beta STACKIT\
+    \ CLI commands\n* [stackit config](./stackit_config.md)\t - Provides functionality\
+    \ for CLI configuration options\n* [stackit curl](./stackit_curl.md)\t - Executes\
+    \ an authenticated HTTP request to an endpoint\n* [stackit dns](./stackit_dns.md)\t\
+    \ - Provides functionality for DNS\n* [stackit git](./stackit_git.md)\t - Provides\
+    \ functionality for STACKIT Git\n* [stackit image](./stackit_image.md)\t - Manage\
+    \ server images\n* [stackit key-pair](./stackit_key-pair.md)\t - Provides functionality\
+    \ for SSH key pairs\n* [stackit kms](./stackit_kms.md)\t - Provides functionality\
+    \ for KMS\n* [stackit load-balancer](./stackit_load-balancer.md)\t - Provides\
+    \ functionality for Load Balancer\n* [stackit logme](./stackit_logme.md)\t - Provides\
+    \ functionality for LogMe\n* [stackit logs](./stackit_logs.md)\t - Provides functionality\
+    \ for Logs\n* [stackit mariadb](./stackit_mariadb.md)\t - Provides functionality\
+    \ for MariaDB\n* [stackit mongodbflex](./stackit_mongodbflex.md)\t - Provides\
+    \ functionality for MongoDB Flex\n* [stackit network](./stackit_network.md)\t\
+    \ - Provides functionality for networks\n* [stackit network-area](./stackit_network-area.md)\t\
+    \ - Provides functionality for STACKIT Network Area (SNA)\n* [stackit network-interface](./stackit_network-interface.md)\t\
+    \ - Provides functionality for network interfaces\n* [stackit object-storage](./stackit_object-storage.md)\t\
+    \ - Provides functionality for Object Storage\n* [stackit observability](./stackit_observability.md)\t\
+    \ - Provides functionality for Observability\n* [stackit opensearch](./stackit_opensearch.md)\t\
+    \ - Provides functionality for OpenSearch\n* [stackit organization](./stackit_organization.md)\t\
+    \ - Manages organizations\n* [stackit postgresflex](./stackit_postgresflex.md)\t\
+    \ - Provides functionality for PostgreSQL Flex\n* [stackit project](./stackit_project.md)\t\
+    \ - Manages projects\n* [stackit public-ip](./stackit_public-ip.md)\t - Provides\
+    \ functionality for public IPs\n* [stackit quota](./stackit_quota.md)\t - Manage\
+    \ server quotas\n* [stackit rabbitmq](./stackit_rabbitmq.md)\t - Provides functionality\
+    \ for RabbitMQ\n* [stackit secrets-manager](./stackit_secrets-manager.md)\t -\
+    \ Provides functionality for Secrets Manager\n* [stackit security-group](./stackit_security-group.md)\t\
+    \ - Manage security groups\n* [stackit server](./stackit_server.md)\t - Provides\
+    \ functionality for servers\n* [stackit service-account](./stackit_service-account.md)\t\
+    \ - Provides functionality for service accounts\n* [stackit sfs](./stackit_sfs.md)\t\
+    \ - Provides functionality for SFS (STACKIT File Storage)\n* [stackit ske](./stackit_ske.md)\t\
+    \ - Provides functionality for SKE\n* [stackit sqlserverflex](./stackit_sqlserverflex.md)\t\
+    \ - Provides functionality for SQLServer Flex\n* [stackit valkey](./stackit_valkey.md)\t\
+    \ - Provides functionality for Key Value Store (valkey)\n* [stackit volume](./stackit_volume.md)\t\
+    \ - Provides functionality for volumes\n\n"
+  sha256: 04283a3fe2e65ac0872ee2fdb294c782d95a092c93c5769490060b20085aa3b1
+- id: cli-config
+  url: https://github.com/stackitcloud/stackit-cli/blob/f0f2a011ee623422017d32556d87ace9b031b051/docs/stackit_config_set.md
+  revision: f0f2a011ee623422017d32556d87ace9b031b051
+  text: "## stackit config set\n\nSets CLI configuration options\n\n### Synopsis\n\
+    \nSets CLI configuration options.\nAll of the configuration options can be set\
+    \ using an environment variable, which takes precedence over what is configured\
+    \ using this command.\nThe environment variable is the name of the flag, with\
+    \ underscores (\"_\") instead of dashes (\"-\") and the \"STACKIT\" prefix.\n\
+    Example: to set the project ID you can set the environment variable STACKIT_PROJECT_ID.\n\
+    \n```\nstackit config set [flags]\n```\n\n### Examples\n\n```\n  Set a project\
+    \ ID in your active configuration. This project ID will be used by every command\
+    \ (unless overridden by the \"STACKIT_PROJECT_ID\" environment variable)\n  $\
+    \ stackit config set --project-id xxx\n\n  Set the session time limit to 1 hour\n\
+    \  $ stackit config set --session-time-limit 1h\n\n  Set the DNS custom endpoint.\
+    \ This endpoint will be used on all calls to the DNS API (unless overridden by\
+    \ the \"STACKIT_DNS_CUSTOM_ENDPOINT\" environment variable)\n  $ stackit config\
+    \ set --dns-custom-endpoint https://dns.stackit.cloud\n```\n\n### Options\n\n\
+    ```\n      --alb-waf-custom-endpoint string                             ALB WAF\
+    \ API base URL, used in calls to this API\n      --allowed-url-domain string \
+    \                                 Domain name, used for the verification of the\
+    \ URLs that are given in the custom identity provider endpoint and \"STACKIT curl\"\
+    \ command\n      --authorization-custom-endpoint string                      \
+    \ Authorization API base URL, used in calls to this API\n      --automation-custom-endpoint\
+    \ string                          Automation API base URL, used in calls to this\
+    \ API\n      --cdn-custom-endpoint string                                 CDN\
+    \ API base URL, used in calls to this API\n      --dns-custom-endpoint string\
+    \                                 DNS API base URL, used in calls to this API\n\
+    \      --edge-custom-endpoint string                                Edge API base\
+    \ URL, used in calls to this API\n  -h, --help[=true|false]                  \
+    \                        Help for \"stackit config set\"\n      --iaas-alpha-custom-endpoint\
+    \ string                          IaaS Alpha API base URL, used in calls to this\
+    \ API\n      --iaas-custom-endpoint string                                IaaS\
+    \ API base URL, used in calls to this API\n      --identity-provider-custom-client-id\
+    \ string                  Identity Provider client ID, used for user authentication\n\
+    \      --identity-provider-custom-well-known-configuration string   Identity Provider\
+    \ well-known OpenID configuration URL, used for user authentication\n      --intake-custom-endpoint\
+    \ string                              Intake API base URL, used in calls to this\
+    \ API\n      --kms-custom-endpoint string                                 KMS\
+    \ API base URL, used in calls to this API\n      --load-balancer-custom-endpoint\
+    \ string                       Load Balancer API base URL, used in calls to this\
+    \ API\n      --logme-custom-endpoint string                               LogMe\
+    \ API base URL, used in calls to this API\n      --logs-custom-endpoint string\
+    \                                Logs API base URL, used in calls to this API\n\
+    \      --mariadb-custom-endpoint string                             MariaDB API\
+    \ base URL, used in calls to this API\n      --mongodbflex-custom-endpoint string\
+    \                         MongoDB Flex API base URL, used in calls to this API\n\
+    \      --object-storage-custom-endpoint string                      Object Storage\
+    \ API base URL, used in calls to this API\n      --observability-custom-endpoint\
+    \ string                       Observability API base URL, used in calls to this\
+    \ API\n      --opensearch-custom-endpoint string                          OpenSearch\
+    \ API base URL, used in calls to this API\n      --postgresflex-custom-endpoint\
+    \ string                        PostgreSQL Flex API base URL, used in calls to\
+    \ this API\n      --rabbitmq-custom-endpoint string                          \
+    \  RabbitMQ API base URL, used in calls to this API\n      --redis-custom-endpoint\
+    \ string                               Redis API base URL, used in calls to this\
+    \ API\n      --resource-manager-custom-endpoint string                    Resource\
+    \ Manager API base URL, used in calls to this API\n      --runcommand-custom-endpoint\
+    \ string                          Run Command API base URL, used in calls to this\
+    \ API\n      --scf-custom-endpoint string                                 STACKIT\
+    \ Cloud Foundry API base URL, used in calls to this API\n      --secrets-manager-custom-endpoint\
+    \ string                     Secrets Manager API base URL, used in calls to this\
+    \ API\n      --server-osupdate-custom-endpoint string                     Server\
+    \ Update Management API base URL, used in calls to this API\n      --serverbackup-custom-endpoint\
+    \ string                        Server Backup API base URL, used in calls to this\
+    \ API\n      --service-account-custom-endpoint string                     Service\
+    \ Account API base URL, used in calls to this API\n      --service-enablement-custom-endpoint\
+    \ string                  Service Enablement API base URL, used in calls to this\
+    \ API\n      --session-time-limit string                                  Maximum\
+    \ time before authentication is required again. After this time, you will be prompted\
+    \ to login again to execute commands that require authentication. Can't be larger\
+    \ than 24h. Requires authentication after being set to take effect. Examples:\
+    \ 3h, 5h30m40s\n      --sfs-custom-endpoint string                           \
+    \      SFS API base URL, used in calls to this API\n      --ske-custom-endpoint\
+    \ string                                 SKE API base URL, used in calls to this\
+    \ API\n      --sqlserverflex-custom-endpoint string                       SQLServer\
+    \ Flex API base URL, used in calls to this API\n      --token-custom-endpoint\
+    \ string                               Custom token endpoint of the Service Account\
+    \ API, which is used to request access tokens when the service account authentication\
+    \ is activated. Not relevant for user authentication.\n      --vpn-custom-endpoint\
+    \ string                                 VPN API base URL, used in calls to this\
+    \ API\n```\n\n### Options inherited from parent commands\n\n```\n  -y, --assume-yes[=true|false]\
+    \   If set, skips all confirmation prompts\n      --async[=true|false]       \
+    \ If set, runs the command asynchronously\n  -o, --output-format string      Output\
+    \ format, (one of: [json, pretty, none, yaml])\n  -p, --project-id string    \
+    \     Project ID\n      --region string             Target region for region-specific\
+    \ requests\n      --verbosity string          Verbosity of the CLI, (one of: [debug,\
+    \ info, warning, error]) (default \"info\")\n```\n\n### SEE ALSO\n\n* [stackit\
+    \ config](./stackit_config.md)\t - Provides functionality for CLI configuration\
+    \ options\n\n"
+  sha256: 160548f29f6cdfc3f770da4c570d868558e892a0989f785311f19ec8716b398d
+- id: tf-server
+  url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/server.md
+  revision: c5f15c54518fd6b898686494ded92ddd42538491
+  text: "---\n# generated by https://github.com/hashicorp/terraform-plugin-docs\n\
+    page_title: \"stackit_server Resource - stackit\"\nsubcategory: \"\"\ndescription:\
+    \ |-\n  Server resource schema. Must have a region specified in the provider configuration.\n\
+    \  Example Usage\n  With key pair\n  \n  resource \"stackit_key_pair\" \"keypair\"\
+    \ {\n    name       = \"example-key-pair\"\n    public_key = chomp(file(\"path/to/id_rsa.pub\"\
+    ))\n  }\n  \n  resource \"stackit_server\" \"user-data-from-file\" {\n    project_id\
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    boot_volume = {\n      size\
+    \        = 64\n      source_type = \"image\"\n      source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    }\n    name         = \"example-server\"\n    machine_type = \"g2i.1\"\n\
+    \    keypair_name = stackit_key_pair.keypair.name\n    user_data    = file(\"\
+    ${path.module}/cloud-init.yaml\")\n  }\n  \n  \n  Boot from volume\n  \n  resource\
+    \ \"stackit_server\" \"boot-from-volume\" {\n    project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    name       = \"example-server\"\n    boot_volume = {\n      size       \
+    \ = 64\n      source_type = \"image\"\n      source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    }\n    availability_zone = \"eu01-1\"\n    machine_type      = \"g2i.1\"\
+    \n    keypair_name      = \"example-keypair\"\n  }\n  \n  \n  Boot from existing\
+    \ volume\n  \n  resource \"stackit_volume\" \"example-volume\" {\n    project_id\
+    \ = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    size       = 12\n    source\
+    \ = {\n      type = \"image\"\n      id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    }\n    name              = \"example-volume\"\n    availability_zone = \"\
+    eu01-1\"\n  }\n  \n  resource \"stackit_server\" \"boot-from-volume\" {\n    project_id\
+    \ = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    name       = \"example-server\"\
+    \n    boot_volume = {\n      source_type = \"volume\"\n      source_id   = stackit_volume.example-volume.volume_id\n\
+    \    }\n    availability_zone = \"eu01-1\"\n    machine_type      = \"g2i.1\"\n\
+    \    keypair_name = stackit_key_pair.keypair.name\n  }\n  \n  \n  Network setup\n\
+    \  \n  resource \"stackit_network\" \"network\" {\n    project_id         = \"\
+    xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    name               = \"example-network\"\
+    \n    ipv4_nameservers   = [\"192.0.2.0\", \"198.51.100.0\", \"203.0.113.0\"]\n\
+    \    ipv4_prefix_length = 24\n  }\n  \n  resource \"stackit_security_group\" \"\
+    sec-group\" {\n    project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n   \
+    \ name       = \"example-security-group\"\n    stateful   = true\n  }\n  \n  resource\
+    \ \"stackit_security_group_rule\" \"rule\" {\n    project_id        = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    security_group_id = stackit_security_group.sec-group.security_group_id\n\
+    \    direction         = \"ingress\"\n    ether_type         = \"IPv4\"\n  }\n\
+    \  \n  resource \"stackit_network_interface\" \"nic\" {\n    project_id      \
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    network_id         = stackit_network.network.network_id\n\
+    \    security_group_ids = [stackit_security_group.sec-group.security_group_id]\n\
+    \  }\n  \n  resource \"stackit_server\" \"server-with-network\" {\n    project_id\
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    name         = \"example-server\"\
+    \n    boot_volume = {\n      size        = 64\n      source_type = \"image\"\n\
+    \      source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    }\n    machine_type\
+    \ = \"g2i.1\"\n    keypair_name = stackit_key_pair.keypair.name\n    network_interfaces\
+    \ = [\n      stackit_network_interface.nic.network_interface_id\n    ]\n  }\n\
+    \  \n  resource \"stackit_public_ip\" \"public-ip\" {\n    project_id        \
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    network_interface_id = stackit_network_interface.nic.network_interface_id\n\
+    \  }\n  \n  \n  Server with attached volume\n  \n  resource \"stackit_volume\"\
+    \ \"example-volume\" {\n    project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    size       = 12\n    performance_class = \"storage_premium_perf6\"\n   \
+    \ name              = \"example-volume\"\n    availability_zone = \"eu01-1\"\n\
+    \  }\n  \n  resource \"stackit_server\" \"server-with-volume\" {\n    project_id\
+    \        = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    name              = \"\
+    example-server\"\n    boot_volume = {\n      size        = 64\n      source_type\
+    \ = \"image\"\n      source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n\
+    \    }\n    availability_zone = \"eu01-1\"\n    machine_type      = \"g2i.1\"\n\
+    \    keypair_name = stackit_key_pair.keypair.name\n  }\n  \n  resource \"stackit_server_volume_attach\"\
+    \ \"attach_volume\" {\n    project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    server_id  = stackit_server.server-with-volume.server_id\n    volume_id\
+    \  = stackit_volume.example-volume.volume_id\n  }\n  \n  \n  Server with user\
+    \ data (cloud-init)\n  \n  resource \"stackit_server\" \"user-data\" {\n    project_id\
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    boot_volume = {\n      size\
+    \        = 64\n      source_type = \"image\"\n      source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n    }\n    name         = \"example-server\"\n    machine_type = \"g2i.1\"\n\
+    \    keypair_name = stackit_key_pair.keypair.name\n    user_data    = \"#!/bin/bash\\\
+    n/bin/su\"\n  }\n  \n  resource \"stackit_server\" \"user-data-from-file\" {\n\
+    \    project_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    boot_volume\
+    \ = {\n      size        = 64\n      source_type = \"image\"\n      source_id\
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n    }\n    name         = \"example-server\"\
+    \n    machine_type = \"g2i.1\"\n    keypair_name = stackit_key_pair.keypair.name\n\
+    \    user_data    = file(\"${path.module}/cloud-init.yaml\")\n  }\n---\n\n# stackit_server\
+    \ (Resource)\n\nServer resource schema. Must have a region specified in the provider\
+    \ configuration.\n\n## Example Usage\n\n\n### With key pair\n```terraform\nresource\
+    \ \"stackit_key_pair\" \"keypair\" {\n  name       = \"example-key-pair\"\n  public_key\
+    \ = chomp(file(\"path/to/id_rsa.pub\"))\n}\n\nresource \"stackit_server\" \"user-data-from-file\"\
+    \ {\n  project_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  boot_volume\
+    \ = {\n    size        = 64\n    source_type = \"image\"\n    source_id   = \"\
+    xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  }\n  name         = \"example-server\"\
+    \n  machine_type = \"g2i.1\"\n  keypair_name = stackit_key_pair.keypair.name\n\
+    \  user_data    = file(\"${path.module}/cloud-init.yaml\")\n}\n\n```\n\n### Boot\
+    \ from volume\n```terraform\nresource \"stackit_server\" \"boot-from-volume\"\
+    \ {\n  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name       = \"\
+    example-server\"\n  boot_volume = {\n    size        = 64\n    source_type = \"\
+    image\"\n    source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  }\n  availability_zone\
+    \ = \"eu01-1\"\n  machine_type      = \"g2i.1\"\n  keypair_name      = \"example-keypair\"\
+    \n}\n\n```\n\n### Boot from existing volume\n```terraform\nresource \"stackit_volume\"\
+    \ \"example-volume\" {\n  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  size       = 12\n  source = {\n    type = \"image\"\n    id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  }\n  name              = \"example-volume\"\n  availability_zone = \"eu01-1\"\
+    \n}\n\nresource \"stackit_server\" \"boot-from-volume\" {\n  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  name       = \"example-server\"\n  boot_volume = {\n    source_type = \"volume\"\
+    \n    source_id   = stackit_volume.example-volume.volume_id\n  }\n  availability_zone\
+    \ = \"eu01-1\"\n  machine_type      = \"g2i.1\"\n  keypair_name = stackit_key_pair.keypair.name\n\
+    }\n\n```\n\n### Network setup\n```terraform\nresource \"stackit_network\" \"network\"\
+    \ {\n  project_id         = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name \
+    \              = \"example-network\"\n  ipv4_nameservers   = [\"192.0.2.0\", \"\
+    198.51.100.0\", \"203.0.113.0\"]\n  ipv4_prefix_length = 24\n}\n\nresource \"\
+    stackit_security_group\" \"sec-group\" {\n  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  name       = \"example-security-group\"\n  stateful   = true\n}\n\nresource\
+    \ \"stackit_security_group_rule\" \"rule\" {\n  project_id        = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  security_group_id = stackit_security_group.sec-group.security_group_id\n \
+    \ direction         = \"ingress\"\n  ether_type         = \"IPv4\"\n}\n\nresource\
+    \ \"stackit_network_interface\" \"nic\" {\n  project_id         = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  network_id         = stackit_network.network.network_id\n  security_group_ids\
+    \ = [stackit_security_group.sec-group.security_group_id]\n}\n\nresource \"stackit_server\"\
+    \ \"server-with-network\" {\n  project_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  name         = \"example-server\"\n  boot_volume = {\n    size        = 64\n\
+    \    source_type = \"image\"\n    source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  }\n  machine_type = \"g2i.1\"\n  keypair_name = stackit_key_pair.keypair.name\n\
+    \  network_interfaces = [\n    stackit_network_interface.nic.network_interface_id\n\
+    \  ]\n}\n\nresource \"stackit_public_ip\" \"public-ip\" {\n  project_id      \
+    \     = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  network_interface_id = stackit_network_interface.nic.network_interface_id\n\
+    }\n\n```\n\n### Server with attached volume\n```terraform\nresource \"stackit_volume\"\
+    \ \"example-volume\" {\n  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  size       = 12\n  performance_class = \"storage_premium_perf6\"\n  name \
+    \             = \"example-volume\"\n  availability_zone = \"eu01-1\"\n}\n\nresource\
+    \ \"stackit_server\" \"server-with-volume\" {\n  project_id        = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  name              = \"example-server\"\n  boot_volume = {\n    size      \
+    \  = 64\n    source_type = \"image\"\n    source_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  }\n  availability_zone = \"eu01-1\"\n  machine_type      = \"g2i.1\"\n  keypair_name\
+    \ = stackit_key_pair.keypair.name\n}\n\nresource \"stackit_server_volume_attach\"\
+    \ \"attach_volume\" {\n  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  server_id  = stackit_server.server-with-volume.server_id\n  volume_id  = stackit_volume.example-volume.volume_id\n\
+    }\n\n```\n\n### Server with user data (cloud-init)\n```terraform\nresource \"\
+    stackit_server\" \"user-data\" {\n  project_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  boot_volume = {\n    size        = 64\n    source_type = \"image\"\n    source_id\
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  }\n  name         = \"example-server\"\
+    \n  machine_type = \"g2i.1\"\n  keypair_name = stackit_key_pair.keypair.name\n\
+    \  user_data    = \"#!/bin/bash\\n/bin/su\"\n}\n\nresource \"stackit_server\"\
+    \ \"user-data-from-file\" {\n  project_id   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  boot_volume = {\n    size        = 64\n    source_type = \"image\"\n    source_id\
+    \   = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  }\n  name         = \"example-server\"\
+    \n  machine_type = \"g2i.1\"\n  keypair_name = stackit_key_pair.keypair.name\n\
+    \  user_data    = file(\"${path.module}/cloud-init.yaml\")\n}\n\n```\n\n## Example\
+    \ Usage\n\n```terraform\nresource \"stackit_server\" \"example\" {\n  project_id\
+    \ = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name       = \"example-server\"\
+    \n  boot_volume = {\n    size        = 64\n    source_type = \"image\"\n    source_id\
+    \   = \"7b10e105-295b-4369-b6e0-567ec940a02b\" // Ubuntu 24.04\n  }\n  availability_zone\
+    \ = \"xxxx-x\"\n  machine_type      = \"g2i.1\"\n  network_interfaces = [\n  \
+    \  stackit_network_interface.example.network_interface_id\n  ]\n}\n```\n\n<!--\
+    \ schema generated by tfplugindocs -->\n## Schema\n\n### Required\n\n- `machine_type`\
+    \ (String) Name of the type of the machine for the server. Possible values are\
+    \ documented in [Virtual machine flavors](https://docs.stackit.cloud/products/compute-engine/server/basics/machine-types/)\n\
+    - `name` (String) The name of the server.\n- `project_id` (String) STACKIT project\
+    \ ID to which the server is associated.\n\n### Optional\n\n- `affinity_group`\
+    \ (String) The affinity group the server is assigned to.\n- `agent` (Attributes)\
+    \ The STACKIT Server Agent configured for the server (see [below for nested schema](#nestedatt--agent))\n\
+    - `availability_zone` (String) The availability zone of the server.\n- `boot_volume`\
+    \ (Attributes) The boot volume for the server (see [below for nested schema](#nestedatt--boot_volume))\n\
+    - `desired_status` (String) The desired status of the server resource. Possible\
+    \ values are: `active`, `inactive`, `deallocated`.\n- `image_id` (String) The\
+    \ image ID to be used for an ephemeral disk on the server.\n- `keypair_name` (String)\
+    \ The name of the keypair used during server creation.\n- `labels` (Map of String)\
+    \ Labels are key-value string pairs which can be attached to a resource container\n\
+    - `network_interfaces` (List of String) The IDs of network interfaces which should\
+    \ be attached to the server. Updating it will recreate the server. **Required\
+    \ when (re-)creating servers. Still marked as optional in the schema to not introduce\
+    \ breaking changes. There will be a migration path for this field soon.**\n- `region`\
+    \ (String) The resource region. If not defined, the provider region is used.\n\
+    - `user_data` (String) User data that is passed via cloud-init to the server.\n\
+    \n### Read-Only\n\n- `created_at` (String) Date-time when the server was created\n\
+    - `id` (String) Terraform's internal resource ID. It is structured as \"`project_id`,`region`,`server_id`\"\
+    .\n- `launched_at` (String) Date-time when the server was launched\n- `server_id`\
+    \ (String) The server ID.\n- `updated_at` (String) Date-time when the server was\
+    \ updated\n\n<a id=\"nestedatt--agent\"></a>\n### Nested Schema for `agent`\n\n\
+    Optional:\n\n- `provisioning_policy` (String) Agent provisioning policy: `ALWAYS`,\
+    \ `NEVER`, or `INHERIT`. `INHERIT` follows the image default value.\n\nRead-Only:\n\
+    \n- `provisioned` (Boolean) Whether a STACKIT Server Agent is provisioned at the\
+    \ server\n\n\n<a id=\"nestedatt--boot_volume\"></a>\n### Nested Schema for `boot_volume`\n\
+    \nRequired:\n\n- `source_id` (String) The ID of the source, either image ID or\
+    \ volume ID\n- `source_type` (String) The type of the source. Possible values\
+    \ are: `volume`, `image`.\n\nOptional:\n\n- `delete_on_termination` (Boolean)\
+    \ Delete the volume during the termination of the server. Only allowed when `source_type`\
+    \ is `image`.\n- `performance_class` (String) The performance class of the server.\n\
+    - `size` (Number) The size of the boot volume in GB. Must be provided when `source_type`\
+    \ is `image`.\n\nRead-Only:\n\n- `id` (String) The ID of the boot volume\n\n##\
+    \ Import\n\nImport is supported using the following syntax:\n\nIn Terraform v1.5.0\
+    \ and later, the [` + \"`\" + `import` + \"`\" + ` block](https://developer.hashicorp.com/terraform/language/import)\
+    \ can be used with the ` + \"`\" + `id` + \"`\" + ` attribute, for example:\n\n\
+    ```terraform\n# Only use the import statement, if you want to import an existing\
+    \ server\n# Note: There will be a conflict which needs to be resolved manually.\n\
+    # Must set a configuration value for the boot_volume.source_type and boot_volume.source_id\
+    \ attribute as the provider has marked it as required.\n# Since those attributes\
+    \ are not fetched in general from the API call, after adding them this would replace\
+    \ your server resource after an terraform apply.\n# In order to prevent this you\
+    \ need to add:\n# lifecycle {\n#   ignore_changes = [ boot_volume ]\n# }\nimport\
+    \ {\n  to = stackit_server.import-example\n  id = \"${var.project_id},${var.region},${var.server_id}\"\
+    \n}\n```\n"
+  sha256: db20123551ca1e8806fc109679eaf48a4d2a50e0f63bb71b10fe244df8aaea7c
+- id: tf-network
+  url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/network.md
+  revision: c5f15c54518fd6b898686494ded92ddd42538491
+  text: "---\n# generated by https://github.com/hashicorp/terraform-plugin-docs\n\
+    page_title: \"stackit_network Resource - stackit\"\nsubcategory: \"\"\ndescription:\
+    \ |-\n  Network resource schema. Must have a region specified in the provider\
+    \ configuration.\n---\n\n# stackit_network (Resource)\n\nNetwork resource schema.\
+    \ Must have a `region` specified in the provider configuration.\n\n## Example\
+    \ Usage\n\n```terraform\nresource \"stackit_network\" \"example_with_name\" {\n\
+    \  project_id = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name       = \"example-with-name\"\
+    \n}\n\nresource \"stackit_network\" \"example_routed_network\" {\n  project_id\
+    \ = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name       = \"example-routed-network\"\
+    \n  labels = {\n    \"key\" = \"value\"\n  }\n  routed = true\n}\n\nresource \"\
+    stackit_network\" \"example_non_routed_network\" {\n  project_id       = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\
+    \n  name             = \"example-non-routed-network\"\n  ipv4_nameservers = [\"\
+    1.2.3.4\", \"5.6.7.8\"]\n  ipv4_gateway     = \"10.1.2.3\"\n  ipv4_prefix    \
+    \  = \"10.1.2.0/24\"\n  labels = {\n    \"key\" = \"value\"\n  }\n  routed = false\n\
+    }\n\nresource \"stackit_network\" \"example_vpc_network\" {\n  project_id    \
+    \            = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name              \
+    \        = \"example-vpc-network\"\n  ipv4_nameservers          = [\"1.2.3.4\"\
+    , \"5.6.7.8\"]\n  ipv4_gateway              = \"10.1.2.3\"\n  ipv4_prefix    \
+    \           = \"10.1.2.0/24\"\n  ipv4_vpc_network_range_id = \"yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy\"\
+    \n  labels = {\n    \"key\" = \"value\"\n  }\n  routed = false\n  vpc_id = \"\
+    yyyyyyyy-yyyy-yyyy-yyyy-yyyyyyyyyyyy\"\n}\n```\n\n<!-- schema generated by tfplugindocs\
+    \ -->\n## Schema\n\n### Required\n\n- `name` (String) The name of the network.\n\
+    - `project_id` (String) STACKIT project ID to which the network is associated.\n\
+    \n### Optional\n\n- `dhcp` (Boolean) If the network has DHCP enabled. Default\
+    \ value is `true`.\n- `ipv4_gateway` (String) The IPv4 gateway of a network. If\
+    \ not specified, the first IP of the network will be assigned as the gateway.\n\
+    - `ipv4_nameservers` (List of String) The IPv4 nameservers of the network. If\
+    \ not specified on creation, it will be set with the default nameservers from\
+    \ the network area. If not specified on update, it will remain unchanged.\n- `ipv4_prefix`\
+    \ (String) The IPv4 prefix of the network (CIDR).\n- `ipv4_prefix_length` (Number)\
+    \ The IPv4 prefix length of the network.\n- `ipv4_vpc_network_range_id` (String)\
+    \ The IPv4 VPC network range ID.\n- `ipv6_gateway` (String) The IPv6 gateway of\
+    \ a network. If not specified, the first IP of the network will be assigned as\
+    \ the gateway.\n- `ipv6_nameservers` (List of String) The IPv6 nameservers of\
+    \ the network.\n- `ipv6_prefix` (String) The IPv6 prefix of the network (CIDR).\n\
+    - `ipv6_prefix_length` (Number) The IPv6 prefix length of the network.\n- `ipv6_vpc_network_range_id`\
+    \ (String) The IPv6 VPC network range ID.\n- `labels` (Map of String) Labels are\
+    \ key-value string pairs which can be attached to a resource container\n- `no_ipv4_gateway`\
+    \ (Boolean) If set to `true`, the network doesn't have a gateway.\n- `no_ipv6_gateway`\
+    \ (Boolean) If set to `true`, the network doesn't have a gateway.\n- `region`\
+    \ (String) The resource region. If not defined, the provider region is used.\n\
+    - `routed` (Boolean) If set to `true`, the network is routed and therefore accessible\
+    \ from other networks.\n- `routing_table_id` (String) The ID of the routing table\
+    \ associated with the network.\n- `vpc_id` (String) The ID of the VPC the network\
+    \ is associated with.\n\n### Read-Only\n\n- `id` (String) Terraform's internal\
+    \ resource ID. It is structured as \"`project_id`,`region`,`network_id`\".\n-\
+    \ `ipv4_prefixes` (List of String) The IPv4 prefixes of the network.\n- `ipv6_prefixes`\
+    \ (List of String) The IPv6 prefixes of the network.\n- `network_id` (String)\
+    \ The network ID.\n- `public_ip` (String) The public IP of the network.\n\n##\
+    \ Import\n\nImport is supported using the following syntax:\n\nIn Terraform v1.5.0\
+    \ and later, the [` + \"`\" + `import` + \"`\" + ` block](https://developer.hashicorp.com/terraform/language/import)\
+    \ can be used with the ` + \"`\" + `id` + \"`\" + ` attribute, for example:\n\n\
+    ```terraform\n# Only use the import statement, if you want to import an existing\
+    \ network\n# Note: There will be a conflict which needs to be resolved manually.\n\
+    # These attributes cannot be configured together: [ipv4_prefix,ipv4_prefix_length,ipv4_gateway]\n\
+    import {\n  to = stackit_network.import-example\n  id = \"${var.project_id},${var.region},${var.network_id}\"\
+    \n}\n```\n"
+  sha256: cd3560674c93e10ea1452436ae51025f2277e204a02b21a46f6e66d6625f1fd4
+- id: tf-ske
+  url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/ske_cluster.md
+  revision: c5f15c54518fd6b898686494ded92ddd42538491
+  text: "---\n# generated by https://github.com/hashicorp/terraform-plugin-docs\n\
+    page_title: \"stackit_ske_cluster Resource - stackit\"\nsubcategory: \"\"\ndescription:\
+    \ |-\n  SKE Cluster Resource schema. Must have a region specified in the provider\
+    \ configuration.\n  -> When updating node_pools of a stackit_ske_cluster, the\
+    \ Terraform plan might appear incorrect as it matches the node pools by index\
+    \ rather than by name. However, the SKE API correctly identifies node pools by\
+    \ name and applies the intended changes. Please review your changes carefully\
+    \ to ensure the correct configuration will be applied.\n---\n\n# stackit_ske_cluster\
+    \ (Resource)\n\nSKE Cluster Resource schema. Must have a `region` specified in\
+    \ the provider configuration.\n\n-> When updating `node_pools` of a `stackit_ske_cluster`,\
+    \ the Terraform plan might appear incorrect as it matches the node pools by index\
+    \ rather than by name. However, the SKE API correctly identifies node pools by\
+    \ name and applies the intended changes. Please review your changes carefully\
+    \ to ensure the correct configuration will be applied.\n\n## Example Usage\n\n\
+    ```terraform\nresource \"stackit_ske_cluster\" \"example\" {\n  project_id   \
+    \          = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n  name                \
+    \   = \"example\"\n  kubernetes_version_min = \"x.x\"\n  node_pools = [\n    {\n\
+    \      name               = \"np-example\"\n      machine_type       = \"x.x\"\
+    \n      os_version         = \"x.x.x\"\n      os_name            = \"xxx\"\n \
+    \     minimum            = \"2\"\n      maximum            = \"3\"\n      availability_zones\
+    \ = [\"eu01-3\"]\n      volume_type        = \"storage_premium_perf6\"\n     \
+    \ volume_size        = \"48\"\n      kata               = false\n    }\n  ]\n\
+    \  network = {\n    control_plane = {\n      access_scope = \"PUBLIC\"\n    }\n\
+    \  }\n  # Cluster audit log forwarding to a Telemetry Router.\n  # Private preview:\
+    \ only configurable for enabled accounts.\n  audit = {\n    enabled = true\n \
+    \ }\n}\n```\n\n<!-- schema generated by tfplugindocs -->\n## Schema\n\n### Required\n\
+    \n- `name` (String) The cluster name.\n- `node_pools` (Attributes List) One or\
+    \ more `node_pool` block as defined below.\nTo keep your Terraform plans clean\
+    \ and readable, always append new node pools to the end of the list. (see [below\
+    \ for nested schema](#nestedatt--node_pools))\n- `project_id` (String) STACKIT\
+    \ project ID to which the cluster is associated.\n\n### Optional\n\n- `access`\
+    \ (Attributes) Configure access to the cluster (see [below for nested schema](#nestedatt--access))\n\
+    - `audit` (Attributes) Cluster audit log forwarding configuration. (see [below\
+    \ for nested schema](#nestedatt--audit))\n- `extensions` (Attributes) A single\
+    \ extensions block as defined below. (see [below for nested schema](#nestedatt--extensions))\n\
+    - `hibernations` (Attributes List) One or more hibernation block as defined below.\
+    \ (see [below for nested schema](#nestedatt--hibernations))\n- `kubernetes_version_min`\
+    \ (String) The minimum Kubernetes version. This field will be used to set the\
+    \ minimum kubernetes version on creation/update of the cluster. If unset, the\
+    \ latest supported Kubernetes version will be used. SKE automatically updates\
+    \ the cluster Kubernetes version if you have set `maintenance.enable_kubernetes_version_updates`\
+    \ to true or if there is a mandatory update, as described in [General information\
+    \ for Kubernetes & OS updates](https://docs.stackit.cloud/products/runtime/kubernetes-engine/basics/version-updates/).\
+    \ To get the current kubernetes version being used for your cluster, use the read-only\
+    \ `kubernetes_version_used` field.\n- `maintenance` (Attributes) A single maintenance\
+    \ block as defined below. (see [below for nested schema](#nestedatt--maintenance))\n\
+    - `network` (Attributes) Network block as defined below. (see [below for nested\
+    \ schema](#nestedatt--network))\n- `region` (String) The resource region. If not\
+    \ defined, the provider region is used.\n\n### Read-Only\n\n- `egress_address_ranges`\
+    \ (List of String) The outgoing network ranges (in CIDR notation) of traffic originating\
+    \ from workload on the cluster.\n- `id` (String) Terraform's internal resource\
+    \ ID. It is structured as \"`project_id`,`region`,`name`\".\n- `kubernetes_version_used`\
+    \ (String) Full Kubernetes version used. For example, if 1.22 was set in `kubernetes_version_min`,\
+    \ this value may result to 1.22.15. SKE automatically updates the cluster Kubernetes\
+    \ version if you have set `maintenance.enable_kubernetes_version_updates` to true\
+    \ or if there is a mandatory update, as described in [General information for\
+    \ Kubernetes & OS updates](https://docs.stackit.cloud/products/runtime/kubernetes-engine/basics/version-updates/).\n\
+    - `pod_address_ranges` (List of String) The network ranges (in CIDR notation)\
+    \ used by pods of the cluster.\n- `service_account_issuer` (String) Service Account\
+    \ Issuer of the cluster.\n\n<a id=\"nestedatt--node_pools\"></a>\n### Nested Schema\
+    \ for `node_pools`\n\nRequired:\n\n- `availability_zones` (List of String) Specify\
+    \ a list of availability zones. E.g. `eu01-m`\n- `machine_type` (String) The machine\
+    \ type.\n- `maximum` (Number) Maximum number of nodes in the pool.\n- `minimum`\
+    \ (Number) Minimum number of nodes in the pool.\n- `name` (String) Specifies the\
+    \ name of the node pool.\n\nOptional:\n\n- `allow_system_components` (Boolean)\
+    \ Allow system components to run on this node pool.\n- `cri` (String) Specifies\
+    \ the container runtime. Defaults to `containerd`\n- `kata` (Boolean) Enable workload\
+    \ isolation via Kata Containers for pods scheduled on this node pool. Note: This\
+    \ feature is in private preview. Enabling is only possible for enabled accounts.\
+    \ Otherwise the request will be rejected. Defaults to `false`.\n- `labels` (Map\
+    \ of String) Labels to add to each node.\n- `max_surge` (Number) Maximum number\
+    \ of additional VMs that are created during an update. If set (larger than 0),\
+    \ then it must be at least the amount of zones configured for the nodepool. The\
+    \ `max_surge` and `max_unavailable` fields cannot both be unset at the same time.\n\
+    - `max_unavailable` (Number) Maximum number of VMs that that can be unavailable\
+    \ during an update. If set (larger than 0), then it must be at least the amount\
+    \ of zones configured for the nodepool. The `max_surge` and `max_unavailable`\
+    \ fields cannot both be unset at the same time.\n- `os_name` (String) The name\
+    \ of the OS image. Defaults to `flatcar`.\n- `os_version` (String, Deprecated)\
+    \ This field is deprecated, use `os_version_min` to configure the version and\
+    \ `os_version_used` to get the currently used version instead.\n- `os_version_min`\
+    \ (String) The minimum OS image version. This field will be used to set the minimum\
+    \ OS image version on creation/update of the cluster. If unset, the latest supported\
+    \ OS image version will be used. SKE automatically updates the cluster Kubernetes\
+    \ version if you have set `maintenance.enable_kubernetes_version_updates` to true\
+    \ or if there is a mandatory update, as described in [General information for\
+    \ Kubernetes & OS updates](https://docs.stackit.cloud/products/runtime/kubernetes-engine/basics/version-updates/).\
+    \ To get the current OS image version being used for the node pool, use the read-only\
+    \ `os_version_used` field.\n- `taints` (Attributes List) Specifies a taint list\
+    \ as defined below. (see [below for nested schema](#nestedatt--node_pools--taints))\n\
+    - `volume_size` (Number) The volume size in GB. Defaults to `20`\n- `volume_type`\
+    \ (String) Specifies the volume type. Defaults to `storage_premium_perf1`.\n\n\
+    Read-Only:\n\n- `os_version_used` (String) Full OS image version used. For example,\
+    \ if 3815.2 was set in `os_version_min`, this value may result to 3815.2.2. SKE\
+    \ automatically updates the cluster Kubernetes version if you have set `maintenance.enable_kubernetes_version_updates`\
+    \ to true or if there is a mandatory update, as described in [General information\
+    \ for Kubernetes & OS updates](https://docs.stackit.cloud/products/runtime/kubernetes-engine/basics/version-updates/).\n\
+    \n<a id=\"nestedatt--node_pools--taints\"></a>\n### Nested Schema for `node_pools.taints`\n\
+    \nRequired:\n\n- `effect` (String) The taint effect. E.g `PreferNoSchedule`.\n\
+    - `key` (String) Taint key to be applied to a node.\n\nOptional:\n\n- `value`\
+    \ (String) Taint value corresponding to the taint key.\n\n\n\n<a id=\"nestedatt--access\"\
+    ></a>\n### Nested Schema for `access`\n\nOptional:\n\n- `idp` (Attributes) Configure\
+    \ IDP (see [below for nested schema](#nestedatt--access--idp))\n\n<a id=\"nestedatt--access--idp\"\
+    ></a>\n### Nested Schema for `access.idp`\n\nOptional:\n\n- `enabled` (Boolean)\
+    \ Enable IDP integration for the cluster.\n- `type` (String) The IDP type. Possible\
+    \ values: 'stackit'.\n\n\n\n<a id=\"nestedatt--audit\"></a>\n### Nested Schema\
+    \ for `audit`\n\nOptional:\n\n- `enabled` (Boolean) Enable cluster audit log forwarding\
+    \ to a Telemetry Router.\n\n\n<a id=\"nestedatt--extensions\"></a>\n### Nested\
+    \ Schema for `extensions`\n\nOptional:\n\n- `acl` (Attributes) Cluster access\
+    \ control configuration. (see [below for nested schema](#nestedatt--extensions--acl))\n\
+    - `application_load_balancer` (Attributes) Application Load Balancer extension.\
+    \ (see [below for nested schema](#nestedatt--extensions--application_load_balancer))\n\
+    - `argus` (Attributes, Deprecated) A single argus block as defined below. This\
+    \ field is deprecated and will be removed 06 January 2026. (see [below for nested\
+    \ schema](#nestedatt--extensions--argus))\n- `dns` (Attributes) DNS extension\
+    \ configuration (see [below for nested schema](#nestedatt--extensions--dns))\n\
+    - `observability` (Attributes) A single observability block as defined below.\
+    \ (see [below for nested schema](#nestedatt--extensions--observability))\n\n<a\
+    \ id=\"nestedatt--extensions--acl\"></a>\n### Nested Schema for `extensions.acl`\n\
+    \nRequired:\n\n- `allowed_cidrs` (List of String) Specify a list of CIDRs to whitelist.\n\
+    - `enabled` (Boolean) Is ACL enabled?\n\n\n<a id=\"nestedatt--extensions--application_load_balancer\"\
+    ></a>\n### Nested Schema for `extensions.application_load_balancer`\n\nOptional:\n\
+    \n- `enabled` (Boolean) Enables the application load balancer extension. Note:\
+    \ This feature is in private preview. Enabling application load balancer extension\
+    \ is only possible for enabled accounts. Otherwise the request will be rejected.\
+    \ Default value will change to true once the private preview phase is over.\n\n\
+    \n<a id=\"nestedatt--extensions--argus\"></a>\n### Nested Schema for `extensions.argus`\n\
+    \nRequired:\n\n- `enabled` (Boolean) Flag to enable/disable Argus extensions.\n\
+    \nOptional:\n\n- `argus_instance_id` (String) Argus instance ID to choose which\
+    \ Argus instance is used. Required when enabled is set to `true`.\n\n\n<a id=\"\
+    nestedatt--extensions--dns\"></a>\n### Nested Schema for `extensions.dns`\n\n\
+    Required:\n\n- `enabled` (Boolean) Flag to enable/disable DNS extensions\n\nOptional:\n\
+    \n- `gateway_api` (Boolean) Enables Gateway API support for ExternalDNS. The CRDs\
+    \ must be installed by the user. Once installed, ExternalDNS will be configured\
+    \ at the next cluster reconcile.\n- `zones` (List of String) Specify a list of\
+    \ domain filters for externalDNS (e.g., `foo.runs.onstackit.cloud`)\n\n\n<a id=\"\
+    nestedatt--extensions--observability\"></a>\n### Nested Schema for `extensions.observability`\n\
+    \nRequired:\n\n- `enabled` (Boolean) Flag to enable/disable Observability extensions.\n\
+    \nOptional:\n\n- `instance_id` (String) Observability instance ID to choose which\
+    \ Observability instance is used. Required when enabled is set to `true`.\n\n\n\
+    \n<a id=\"nestedatt--hibernations\"></a>\n### Nested Schema for `hibernations`\n\
+    \nRequired:\n\n- `end` (String) End time of hibernation in crontab syntax. E.g.\
+    \ `0 8 * * *` for waking up the cluster at 8am.\n- `start` (String) Start time\
+    \ of cluster hibernation in crontab syntax. E.g. `0 18 * * *` for starting everyday\
+    \ at 6pm.\n\nOptional:\n\n- `timezone` (String) Timezone name corresponding to\
+    \ a file in the IANA Time Zone database. i.e. `Europe/Berlin`.\n\n\n<a id=\"nestedatt--maintenance\"\
+    ></a>\n### Nested Schema for `maintenance`\n\nOptional:\n\n- `enable_kubernetes_version_updates`\
+    \ (Boolean) Flag to enable/disable auto-updates of the Kubernetes version. Defaults\
+    \ to `true`. SKE automatically updates the cluster Kubernetes version if you have\
+    \ set `maintenance.enable_kubernetes_version_updates` to true or if there is a\
+    \ mandatory update, as described in [General information for Kubernetes & OS updates](https://docs.stackit.cloud/products/runtime/kubernetes-engine/basics/version-updates/).\n\
+    - `enable_machine_image_version_updates` (Boolean) Flag to enable/disable auto-updates\
+    \ of the OS image version. Defaults to `true`. SKE automatically updates the cluster\
+    \ Kubernetes version if you have set `maintenance.enable_kubernetes_version_updates`\
+    \ to true or if there is a mandatory update, as described in [General information\
+    \ for Kubernetes & OS updates](https://docs.stackit.cloud/products/runtime/kubernetes-engine/basics/version-updates/).\n\
+    - `end` (String) Time for maintenance window end. E.g. `01:23:45Z`, `05:00:00+02:00`.\n\
+    - `start` (String) Time for maintenance window start. E.g. `01:23:45Z`, `05:00:00+02:00`.\n\
+    \n\n<a id=\"nestedatt--network\"></a>\n### Nested Schema for `network`\n\nOptional:\n\
+    \n- `control_plane` (Attributes) Control plane for the cluster. (see [below for\
+    \ nested schema](#nestedatt--network--control_plane))\n- `id` (String) ID of the\
+    \ STACKIT Network Area (SNA) network into which the cluster will be deployed.\n\
+    \n<a id=\"nestedatt--network--control_plane\"></a>\n### Nested Schema for `network.control_plane`\n\
+    \nOptional:\n\n- `access_scope` (String) Access scope of the control plane. It\
+    \ defines if the Kubernetes control plane is public or only available inside a\
+    \ STACKIT Network Area. This feature is in private preview. Supplying this object\
+    \ is only permitted for enabled accounts. If your account does not have access,\
+    \ the request will be rejected.Possible values are: `PUBLIC`, `SNA`. The field\
+    \ is immutable!\n\n## Import\n\nImport is supported using the following syntax:\n\
+    \nIn Terraform v1.5.0 and later, the [` + \"`\" + `import` + \"`\" + ` block](https://developer.hashicorp.com/terraform/language/import)\
+    \ can be used with the ` + \"`\" + `id` + \"`\" + ` attribute, for example:\n\n\
+    ```terraform\n# Only use the import statement, if you want to import an existing\
+    \ ske cluster\nimport {\n  to = stackit_ske_cluster.import-example\n  id = \"\
+    ${var.project_id},${var.region},${var.ske_name}\"\n}\n```\n"
+  sha256: 281efa2399c2b87e28d8564fda829471e259a168190d4fa78e48fd824a57ff4b
+- id: tf-dns
+  url: https://github.com/stackitcloud/terraform-provider-stackit/blob/c5f15c54518fd6b898686494ded92ddd42538491/docs/resources/dns_zone.md
+  revision: c5f15c54518fd6b898686494ded92ddd42538491
+  text: "---\n# generated by https://github.com/hashicorp/terraform-plugin-docs\n\
+    page_title: \"stackit_dns_zone Resource - stackit\"\nsubcategory: \"\"\ndescription:\
+    \ |-\n  DNS Zone resource schema.\n---\n\n# stackit_dns_zone (Resource)\n\nDNS\
+    \ Zone resource schema.\n\n## Example Usage\n\n```terraform\nresource \"stackit_dns_zone\"\
+    \ \"example\" {\n  project_id    = \"xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx\"\n\
+    \  name          = \"Example zone\"\n  dns_name      = \"example-zone.com\"\n\
+    \  contact_email = \"aa@bb.ccc\"\n  type          = \"primary\"\n  acl       \
+    \    = \"192.168.0.0/24\"\n  description   = \"Example description\"\n  default_ttl\
+    \   = 1230\n}\n```\n\n<!-- schema generated by tfplugindocs -->\n## Schema\n\n\
+    ### Required\n\n- `dns_name` (String) The zone name. E.g. `example.com`\n- `name`\
+    \ (String) The user given name of the zone.\n- `project_id` (String) STACKIT project\
+    \ ID to which the dns zone is associated.\n\n### Optional\n\n- `acl` (String)\
+    \ The access control list (e.g., 0.0.0.0/0,::/0). Note: This field currently has\
+    \ no effect and does not enforce any access restrictions on the DNS zone.\n- `active`\
+    \ (Boolean)\n- `contact_email` (String) A contact e-mail for the zone.\n- `default_ttl`\
+    \ (Number) Default time to live. E.g. 3600.\n- `description` (String) Description\
+    \ of the zone.\n- `expire_time` (Number) Expire time. E.g. 1209600.\n- `is_reverse_zone`\
+    \ (Boolean) Specifies, if the zone is a reverse zone or not. Defaults to `false`\n\
+    - `negative_cache` (Number) Negative caching. E.g. 60\n- `primaries` (List of\
+    \ String) Primary name server for secondary zone. E.g. [\"1.2.3.4\"]\n- `refresh_time`\
+    \ (Number) Refresh time. E.g. 3600\n- `retry_time` (Number) Retry time. E.g. 600\n\
+    - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))\n\
+    - `type` (String) Zone type. Defaults to `primary`. Possible values are: `primary`,\
+    \ `secondary`.\n\n### Read-Only\n\n- `id` (String) Terraform's internal resource\
+    \ ID. It is structured as \"`project_id`,`zone_id`\".\n- `primary_name_server`\
+    \ (String) Primary name server. FQDN.\n- `record_count` (Number) Record count\
+    \ how many records are in the zone.\n- `serial_number` (Number) Serial number.\
+    \ E.g. `2022111400`.\n- `state` (String) Zone state. E.g. `CREATE_SUCCEEDED`.\n\
+    - `visibility` (String) Visibility of the zone. E.g. `public`.\n- `zone_id` (String)\
+    \ The zone ID.\n\n<a id=\"nestedatt--timeouts\"></a>\n### Nested Schema for `timeouts`\n\
+    \nOptional:\n\n- `create` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration)\
+    \ consisting of numbers and unit suffixes, such as \"30s\" or \"2h45m\". Valid\
+    \ time units are \"s\" (seconds), \"m\" (minutes), \"h\" (hours).\n- `delete`\
+    \ (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration)\
+    \ consisting of numbers and unit suffixes, such as \"30s\" or \"2h45m\". Valid\
+    \ time units are \"s\" (seconds), \"m\" (minutes), \"h\" (hours). Setting a timeout\
+    \ for a Delete operation is only applicable if changes are saved into state before\
+    \ the destroy operation occurs.\n- `read` (String) A string that can be [parsed\
+    \ as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers\
+    \ and unit suffixes, such as \"30s\" or \"2h45m\". Valid time units are \"s\"\
+    \ (seconds), \"m\" (minutes), \"h\" (hours). Read operations occur during any\
+    \ refresh or planning operation when refresh is enabled.\n- `update` (String)\
+    \ A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration)\
+    \ consisting of numbers and unit suffixes, such as \"30s\" or \"2h45m\". Valid\
+    \ time units are \"s\" (seconds), \"m\" (minutes), \"h\" (hours).\n\n## Import\n\
+    \nImport is supported using the following syntax:\n\nIn Terraform v1.5.0 and later,\
+    \ the [` + \"`\" + `import` + \"`\" + ` block](https://developer.hashicorp.com/terraform/language/import)\
+    \ can be used with the ` + \"`\" + `id` + \"`\" + ` attribute, for example:\n\n\
+    ```terraform\n# Only use the import statement, if you want to import an existing\
+    \ dns zone\nimport {\n  to = stackit_dns_zone.import-example\n  id = \"${var.project_id},${var.zone_id}\"\
+    \n}\n```\n"
+  sha256: 58f2be88803b3078b48e9e795459af6d6c178657cfd4577a5d7bcf2a069af170
+- id: acura
+  url: https://framework.stackit.cloud/de/migration/assetcontainer/hystax/hystax-acura-live-migration/
+  revision: published-page-snapshot
+  text: 'Hystax Acura Live Migration
+
+    Zuletzt aktualisiert am
+
+    15. Sept. 2026
+
+    Übersicht
+
+    Abschnitt betitelt „Übersicht“
+
+    Hystax Acura Live Migration unterstützt automatisierte, VM-zentrierte Relocate-Szenarien
+    von
+
+    VMware, Bare Metal und weiteren unterstützten Quellplattformen nach STACKIT. Die
+    Software
+
+    repliziert Maschinendaten und Metadaten im Hintergrund, erstellt zielspezifische
+    Migrationspläne
+
+    und ermöglicht die Validierung von Workloads durch isolierte Testmigrationen vor
+    einem geplanten
+
+    Cutover.
+
+    Hystax dokumentiert STACKIT öffentlich als Ziel-Cloud-Typ. Die Integration verwendet
+
+    STACKIT-Service-Account-Zugangsdaten für Cloud-Erkennung, Replikation und
+
+    Wiederherstellungsabläufe in einem Zielprojekt.
+
+    Typische Fähigkeiten
+
+    Abschnitt betitelt „Typische Fähigkeiten“
+
+    Hintergrundreplikation
+
+    : Synchronisiert VM-Daten und Metadaten, während die Quell-Workloads
+
+    weiterlaufen. Je nach Quellplattform kommen interne oder externe Replikationsagenten
+    zum Einsatz.
+
+    Isolierte Testmigrationen
+
+    : Führt wiederholte Funktions- und Performancetests in einer
+
+    isolierten Zielumgebung vor dem finalen Migrationsfenster aus.
+
+    Migrationspläne und Transformation
+
+    : Orchestriert die Startreihenfolge von Anwendungen und
+
+    unterstützt P2V- sowie V2V-Transformationen mit zielspezifischen Einstellungen
+    für Compute,
+
+    Storage, Netzwerk und Boot-Verhalten.
+
+    Kontrollierter Cutover und Rollback
+
+    : Bietet eine geplante finale Umschaltung mit Rückfallpfad,
+
+    falls Akzeptanzkriterien nicht erfüllt werden.
+
+    Mandantenfähiger Betrieb
+
+    : Bietet Service Providern eine zentrale Steuerungsebene für
+
+    Migrationsprojekte mehrerer Kunden.
+
+    Disaster Recovery
+
+    : Unterstützt Active-Passive-Schutz, Test-Failover und Failback zusätzlich zu
+
+    einmaligen Migrationsprojekten.
+
+    Storage- und Ransomware-Kontrollen
+
+    : Unterstützt konfigurierbaren Replikationsspeicher und kann
+
+    ungewöhnlich große inkrementelle Replikationen erkennen, um betroffene Maschinen
+    anzuhalten.
+
+    Typische Eignungskriterien
+
+    Abschnitt betitelt „Typische Eignungskriterien“
+
+    Große oder heterogene VM-Bestände
+
+    : Geeignet, wenn viele Workloads von VMware, Bare Metal oder
+
+    mehreren unterstützten Clouds durch einen einheitlichen Prozess umziehen sollen.
+
+    Ausfallzeitsensitive Workloads
+
+    : Hintergrundreplikation und erprobte Testmigrationen reduzieren
+
+    den Arbeitsumfang im finalen Cutover-Fenster. Die tatsächliche Ausfallzeit hängt
+    von Start- und
+
+    Validierungsdauer des Workloads ab.
+
+    Migration Factory oder Provider-Modell
+
+    : Mandantenfähigkeit, Migrationspläne und wiederholte
+
+    Tests unterstützen parallele Kundenprojekte und Migrationswellen.
+
+    Kombinierter Migrations- und Recovery-Bedarf
+
+    : Geeignet, wenn dieselbe Installation nach der
+
+    Migration auch laufende Replikation, Failover-Tests oder Disaster Recovery unterstützen
+    soll.
+
+    Voraussetzungen für die Bereitstellung auf STACKIT
+
+    Abschnitt betitelt „Voraussetzungen für die Bereitstellung auf STACKIT“
+
+    Hystax-Acura-Controller
+
+    : Eine STACKIT-VM aus dem Hystax-Acura-Golden-Image mit 8 vCPUs, 16 GB
+
+    RAM und einer 200-GB-SSD.
+
+    Cloud-Agent-Kapazität
+
+    : Ein Ziel- oder Failover-Projekt muss eine Cloud-Agent-VM mit 2 vCPUs,
+
+    4 GB RAM und einer 20-GB-Festplatte zulassen.
+
+    Authentifizierung und Netzwerk
+
+    : Erforderlich sind ein dedizierter STACKIT Service Account mit
+
+    Schlüssel, die dokumentierten Ingress-Regeln und eine routingfähige Verbindung
+    zwischen
+
+    Controller und Cloud-Agent-Netzwerk.
+
+    Plattformservices
+
+    : Die Bereitstellung erfordert einen SMTP-Server mit TLS- oder
+
+    SSL-Verschlüsselung sowie einen Hystax-Lizenzschlüssel.
+
+    Workload-Validierung
+
+    : Prüfen Sie vor jeder Welle Quellplattform-Support, Abhängigkeiten,
+
+    Zieldimensionierung, Netzwerkzuordnungen, Recovery-Ziele, Akzeptanzkriterien und
+
+    Rollback-Auslöser.
+
+    Referenz
+
+    Abschnitt betitelt „Referenz“
+
+    Produktseite:
+
+    Hystax Acura Live Migration
+
+    STACKIT-Installation:
+
+    Installation und Erstkonfiguration
+
+    STACKIT-Cloud-Konfiguration:
+
+    Konfiguration der Ziel-Cloud'
+  sha256: 8f7983458f06877139ead650fe0fa99aa179d66c922cec25c87dd239ba9b8d67

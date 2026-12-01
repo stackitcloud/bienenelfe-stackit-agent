@@ -1,0 +1,15 @@
+id: stackit-pim
+kind: knowledge
+enabled: true
+sources:
+- id: pim
+  kind: pim
+  url: https://pim.api.stackit.cloud
+  languages:
+  - en
+  - de
+  refresh_seconds: 3600
+  description: Exact STACKIT product data, SKUs, flavors, CPU/RAM values and published catalog information.
+    Not a live capacity check or a source for general hardware explanations.
+description: Exact STACKIT product data, SKUs, flavors, CPU/RAM values and published catalog information.
+  Not a live capacity check or a source for general hardware explanations.

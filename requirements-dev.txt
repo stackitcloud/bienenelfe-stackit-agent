@@ -1,0 +1,12 @@
+# Local checks do not install GPU/model runtimes.
+PyYAML==6.0.3
+pydantic==2.12.5
+fastapi==0.115.12
+httpx==0.28.1
+beautifulsoup4==4.13.4
+requests==2.32.5
+numpy==2.5.5
+Pillow==12.2.0
+ruff==0.17.6
+# Optional browser suites; install Chromium separately with Playwright.
+playwright==1.65.2

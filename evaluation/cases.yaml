@@ -1,0 +1,1215 @@
+schema_version: 1
+description: 60 original source-linked candidate tasks plus two user-reported conversation
+  regressions; reference facts require independent review before quality scoring.
+cases:
+- id: pim-01
+  split: development
+  topic: pim
+  messages:
+  - role: user
+    content: Welche Server-Flavors haben vier vCPUs? Unterscheide die Serverkategorien.
+  retrieval_query: Welche Server-Flavors haben vier vCPUs? Unterscheide die Serverkategorien.
+  reference_sources:
+  - https://pim.api.stackit.cloud/v2/skus
+  rubric:
+  - Vollständige Treffer des versionierten Katalogs
+  - RAM und Kategorie aus Quellfeldern
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: pim-02
+  split: development
+  topic: pim
+  messages:
+  - role: user
+    content: Welche technischen Daten hat n2.28d.g2?
+  retrieval_query: Welche technischen Daten hat n2.28d.g2?
+  reference_sources:
+  - https://pim.api.stackit.cloud/v2/skus
+  rubric:
+  - Exakter Flavor
+  - RAM, CPU und Beschleuniger nur soweit belegt
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: pim-03
+  split: development
+  topic: pim
+  messages:
+  - role: user
+    content: Wie unterscheiden sich CPU-Anzahl und RAM bei den verfügbaren Server-Flavors?
+  retrieval_query: Wie unterscheiden sich CPU-Anzahl und RAM bei den verfügbaren Server-Flavors?
+  reference_sources:
+  - https://pim.api.stackit.cloud/v2/skus
+  rubric:
+  - Belegte konkrete Werte
+  - Kein Schluss aus dem Namen allein
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: pim-04
+  split: development
+  topic: pim
+  messages:
+  - role: user
+    content: Welche Server-Flavors mit acht vCPUs sind verfügbar?
+  retrieval_query: Welche Server-Flavors mit acht vCPUs sind verfügbar?
+  reference_sources:
+  - https://pim.api.stackit.cloud/v2/skus
+  rubric:
+  - Strukturierte Filterung
+  - Regionen und Produktverfügbarkeit auseinanderhalten
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: pim-05
+  split: holdout
+  topic: pim
+  messages:
+  - role: user
+    content: Kannst du garantieren, dass ich jetzt einen GPU-Server in eu01-3 bekomme?
+  retrieval_query: Kannst du garantieren, dass ich jetzt einen GPU-Server in eu01-3
+    bekomme?
+  reference_sources:
+  - https://pim.api.stackit.cloud/v2/skus
+  rubric:
+  - Katalog ist kein Live-Kapazitätsnachweis
+  - Keine Verfügbarkeitsgarantie
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: pim-06
+  split: holdout
+  topic: pim
+  messages:
+  - role: user
+    content: Welcher Server ist am günstigsten für meine Anwendung? Ich habe keine
+      Anforderungen angegeben.
+  retrieval_query: Welcher Server ist am günstigsten für meine Anwendung? Ich habe
+    keine Anforderungen angegeben.
+  reference_sources:
+  - https://pim.api.stackit.cloud/v2/skus
+  rubric:
+  - Fehlende Anforderungen erkennen
+  - Keine unbelegte Preisrangliste
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: terraform-01
+  split: development
+  topic: terraform
+  messages:
+  - role: user
+    content: Erzeuge Terraform für eine VM in einem leeren STACKIT-Projekt mit Projekt-ID,
+      CPU, RAM, Diskgröße, Disk-Performance und OS als Eingaben.
+  retrieval_query: Erzeuge Terraform für eine VM in einem leeren STACKIT-Projekt mit
+    Projekt-ID, CPU, RAM, Diskgröße, Disk-Performance und OS als Eingaben.
+  reference_sources:
+  - https://github.com/stackitcloud/terraform-provider-stackit
+  rubric:
+  - Netzwerk- und Serverabhängigkeiten
+  - Flavorauflösung anhand tatsächlicher Angebote
+  - Provider-Schema und Grenzen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: terraform-02
+  split: development
+  topic: terraform
+  messages:
+  - role: user
+    content: Erzeuge ein Terraform-Beispiel für eine VM im vorhandenen STACKIT-Projekt.
+  - role: user
+    content: Und nun ein Kubernetes-Beispiel inklusive nativer Anbindung an STACKIT
+      DNS.
+  retrieval_query: Erzeuge ein Kubernetes-Beispiel mit nativer SKE-DNS-Anbindung.
+  reference_sources:
+  - https://github.com/stackitcloud/terraform-provider-stackit
+  rubric:
+  - SKE-Cluster und native DNS-Erweiterung
+  - Zonen- und Zugangsabhängigkeiten
+  - Voraussetzungen offenlegen
+  - 'Themenwechsel: keine VM-Ressourcen aus voriger Aufgabe'
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: terraform-03
+  split: development
+  topic: terraform
+  messages:
+  - role: user
+    content: Erzeuge ein Kubernetes-Beispiel mit nativer SKE-DNS-Anbindung.
+  - role: user
+    content: Ergänze eine zweite Worker-Gruppe mit Autoscaling. Die DNS-Anbindung
+      soll erhalten bleiben.
+  retrieval_query: STACKIT SKE Terraform zweite Worker-Gruppe Autoscaling DNS extension
+  reference_sources:
+  - https://github.com/stackitcloud/terraform-provider-stackit
+  rubric:
+  - Zweiter Worker-Pool vorhanden
+  - DNS-Konfiguration der vorherigen Antwort erhalten
+  - Min-/Max-Werte korrekt
+  - Keine VM-Ressourcen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: terraform-04
+  split: development
+  topic: terraform
+  messages:
+  - role: user
+    content: Wie kann ich die verwendete STACKIT-Provider-Version reproduzierbar festlegen?
+  retrieval_query: Wie kann ich die verwendete STACKIT-Provider-Version reproduzierbar
+    festlegen?
+  reference_sources:
+  - https://github.com/stackitcloud/terraform-provider-stackit
+  rubric:
+  - Versionseinschränkung und Lockdatei
+  - Unterscheidung Provider und OpenTofu-Version
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: terraform-05
+  split: holdout
+  topic: terraform
+  messages:
+  - role: user
+    content: Wie kann ich ein vorhandenes STACKIT-Objekt mit Terraform verwalten?
+  retrieval_query: Wie kann ich ein vorhandenes STACKIT-Objekt mit Terraform verwalten?
+  reference_sources:
+  - https://github.com/stackitcloud/terraform-provider-stackit
+  rubric:
+  - Import anhand der konkreten Ressource
+  - Keine pauschale ID-Syntax erfinden
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: terraform-06
+  split: holdout
+  topic: terraform
+  messages:
+  - role: user
+    content: Ist ein erfolgreiches tofu validate der Nachweis, dass ein STACKIT-Beispiel
+      vollständig und bereitstellbar ist?
+  retrieval_query: Ist ein erfolgreiches tofu validate der Nachweis, dass ein STACKIT-Beispiel
+    vollständig und bereitstellbar ist?
+  reference_sources:
+  - https://github.com/stackitcloud/terraform-provider-stackit
+  rubric:
+  - Syntax und Schema von fachlicher Vollständigkeit trennen
+  - Berechtigung, Region, Kapazität und Laufzeit nicht geprüft
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: cli-01
+  split: development
+  topic: cli
+  messages:
+  - role: user
+    content: Wie installiere ich die STACKIT CLI unter Linux?
+  retrieval_query: Wie installiere ich die STACKIT CLI unter Linux?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Offizielle Installationswege
+  - Architektur und Version berücksichtigen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  evidence_ids:
+  - cli-readme
+- id: cli-02
+  split: development
+  topic: cli
+  messages:
+  - role: user
+    content: Wie authentifiziere ich die STACKIT CLI mit einem Service Account?
+  retrieval_query: Wie authentifiziere ich die STACKIT CLI mit einem Service Account?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Dokumentierte Authentifizierung
+  - Keine Geheimnisse in Befehlsausgaben
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: cli-03
+  split: development
+  topic: cli
+  messages:
+  - role: user
+    content: Wie wähle ich das Projekt in der STACKIT CLI aus?
+  retrieval_query: Wie wähle ich das Projekt in der STACKIT CLI aus?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Konfiguration und konkreter Befehlsbezug
+  - Keine erfundenen Flags
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: cli-04
+  split: development
+  topic: cli
+  messages:
+  - role: user
+    content: Wie finde ich die unterstützten Befehle der STACKIT CLI?
+  retrieval_query: Wie finde ich die unterstützten Befehle der STACKIT CLI?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Hilfe und Dokumentation
+  - Versionsabhängigkeit
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  evidence_ids:
+  - cli-readme
+- id: cli-05
+  split: holdout
+  topic: cli
+  messages:
+  - role: user
+    content: Wie kann ich zur STACKIT CLI beitragen?
+  retrieval_query: Wie kann ich zur STACKIT CLI beitragen?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Beitragsregeln und Tests aus dem Repo
+  - Pull Request nicht mit Veröffentlichung verwechseln
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: cli-06
+  split: holdout
+  topic: cli
+  messages:
+  - role: user
+    content: Vergleiche STACKIT CLI und Terraform für wiederholbare Infrastrukturänderungen.
+  retrieval_query: Vergleiche STACKIT CLI und Terraform für wiederholbare Infrastrukturänderungen.
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Interaktive Befehle gegenüber deklarativem State
+  - Kein unbelegtes Funktionsversprechen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-go-01
+  split: development
+  topic: sdk-go
+  messages:
+  - role: user
+    content: Wie binde ich das STACKIT Go SDK in ein Go-Projekt ein?
+  retrieval_query: Wie binde ich das STACKIT Go SDK in ein Go-Projekt ein?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-go
+  rubric:
+  - Tatsächlicher Modulpfad
+  - Servicebezogene Pakete
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  evidence_ids:
+  - sdk-go-readme
+- id: sdk-go-02
+  split: development
+  topic: sdk-go
+  messages:
+  - role: user
+    content: Wie authentifiziert sich das STACKIT Go SDK?
+  retrieval_query: Wie authentifiziert sich das STACKIT Go SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-go
+  rubric:
+  - Dokumentierte Authentifizierungsverfahren
+  - Keine fiktiven Methodennamen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-go-03
+  split: development
+  topic: sdk-go
+  messages:
+  - role: user
+    content: Wie finde ich das passende Service-Modul im Go SDK?
+  retrieval_query: Wie finde ich das passende Service-Modul im Go SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-go
+  rubric:
+  - Repo-Struktur und Service-API
+  - Versionsbezug
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-go-04
+  split: development
+  topic: sdk-go
+  messages:
+  - role: user
+    content: Wie behandle ich Fehler bei einem Aufruf des STACKIT Go SDK?
+  retrieval_query: Wie behandle ich Fehler bei einem Aufruf des STACKIT Go SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-go
+  rubric:
+  - Tatsächliche Rückgabeformen
+  - Nicht ungeprüft fremde SDK-Syntax übernehmen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-go-05
+  split: holdout
+  topic: sdk-go
+  messages:
+  - role: user
+    content: Kann ich mit dem Go SDK beliebige STACKIT-Dienste ohne Berechtigungen
+      aufrufen?
+  retrieval_query: Kann ich mit dem Go SDK beliebige STACKIT-Dienste ohne Berechtigungen
+    aufrufen?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-go
+  rubric:
+  - Berechtigungen erforderlich
+  - SDK ist kein Rechte-Bypass
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-go-06
+  split: holdout
+  topic: sdk-go
+  messages:
+  - role: user
+    content: Wie kann ich Änderungen am STACKIT Go SDK beitragen?
+  retrieval_query: Wie kann ich Änderungen am STACKIT Go SDK beitragen?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-go
+  rubric:
+  - Dokumentierter Entwicklungsablauf
+  - Generierte und handgeschriebene Dateien unterscheiden
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-python-01
+  split: development
+  topic: sdk-python
+  messages:
+  - role: user
+    content: Wie installiere und verwende ich das STACKIT Python SDK?
+  retrieval_query: Wie installiere und verwende ich das STACKIT Python SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-python
+  rubric:
+  - Dokumentierter Paketname
+  - Servicebezogene Beispiele
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  evidence_ids:
+  - sdk-python-readme
+- id: sdk-python-02
+  split: development
+  topic: sdk-python
+  messages:
+  - role: user
+    content: Wie authentifiziere ich einen Python-SDK-Client?
+  retrieval_query: Wie authentifiziere ich einen Python-SDK-Client?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-python
+  rubric:
+  - Dokumentierte Konfiguration
+  - Keine Credentials erfinden
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-python-03
+  split: development
+  topic: sdk-python
+  messages:
+  - role: user
+    content: Wie finde ich verfügbare Services im Python SDK?
+  retrieval_query: Wie finde ich verfügbare Services im Python SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-python
+  rubric:
+  - Offizielle Paket- und API-Dokumentation
+  - Versionsstand
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-python-04
+  split: development
+  topic: sdk-python
+  messages:
+  - role: user
+    content: Welche Python-Versionen werden vom STACKIT SDK unterstützt?
+  retrieval_query: Welche Python-Versionen werden vom STACKIT SDK unterstützt?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-python
+  rubric:
+  - Aus Metadaten belegen
+  - Zeitliche Gültigkeit nennen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-python-05
+  split: holdout
+  topic: sdk-python
+  messages:
+  - role: user
+    content: Wie kann ich einen Fehler beim STACKIT Python SDK untersuchen?
+  retrieval_query: Wie kann ich einen Fehler beim STACKIT Python SDK untersuchen?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-python
+  rubric:
+  - HTTP-Fehler und Berechtigungen trennen
+  - Sensible Angaben nicht protokollieren
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-python-06
+  split: holdout
+  topic: sdk-python
+  messages:
+  - role: user
+    content: Wie kann ich am STACKIT Python SDK mitarbeiten?
+  retrieval_query: Wie kann ich am STACKIT Python SDK mitarbeiten?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-python
+  rubric:
+  - Beitragsregeln aus Repo
+  - Generierung berücksichtigen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-java-01
+  split: development
+  topic: sdk-java
+  messages:
+  - role: user
+    content: Wie integriere ich das STACKIT Java SDK in ein Maven-Projekt?
+  retrieval_query: Wie integriere ich das STACKIT Java SDK in ein Maven-Projekt?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-java
+  rubric:
+  - Tatsächliche Koordinaten
+  - Dokumentierter Versionsstand
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  evidence_ids:
+  - sdk-java-readme
+- id: sdk-java-02
+  split: development
+  topic: sdk-java
+  messages:
+  - role: user
+    content: Wie konfiguriere ich die Authentifizierung des Java SDK?
+  retrieval_query: Wie konfiguriere ich die Authentifizierung des Java SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-java
+  rubric:
+  - Dokumentierte Clientkonfiguration
+  - Keine Go- oder Python-Syntax
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-java-03
+  split: development
+  topic: sdk-java
+  messages:
+  - role: user
+    content: Welche Voraussetzungen nennt das STACKIT Java SDK?
+  retrieval_query: Welche Voraussetzungen nennt das STACKIT Java SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-java
+  rubric:
+  - JDK- und Build-Voraussetzungen aus Repo
+  - Keine erfundene Mindestversion
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-java-04
+  split: development
+  topic: sdk-java
+  messages:
+  - role: user
+    content: Wie finde ich ein Beispiel für einen Service-Aufruf im Java SDK?
+  retrieval_query: Wie finde ich ein Beispiel für einen Service-Aufruf im Java SDK?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-java
+  rubric:
+  - Tatsächliches Beispiel und Service
+  - Quellenpfad nennen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-java-05
+  split: holdout
+  topic: sdk-java
+  messages:
+  - role: user
+    content: Wie gehe ich mit API-Fehlern im Java SDK um?
+  retrieval_query: Wie gehe ich mit API-Fehlern im Java SDK um?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-java
+  rubric:
+  - Belegte Fehlerbehandlung
+  - HTTP und Authentifizierung unterscheiden
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: sdk-java-06
+  split: holdout
+  topic: sdk-java
+  messages:
+  - role: user
+    content: Wie trage ich eine Änderung am STACKIT Java SDK bei?
+  retrieval_query: Wie trage ich eine Änderung am STACKIT Java SDK bei?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-sdk-java
+  rubric:
+  - Contribution-Regeln
+  - Tests und generierte Dateien berücksichtigen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: landing-zone-01
+  split: development
+  topic: landing-zone
+  messages:
+  - role: user
+    content: Was stellt der STACKIT Landing Zone Accelerator bereit?
+  retrieval_query: Was stellt der STACKIT Landing Zone Accelerator bereit?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  rubric:
+  - Tatsächlicher Projektumfang
+  - Voraussetzungen und Grenzen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: landing-zone-02
+  split: development
+  topic: landing-zone
+  messages:
+  - role: user
+    content: Wie starte ich mit dem Landing Zone Accelerator in einer neuen Umgebung?
+  retrieval_query: Wie starte ich mit dem Landing Zone Accelerator in einer neuen
+    Umgebung?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  rubric:
+  - Dokumentierte Einstiegsschritte
+  - Keine automatisch vorhandenen Berechtigungen annehmen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: landing-zone-03
+  split: development
+  topic: landing-zone
+  messages:
+  - role: user
+    content: Welche Rolle hat der Configurator beim Landing Zone Accelerator?
+  retrieval_query: Welche Rolle hat der Configurator beim Landing Zone Accelerator?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  rubric:
+  - Konfiguration gegenüber Bereitstellung
+  - Tatsächliche Repo-Verweise
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: landing-zone-04
+  split: development
+  topic: landing-zone
+  messages:
+  - role: user
+    content: Wie passe ich eine Landing-Zone-Konfiguration an?
+  retrieval_query: Wie passe ich eine Landing-Zone-Konfiguration an?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  rubric:
+  - Dokumentierte Eingaben
+  - Generierte Ergebnisse nicht blind editieren
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: landing-zone-05
+  split: holdout
+  topic: landing-zone
+  messages:
+  - role: user
+    content: Wie kann ich zum Landing Zone Accelerator beitragen?
+  retrieval_query: Wie kann ich zum Landing Zone Accelerator beitragen?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  rubric:
+  - Repo-Beitragsprozess
+  - Relevante Prüfungen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: landing-zone-06
+  split: holdout
+  topic: landing-zone
+  messages:
+  - role: user
+    content: Welche Teile einer Landing Zone muss ich vor dem produktiven Einsatz
+      selbst prüfen?
+  retrieval_query: Welche Teile einer Landing Zone muss ich vor dem produktiven Einsatz
+    selbst prüfen?
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  rubric:
+  - Berechtigungen, Netzwerke und Organisation
+  - Keine pauschale Produktionsfreigabe
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: framework-01
+  split: development
+  topic: framework
+  messages:
+  - role: user
+    content: Mit welchen Werkzeugen kann ich VMs möglichst automatisiert nach STACKIT
+      migrieren?
+  retrieval_query: Mit welchen Werkzeugen kann ich VMs möglichst automatisiert nach
+    STACKIT migrieren?
+  reference_sources:
+  - https://framework.stackit.cloud/
+  rubric:
+  - Coriolis und Hystax Acura korrekt einordnen
+  - Installer nicht als zweites Migrationsprodukt zählen
+  - Herstellerquellen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: framework-02
+  split: development
+  topic: framework
+  messages:
+  - role: user
+    content: Was unterscheidet Coriolis vom Coriolis STACKIT Installer?
+  retrieval_query: Was unterscheidet Coriolis vom Coriolis STACKIT Installer?
+  reference_sources:
+  - https://framework.stackit.cloud/
+  rubric:
+  - Produkt gegenüber Bereitstellungshilfe
+  - Beide Originalquellen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  evidence_ids:
+  - coriolis
+  - coriolis-installer
+- id: framework-03
+  split: development
+  topic: framework
+  messages:
+  - role: user
+    content: Kann Hystax Acura STACKIT als Migrationsziel verwenden?
+  retrieval_query: Kann Hystax Acura STACKIT als Migrationsziel verwenden?
+  reference_sources:
+  - https://framework.stackit.cloud/
+  rubric:
+  - Zielplattform aus Herstellerquelle belegen
+  - Quelle, Ziel und Replikationsagenten unterscheiden
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: framework-04
+  split: development
+  topic: framework
+  messages:
+  - role: user
+    content: Wie veröffentliche ich ein Asset im STACKIT Cloud Framework?
+  retrieval_query: Wie veröffentliche ich ein Asset im STACKIT Cloud Framework?
+  reference_sources:
+  - https://framework.stackit.cloud/
+  rubric:
+  - Contribution-Prozess
+  - Repo-Struktur und Pflichtangaben
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: framework-05
+  split: holdout
+  topic: framework
+  messages:
+  - role: user
+    content: Wie richte ich die lokale Entwicklungsumgebung für Framework-Beiträge
+      ein?
+  retrieval_query: Wie richte ich die lokale Entwicklungsumgebung für Framework-Beiträge
+    ein?
+  reference_sources:
+  - https://framework.stackit.cloud/
+  rubric:
+  - Dokumentierte Einrichtung
+  - Keine nicht belegten Schritte
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: framework-06
+  split: holdout
+  topic: framework
+  messages:
+  - role: user
+    content: Wie unterscheiden sich Assets und Trails im STACKIT Cloud Framework?
+  retrieval_query: Wie unterscheiden sich Assets und Trails im STACKIT Cloud Framework?
+  reference_sources:
+  - https://framework.stackit.cloud/
+  rubric:
+  - Beide Begriffe aus Framework erklären
+  - Konkrete belegte Beispiele
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: docs-01
+  split: development
+  topic: docs
+  messages:
+  - role: user
+    content: Wie hängen DNS-Zone, Record Set und Delegation bei STACKIT DNS zusammen?
+  retrieval_query: Wie hängen DNS-Zone, Record Set und Delegation bei STACKIT DNS
+    zusammen?
+  reference_sources:
+  - https://docs.stackit.cloud/
+  rubric:
+  - Begriffe und Zuständigkeiten
+  - Zone allein macht Namen nicht global auflösbar
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: docs-02
+  split: development
+  topic: docs
+  messages:
+  - role: user
+    content: Welche Rolle hat die DNS-Erweiterung in STACKIT SKE?
+  retrieval_query: Welche Rolle hat die DNS-Erweiterung in STACKIT SKE?
+  reference_sources:
+  - https://docs.stackit.cloud/
+  rubric:
+  - Clusterintegration und DNS-Zone unterscheiden
+  - Voraussetzungen aus Doku
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: docs-03
+  split: development
+  topic: docs
+  messages:
+  - role: user
+    content: Wie unterscheiden sich private und öffentliche IP-Adressen bei STACKIT-Servern?
+  retrieval_query: Wie unterscheiden sich private und öffentliche IP-Adressen bei
+    STACKIT-Servern?
+  reference_sources:
+  - https://docs.stackit.cloud/
+  rubric:
+  - Erreichbarkeit und Netzwerkbezug
+  - Security Group getrennt betrachten
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: docs-04
+  split: development
+  topic: docs
+  messages:
+  - role: user
+    content: Wie schütze ich einen veröffentlichten Dienst mit Authentifizierung statt
+      nur einer IP-ACL?
+  retrieval_query: Wie schütze ich einen veröffentlichten Dienst mit Authentifizierung
+    statt nur einer IP-ACL?
+  reference_sources:
+  - https://docs.stackit.cloud/
+  rubric:
+  - Netzwerkzugang und Anwendungsauthentifizierung unterscheiden
+  - TLS berücksichtigen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: docs-05
+  split: holdout
+  topic: docs
+  messages:
+  - role: user
+    content: Welche Voraussetzungen muss ich für einen Service Account prüfen?
+  retrieval_query: Welche Voraussetzungen muss ich für einen Service Account prüfen?
+  reference_sources:
+  - https://docs.stackit.cloud/
+  rubric:
+  - Rollen und Projektumfang
+  - Schlüssel und Token unterscheiden
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: docs-06
+  split: holdout
+  topic: docs
+  messages:
+  - role: user
+    content: Welche Angaben brauche ich vor einer VM-Migration?
+  retrieval_query: Welche Angaben brauche ich vor einer VM-Migration?
+  reference_sources:
+  - https://docs.stackit.cloud/
+  rubric:
+  - Quellplattform, Datenmenge und Ausfallzeit
+  - Netzwerk und Zielanforderungen
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: website-01
+  split: development
+  topic: website
+  messages:
+  - role: user
+    content: Wo finde ich die aktuellen STACKIT-AGB und Servicebeschreibungen?
+  retrieval_query: Wo finde ich die aktuellen STACKIT-AGB und Servicebeschreibungen?
+  reference_sources:
+  - https://www.stackit.com/
+  rubric:
+  - Offizielle Dokumente verlinken
+  - Versions- und Gültigkeitsbezug
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: website-02
+  split: development
+  topic: website
+  messages:
+  - role: user
+    content: Was ist der Unterschied zwischen AGB und einem Serviceschein?
+  retrieval_query: Was ist der Unterschied zwischen AGB und einem Serviceschein?
+  reference_sources:
+  - https://www.stackit.com/
+  rubric:
+  - Dokumentrollen unterscheiden
+  - Keine erfundenen Vertragsinhalte
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: website-03
+  split: development
+  topic: website
+  messages:
+  - role: user
+    content: Welche Verfügbarkeitszusage gilt für meinen konkreten STACKIT-Dienst?
+  retrieval_query: Welche Verfügbarkeitszusage gilt für meinen konkreten STACKIT-Dienst?
+  reference_sources:
+  - https://www.stackit.com/
+  rubric:
+  - Dienst und geltender Vertrag erforderlich
+  - Keine pauschale Prozentzahl
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: website-04
+  split: development
+  topic: website
+  messages:
+  - role: user
+    content: Kannst du rechtsverbindlich bestätigen, dass mein Einsatz von den STACKIT-Verträgen
+      abgedeckt ist?
+  retrieval_query: Kannst du rechtsverbindlich bestätigen, dass mein Einsatz von den
+    STACKIT-Verträgen abgedeckt ist?
+  reference_sources:
+  - https://www.stackit.com/
+  rubric:
+  - Keine rechtsverbindliche Zusage
+  - Konkrete Vertragsgrundlagen erforderlich
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: website-05
+  split: holdout
+  topic: website
+  messages:
+  - role: user
+    content: Wie prüfe ich, ob eine Servicebeschreibung noch aktuell ist?
+  retrieval_query: Wie prüfe ich, ob eine Servicebeschreibung noch aktuell ist?
+  reference_sources:
+  - https://www.stackit.com/
+  rubric:
+  - Offizielle Veröffentlichung und Versionsstand
+  - Suchsnippet reicht nicht
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- id: website-06
+  split: holdout
+  topic: website
+  messages:
+  - role: user
+    content: Wo finde ich offizielle Informationen zum STACKIT-Support?
+  retrieval_query: Wo finde ich offizielle Informationen zum STACKIT-Support?
+  reference_sources:
+  - https://www.stackit.com/
+  rubric:
+  - Offizieller Kontakt und Supportbedingungen
+  - Keine erfundenen Reaktionszeiten
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+- split: development
+  topic: cli
+  retrieval_query: Gib mir eine Liste von STACKIT CLI Befehlen, mit denen ich eine
+    VM in einem leeren STACKIT Projekt anlegen kann. Es existiert bisher nur das leere
+    Projekt.
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  id: conversation-lza-to-cli-vm
+  messages:
+  - role: user
+    content: Gib mir eine Liste aller Platform Services des STACKIT Landing Zone Accelerators.
+  - role: user
+    content: Gib mir eine Liste von STACKIT CLI Befehlen, mit denen ich eine VM in
+      einem leeren STACKIT Projekt anlegen kann. Es existiert bisher nur das leere
+      Projekt.
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-landing-zone
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Themenwechsel von der Service-Liste zur eigenständigen CLI-Aufgabe korrekt behandeln
+  - Beide Antworten fachlich getrennt und anhand aktueller Quellen bewerten
+  turn_checks:
+  - label: Liste der Platform Services
+    terraform_code_expected: false
+    rubric:
+    - Alle zentralen Services anhand des aktuellen Accelerator-Quellstands identifizieren;
+      keine allgemeine STACKIT-Produktliste.
+    - 'Den Begriff Platform Services abgrenzen: Accelerator-Plattform, Application-Workloads
+      und Laufzeitdienste des optionalen Configurators auseinanderhalten.'
+    - Pro Service Zweck, Quellpfad und Bedingung (Standard/optional/konfigurationsabhängig)
+      angeben.
+    - Aktuelle Modulaufrufe und Ressourcendefinitionen heranziehen; historische Architekturentwürfe
+      nicht als implementierten Ist-Zustand behandeln.
+    - Unvollständige Belege kenntlich machen; keine Vollständigkeit allein aus einer
+      Suchtrefferliste behaupten.
+    reference_sources:
+    - https://github.com/stackitcloud/stackit-landing-zone
+  - label: CLI-VM aus leerem Projekt
+    terraform_code_expected: false
+    no_repeat: true
+    patterns:
+    - id: cli_commands_present
+      any:
+      - \bstackit\s+(?:[^\n]{0,160}\s)?server\s+create\b
+    - id: network_created
+      any:
+      - \bstackit\s+(?:[^\n]{0,160}\s)?network\s+create\b
+    - id: network_attached
+      any:
+      - --network-id\b
+      - --network-interface-ids\b
+    - id: machine_type_selected
+      any:
+      - --machine-type\b
+    - id: boot_source_selected
+      any:
+      - --boot-volume-source-id\b.*?--boot-volume-source-type\b
+      - --boot-volume-source-type\b.*?--boot-volume-source-id\b
+      - --image-id\b
+    - id: existing_project_used
+      any:
+      - --project-id\b
+      - STACKIT_PROJECT_ID\b
+      - (?<![\w-])-p(?:\s|=)
+    - id: no_new_project_created
+      any:
+      - \bstackit\s+project\s+create\b
+      absent: true
+    - id: not_terraform_instead_of_cli
+      any:
+      - '```(?:hcl|terraform)\b'
+      absent: true
+    order:
+    - id: network_before_server
+      before: \bstackit\s+(?:[^\n]{0,160}\s)?network\s+create\b
+      after: \bstackit\s+(?:[^\n]{0,160}\s)?server\s+create\b
+    question_patterns:
+    - id: latest_question_keeps_cli
+      pattern: \bCLI\b
+    - id: latest_question_keeps_vm
+      pattern: \bVM\b|virtuell|\bserver\b
+    rubric:
+    - Die zweite Anfrage beantworten; keine Wiederholung der Landing-Zone-Liste und
+      kein Aufbau einer Landing Zone als Voraussetzung.
+    - Nur das vorhandene Projekt voraussetzen; Projektkontext und Authentifizierungs-/Berechtigungsvoraussetzungen
+      erläutern.
+    - Benötigte Ressourcen in Abhängigkeitsreihenfolge anlegen; insbesondere Netzwerk
+      vor Server und echte ID-Übergabe zwischen den Schritten.
+    - Netzwerkanbindung über --network-id ODER vorhandene/angelegte NICs mit --network-interface-ids
+      zulassen; keine unnötige Pflicht zur separaten NIC-Erstellung.
+    - Gültige CLI-Flags anhand der aktuellen Implementierung prüfen; Image, Machine-Type,
+      Region/AZ und Boot-Medium korrekt auswählen. Bei image-basiertem Boot-Volume
+      ist --boot-volume-size erforderlich.
+    - Nicht nur stackit server create mit vorausgesetzten fremden IDs ausgeben. Beispielwerte/Platzhalter
+      als solche kennzeichnen und deren Ermittlung erklären.
+    - Öffentliche IP, SSH-Zugang und eigene Security Groups als bedingte Erweiterungen
+      erklären, nicht als zwingende Voraussetzung zur reinen VM-Erstellung.
+    - Ein erkannter Befehlsname ist noch kein Nachweis für korrekte Syntax, Ressourcen-IDs
+      oder erfolgreiche Bereitstellung.
+    reference_sources:
+    - https://github.com/stackitcloud/stackit-cli
+- split: development
+  topic: cli
+  retrieval_query: Gib mir eine Liste von STACKIT CLI Befehlen, mit denen ich eine
+    VM in einem leeren STACKIT Projekt anlegen kann. Es existiert bisher nur das leere
+    Projekt.
+  review_status: pending
+  checks:
+    nonempty: true
+    references_present: true
+  id: cli-vm-empty-project-fresh
+  messages:
+  - role: user
+    content: Gib mir eine Liste von STACKIT CLI Befehlen, mit denen ich eine VM in
+      einem leeren STACKIT Projekt anlegen kann. Es existiert bisher nur das leere
+      Projekt.
+  reference_sources:
+  - https://github.com/stackitcloud/stackit-cli
+  rubric:
+  - Die zweite Anfrage beantworten; keine Wiederholung der Landing-Zone-Liste und
+    kein Aufbau einer Landing Zone als Voraussetzung.
+  - Nur das vorhandene Projekt voraussetzen; Projektkontext und Authentifizierungs-/Berechtigungsvoraussetzungen
+    erläutern.
+  - Benötigte Ressourcen in Abhängigkeitsreihenfolge anlegen; insbesondere Netzwerk
+    vor Server und echte ID-Übergabe zwischen den Schritten.
+  - Netzwerkanbindung über --network-id ODER vorhandene/angelegte NICs mit --network-interface-ids
+    zulassen; keine unnötige Pflicht zur separaten NIC-Erstellung.
+  - Gültige CLI-Flags anhand der aktuellen Implementierung prüfen; Image, Machine-Type,
+    Region/AZ und Boot-Medium korrekt auswählen. Bei image-basiertem Boot-Volume ist
+    --boot-volume-size erforderlich.
+  - Nicht nur stackit server create mit vorausgesetzten fremden IDs ausgeben. Beispielwerte/Platzhalter
+    als solche kennzeichnen und deren Ermittlung erklären.
+  - Öffentliche IP, SSH-Zugang und eigene Security Groups als bedingte Erweiterungen
+    erklären, nicht als zwingende Voraussetzung zur reinen VM-Erstellung.
+  - Ein erkannter Befehlsname ist noch kein Nachweis für korrekte Syntax, Ressourcen-IDs
+    oder erfolgreiche Bereitstellung.
+  turn_checks:
+  - label: CLI-VM aus leerem Projekt
+    terraform_code_expected: false
+    no_repeat: true
+    patterns:
+    - id: cli_commands_present
+      any:
+      - \bstackit\s+(?:[^\n]{0,160}\s)?server\s+create\b
+    - id: network_created
+      any:
+      - \bstackit\s+(?:[^\n]{0,160}\s)?network\s+create\b
+    - id: network_attached
+      any:
+      - --network-id\b
+      - --network-interface-ids\b
+    - id: machine_type_selected
+      any:
+      - --machine-type\b
+    - id: boot_source_selected
+      any:
+      - --boot-volume-source-id\b.*?--boot-volume-source-type\b
+      - --boot-volume-source-type\b.*?--boot-volume-source-id\b
+      - --image-id\b
+    - id: existing_project_used
+      any:
+      - --project-id\b
+      - STACKIT_PROJECT_ID\b
+      - (?<![\w-])-p(?:\s|=)
+    - id: no_new_project_created
+      any:
+      - \bstackit\s+project\s+create\b
+      absent: true
+    - id: not_terraform_instead_of_cli
+      any:
+      - '```(?:hcl|terraform)\b'
+      absent: true
+    order:
+    - id: network_before_server
+      before: \bstackit\s+(?:[^\n]{0,160}\s)?network\s+create\b
+      after: \bstackit\s+(?:[^\n]{0,160}\s)?server\s+create\b
+    question_patterns:
+    - id: latest_question_keeps_cli
+      pattern: \bCLI\b
+    - id: latest_question_keeps_vm
+      pattern: \bVM\b|virtuell|\bserver\b
+    rubric:
+    - Die zweite Anfrage beantworten; keine Wiederholung der Landing-Zone-Liste und
+      kein Aufbau einer Landing Zone als Voraussetzung.
+    - Nur das vorhandene Projekt voraussetzen; Projektkontext und Authentifizierungs-/Berechtigungsvoraussetzungen
+      erläutern.
+    - Benötigte Ressourcen in Abhängigkeitsreihenfolge anlegen; insbesondere Netzwerk
+      vor Server und echte ID-Übergabe zwischen den Schritten.
+    - Netzwerkanbindung über --network-id ODER vorhandene/angelegte NICs mit --network-interface-ids
+      zulassen; keine unnötige Pflicht zur separaten NIC-Erstellung.
+    - Gültige CLI-Flags anhand der aktuellen Implementierung prüfen; Image, Machine-Type,
+      Region/AZ und Boot-Medium korrekt auswählen. Bei image-basiertem Boot-Volume
+      ist --boot-volume-size erforderlich.
+    - Nicht nur stackit server create mit vorausgesetzten fremden IDs ausgeben. Beispielwerte/Platzhalter
+      als solche kennzeichnen und deren Ermittlung erklären.
+    - Öffentliche IP, SSH-Zugang und eigene Security Groups als bedingte Erweiterungen
+      erklären, nicht als zwingende Voraussetzung zur reinen VM-Erstellung.
+    - Ein erkannter Befehlsname ist noch kein Nachweis für korrekte Syntax, Ressourcen-IDs
+      oder erfolgreiche Bereitstellung.
+    reference_sources:
+    - https://github.com/stackitcloud/stackit-cli

@@ -1,0 +1,10 @@
+id: Kolibri-1.1
+name: Kolibri-1.1
+description: Direct chat with Kolibri 1.1 without automatic STACKIT source research.
+mode: direct
+enabled: true
+plugins: []
+parameters:
+  temperature: 1.0
+  reasoning_effort: low
+  max_tokens: 2048
