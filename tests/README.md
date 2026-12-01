@@ -10,6 +10,7 @@ Integration and browser suites are explicit operator tools. They consume service
 - `integration/test_knowledge.py`, `test_retrieval.py`, `test_validator.py` and other service-local checks run inside the relevant container with its existing environment. They are not standalone local unit tests. Transfer only the chosen public test script to a temporary path and invoke it with `/app` on `PYTHONPATH`.
 - `integration/test_assistant_runtime.py` requires a disposable knowledge container with a writable copy of the source configuration, a synthetic empty database and a test service token. It must not run against production data or the active configuration release.
 - `browser/` tests use Playwright and the operator's `.local/webui-admin.json`. Install Chromium with `python -m playwright install chromium`.
+- `integration/test_video_memory.py` runs in the media image and compares chunked and unchunked feed-forward calculations using synthetic CPU tensors. It needs the media dependencies, but no GPU, model weights, credentials or production database.
 
 Examples from the operator checkout:
 

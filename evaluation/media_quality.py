@@ -45,16 +45,28 @@ CASES = [
 
 
 def main():
+    os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--base", default="http://127.0.0.1:8093")
-    parser.add_argument("--case", choices=[c["name"] for c in CASES])
+    parser.add_argument(
+        "--case", choices=[c["name"] for c in CASES] + ["analysis", "edit", "animation"]
+    )
+    parser.add_argument("--seconds", type=int, choices=range(1, 11), default=3)
+    parser.add_argument(
+        "--prompt-file",
+        type=Path,
+        help="Private custom animation prompt; requires --reference --case animation",
+    )
+    parser.add_argument("--timeout", type=int, default=3600)
     parser.add_argument(
         "--reference",
         type=Path,
         help="Run analysis, editing and animation of this PNG instead of text-only cases",
     )
     args = parser.parse_args()
+    if args.prompt_file and (not args.reference or args.case != "animation"):
+        parser.error("--prompt-file requires --reference --case animation")
     args.output.mkdir(parents=True, exist_ok=True)
 
     def request(path, payload=None):
@@ -98,6 +110,13 @@ def main():
     for case in cases:
         if args.case and args.case != case["name"]:
             continue
+        case = dict(case)
+        if case["kind"] == "video":
+            case["seconds"] = args.seconds
+            if reference:
+                case["aspect"] = "source"
+            if args.prompt_file:
+                case["prompt"] = args.prompt_file.read_text().strip()
         payload = {k: v for k, v in case.items() if k != "name"}
         payload["seed"] = 42
         if reference:
@@ -111,8 +130,11 @@ def main():
             if current != last:
                 print(case["name"], job["status"], current, flush=True)
                 last = current
-            if time.monotonic() - started > 2400:
-                raise TimeoutError("Quality probe exceeded 40 minutes")
+            if time.monotonic() - started > args.timeout:
+                request("/jobs/" + job["id"] + "/cancel", {})
+                raise TimeoutError(
+                    "Quality probe exceeded its configured deadline; cancellation requested"
+                )
             time.sleep(5)
             job = request("/jobs/" + job["id"])
         result = {

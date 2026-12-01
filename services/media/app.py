@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from image_inputs import decode_image, MAX_ENCODED
-from model_config import model_kind
+from model_config import model_kind, artifacts_ready
 from typing import Annotated
 
 DATA = Path(os.environ.get("MEDIA_DATA_DIR", "/data"))
@@ -237,14 +237,15 @@ class Generate(BaseModel):
     )
     prompt: str = Field(min_length=3, max_length=2500)
     aspect: Literal["square", "landscape", "portrait", "source"] = "square"
-    seconds: int = Field(3, ge=1, le=5)
+    preserve_appearance: bool = False
+    seconds: int = Field(3, ge=1, le=10)
     seed: int | None = Field(None, ge=0, le=2147483647)
 
 
 @app.get("/health")
 def health():
     ready = {
-        k: (Path("/models") / CONFIG[k]["directory"] / "download-manifest.json").exists()
+        k: artifacts_ready(Path("/models"), CONFIG[k])
         for k in ("image", "video", "analysis", "video_image", "image_edit")
         if k in CONFIG
     }
@@ -259,6 +260,11 @@ def create(request: Generate, authorization: str = Header(default="")):
     if request.kind == "video" and len(request.images) > 1:
         raise HTTPException(422, "Image-to-video takes one reference image. Upload a single image.")
     selected_kind = model_kind(request.kind, bool(request.images), CONFIG)
+    if request.kind == "video" and request.seconds > CONFIG[selected_kind].get("max_seconds", 5):
+        raise HTTPException(
+            422,
+            f"This video profile supports at most {CONFIG[selected_kind].get('max_seconds', 5)} seconds. The requested duration was not shortened.",
+        )
     if not health()["models"].get(selected_kind, False):
         raise HTTPException(503, "Model download is not ready")
     images = [decode_image(value, resolve_artifact) for value in request.images]

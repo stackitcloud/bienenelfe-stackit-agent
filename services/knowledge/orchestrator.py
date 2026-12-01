@@ -305,7 +305,12 @@ async def run(payload, backend, deadline=None):
                         + snap.settings.runtime.media_deadline_seconds
                     )
                 from media_client import generate
+                from media_prepare import prepare
 
+                if snap.texts.get("media_prepare"):
+                    counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
+                route = await prepare(client, route, messages)
+                trace["route"] = route.model_dump()
                 return await generate(payload, route, trace, backend)
             if route.task == "terraform" and not config.capability("terraform"):
                 return response(

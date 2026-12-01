@@ -144,6 +144,7 @@ prompts:
   search_queries: prompts/search-queries.md
   research: prompts/research.md
   research_plan: prompts/research-plan.md
+  media_prepare: prompts/media-prepare.md
 progress:
   enabled: true
   heartbeat_seconds: 15

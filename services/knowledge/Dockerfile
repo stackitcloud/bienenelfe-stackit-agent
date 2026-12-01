@@ -3,5 +3,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py quality.py research.py context_budget.py orchestrator.py media_client.py attachments.py routing.py repository_search.py runtime_config.py progress.py ranking.py passages.py provider-schema.json ./
+COPY app.py quality.py research.py context_budget.py orchestrator.py media_client.py media_prepare.py attachments.py routing.py repository_search.py runtime_config.py progress.py ranking.py passages.py provider-schema.json ./
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8090"]

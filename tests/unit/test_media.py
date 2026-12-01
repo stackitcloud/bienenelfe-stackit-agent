@@ -46,8 +46,18 @@ class MediaTests(unittest.TestCase):
         )
 
     def test_strict_inputs(self):
-        self.assertEqual(self.create(seconds=9).status_code, 422)
+        self.assertEqual(self.create(seconds=11).status_code, 422)
         self.assertEqual(self.create(model="external").status_code, 422)
+
+    def test_video_duration_is_not_silently_shortened(self):
+        self.assertEqual(self.create(kind="video", seconds=10).status_code, 422)
+        with patch.dict(app.CONFIG["video"], {"max_seconds": 10}):
+            for seconds in (1, 5, 10):
+                result = self.create(kind="video", seconds=seconds)
+                self.assertEqual(result.status_code, 202)
+                saved = json.loads(app.row(result.json()["id"])["request"])
+                self.assertEqual(saved["seconds"], seconds)
+            self.assertEqual(self.create(kind="video", seconds=11).status_code, 422)
 
     def test_queue_bound(self):
         for i in range(3):

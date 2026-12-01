@@ -3,8 +3,8 @@
 import hashlib, importlib.metadata, json, os, shutil, sys, time, uuid
 from pathlib import Path
 import yaml
-from PIL import Image
-from model_config import model_kind, dimensions
+from PIL import Image, ImageOps
+from model_config import model_kind, dimensions, video_frames
 
 jobdir = Path(sys.argv[1])
 job = json.loads((jobdir / "request.json").read_text())
@@ -23,6 +23,10 @@ def progress(stage, step=0, total=0):
 
 
 def finish(details):
+    if spec.get("quantization"):
+        details["quantization"] = spec["quantization"]
+    if spec.get("distillation"):
+        details["distillation"] = {key: spec["distillation"][key] for key in ("model", "revision")}
     details.update(
         model=spec["model"],
         revision=spec["revision"],
@@ -170,13 +174,42 @@ else:
         use_safetensors=True,
     )
     klass = WanImageToVideoPipeline if kind == "video_image" else WanPipeline
+    components = {}
+    if spec.get("pipeline") == "wan_i2v_moe":
+        from quantized_video import load_experts
+
+        components = load_experts(modelpath, spec, progress)
     pipe = klass.from_pretrained(
-        modelpath, vae=vae, torch_dtype=torch.bfloat16, local_files_only=True, use_safetensors=True
+        modelpath,
+        vae=vae,
+        **components,
+        torch_dtype=torch.bfloat16,
+        local_files_only=True,
+        use_safetensors=True,
     )
+    if spec.get("distillation"):
+        adapter = spec["distillation"]
+        adapterpath = Path("/models") / adapter["directory"]
+        saved = json.loads((adapterpath / "download-manifest.json").read_text())
+        assert saved == {k: adapter[k] for k in ("model", "revision")}, "Adapter manifest mismatch"
+        for component, filename in ((False, adapter["high_noise"]), (True, adapter["low_noise"])):
+            pipe.load_lora_weights(
+                str(adapterpath / filename),
+                adapter_name="lightx2v",
+                load_into_transformer_2=component,
+                local_files_only=True,
+                use_safetensors=True,
+            )
+        pipe.scheduler = UniPCMultistepScheduler.from_config(pipe.scheduler.config, flow_shift=5.0)
     if kind == "video" and spec.get("pipeline") != "wan_ti2v":
         pipe.scheduler = UniPCMultistepScheduler.from_config(pipe.scheduler.config, flow_shift=3.0)
-if spec.get("pipeline") != "qwen_image":
+if spec.get("pipeline") not in ("qwen_image", "wan_i2v_moe"):
     pipe.enable_model_cpu_offload(gpu_id=0)
+if spec.get("pipeline") == "wan_i2v_moe":
+    from quantized_video import chunk_feed_forward
+
+    for expert in (pipe.transformer, pipe.transformer_2):
+        chunk_feed_forward(expert, spec.get("feed_forward_chunk_size", 4096))
 pipe.vae.enable_tiling()
 progress("encoding_prompt")
 width, height = dimensions(spec, job["aspect"], images[0].size if images else None)
@@ -198,6 +231,9 @@ params = dict(
     callback_on_step_end=callback,
 )
 if images:
+    if job["kind"] == "video" and job["aspect"] == "source":
+        # Never stretch faces or crop people to satisfy a model's size grid.
+        images[0] = ImageOps.pad(images[0], (width, height), method=Image.Resampling.LANCZOS)
     params["image"] = images if job["kind"] == "image" else images[0]
 if spec.get("pipeline") == "qwen_image":
     params["true_cfg_scale"] = params.pop("guidance_scale")
@@ -220,8 +256,31 @@ if spec.get("pipeline") == "qwen_image":
     torch.cuda.empty_cache()
     pipe.vae.to("cuda")
 if job["kind"] == "video":
-    params["num_frames"] = 4 * round(job["seconds"] * spec["fps"] / 4) + 1
-    params["negative_prompt"] = "blurry, low quality, distorted, watermark, subtitles, static image"
+    if images and job.get("preserve_appearance") and spec.get("preservation_prompt"):
+        params["prompt"] = spec["preservation_prompt"] + " " + params["prompt"]
+    params["num_frames"], target_frames = video_frames(job["seconds"], spec["fps"])
+    params["negative_prompt"] = spec.get(
+        "negative_prompt", "blurry, low quality, distorted, watermark, subtitles"
+    )
+    if images:
+        params["negative_prompt"] += ", " + spec.get(
+            "reference_negative_prompt",
+            "changing faces, deformed faces, disfigured eyes, extra people, extra limbs, flickering, morphing",
+        )
+    if spec.get("pipeline") == "wan_i2v_moe":
+        # Quantized experts stay resident; generic offload can duplicate state.
+        pipe.text_encoder.to("cuda")
+        with torch.inference_mode():
+            params["prompt_embeds"], params["negative_prompt_embeds"] = pipe.encode_prompt(
+                params.pop("prompt"),
+                params.pop("negative_prompt"),
+                device=torch.device("cuda"),
+                do_classifier_free_guidance=spec["guidance"] > 1,
+            )
+        pipe.text_encoder.to("cpu")
+        torch.cuda.empty_cache()
+        pipe.vae.to("cuda")
+progress("generating", 0, steps)
 with torch.inference_mode():
     result = pipe(**params)
 progress("saving", steps, steps)
@@ -229,7 +288,9 @@ if job["kind"] == "image":
     result.images[0].save(jobdir / "result.png")
     details = {"width": width, "height": height, "mime": "image/png"}
 else:
-    frames = result.frames[0]
+    frames = result.frames[0][:target_frames]
+    if len(frames) != target_frames:
+        raise RuntimeError("The model returned fewer frames than the requested duration")
     export_to_video(
         frames, str(jobdir / "result.mp4"), fps=spec["fps"], quality=8, macro_block_size=16
     )

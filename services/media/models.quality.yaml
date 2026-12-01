@@ -1,4 +1,4 @@
-# Dedicated L40S quality profile. Keep the shared-host profile in models.yaml.
+# Dedicated L40S profile. Model and adapter changes require a GPU quality check.
 image:
   model: Qwen/Qwen-Image-2512
   revision: 25468b98e3276ca6700de15c6628e51b7de54a26
@@ -35,9 +35,13 @@ video:
     - 704
     - 1280
   pipeline: wan_ti2v
+  max_seconds: 10
+  negative_prompt: blurry, low quality, distorted, watermark, subtitles
+  reference_negative_prompt: changing faces, deformed faces, disfigured eyes, extra
+    people, extra limbs, flickering, morphing
 queue_limit: 3
 gpu_budget_mib: 40000
-job_timeout_seconds: 1800
+job_timeout_seconds: 3600
 retention_days: 30
 analysis:
   model: Qwen/Qwen3-VL-4B-Instruct
@@ -46,12 +50,12 @@ analysis:
   max_pixels: 786432
   max_tokens: 1200
 video_image:
-  model: Wan-AI/Wan2.2-TI2V-5B-Diffusers
-  revision: b8fff7315c768468a5333511427288870b2e9635
-  directory: wan-i2v
-  steps: 40
-  guidance: 5.0
-  fps: 24
+  model: Wan-AI/Wan2.2-I2V-A14B-Diffusers
+  revision: 596658fd9ca6b7b71d5057529bbf319ecbc61d74
+  directory: wan-i2v-14b
+  steps: 4
+  guidance: 1.0
+  fps: 16
   sizes:
     square:
     - 960
@@ -62,7 +66,23 @@ video_image:
     portrait:
     - 704
     - 1280
-  pipeline: wan_ti2v
+  pipeline: wan_i2v_moe
+  max_seconds: 10
+  quantization: nf4
+  distillation:
+    model: lightx2v/Wan2.2-Distill-Loras
+    revision: 57adea585d1d21085e2dfc91ce3c7b646cdd9345
+    directory: wan-i2v-lightx2v
+    high_noise: wan2.2_i2v_A14b_high_noise_lora_rank64_lightx2v_4step_1022.safetensors
+    low_noise: wan2.2_i2v_A14b_low_noise_lora_rank64_lightx2v_4step_1022.safetensors
+  negative_prompt: blurry, low quality, distorted, watermark, subtitles
+  reference_negative_prompt: changing faces, deformed faces, disfigured eyes, extra
+    people, extra limbs, flickering, morphing
+  preservation_prompt: Preserve the number and appearance of all subjects in the reference
+    image throughout the entire shot. Keep facial features, hair, clothing and body
+    proportions consistent. Animate only the requested movements. No replacement or
+    disappearance of people, no added subjects, no morphing.
+  feed_forward_chunk_size: 4096
 image_edit:
   model: black-forest-labs/FLUX.2-klein-base-4B
   revision: a3b4f4849157f664bdbc776fd7453c2783562f4d

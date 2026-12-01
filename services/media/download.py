@@ -8,10 +8,22 @@ from huggingface_hub import snapshot_download
 
 models = yaml.safe_load(Path(os.environ.get("MEDIA_CONFIG", "/app/models.yaml")).read_text())
 seen = set()
+downloads = []
 for kind in ("image", "video", "analysis", "video_image", "image_edit"):
     if kind not in models:
         continue
     spec = models[kind]
+    downloads.append((kind, spec, None))
+    if spec.get("distillation"):
+        adapter = spec["distillation"]
+        downloads.append(
+            (
+                kind + "_distillation",
+                adapter,
+                [adapter["high_noise"], adapter["low_noise"], "README.md", "LICENSE*"],
+            )
+        )
+for kind, spec, patterns in downloads:
     identity = (spec["model"], spec["revision"], spec["directory"])
     if identity in seen:
         continue
@@ -22,7 +34,8 @@ for kind in ("image", "video", "analysis", "video_image", "image_edit"):
         spec["model"],
         revision=spec["revision"],
         local_dir=target,
-        allow_patterns=[
+        allow_patterns=patterns
+        or [
             "*.json",
             "*.safetensors",
             "*.txt",

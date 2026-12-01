@@ -33,11 +33,15 @@ class MediaRequest(BaseModel):
         description="For analysis: the image question and requested answer language. For generation or editing: a faithful English visual description of the scene, changes and motion.",
     )
     aspect: Literal["square", "landscape", "portrait", "source"] = "square"
+    preserve_appearance: bool = Field(
+        False,
+        description="For reference-video requests that explicitly ask to keep people, faces or subjects unchanged. This requests best-effort preservation, never a guarantee. False when the user requests transformation.",
+    )
     seconds: int = Field(
         3,
         ge=1,
-        le=5,
-        description="Video duration, from one to five seconds. Default three seconds.",
+        le=86400,
+        description="Requested video duration in seconds, copied faithfully even when unsupported. Do not shorten it to fit limits. Default three only when neither this request nor a referenced earlier request specifies duration.",
     )
 
 

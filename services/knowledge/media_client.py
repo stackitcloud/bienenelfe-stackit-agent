@@ -25,6 +25,11 @@ async def generate(payload, route, trace, backend):
     async with httpx.AsyncClient(timeout=15) as client:
         try:
             for spec in route.media:
+                if spec.kind == "video" and spec.seconds > 10:
+                    parts.append(
+                        f"You requested {spec.seconds} seconds. This worker supports videos up to 10 seconds. Please choose a shorter duration; no shortened video was generated."
+                    )
+                    continue
                 capability = config.capability(
                     "image_analysis" if spec.kind == "analysis" else spec.kind + "_generation"
                 )
@@ -41,7 +46,12 @@ async def generate(payload, route, trace, backend):
                     if spec.kind == "analysis"
                     else "I am starting image generation."
                     if spec.kind == "image"
-                    else "I am starting video generation. This may take a few minutes.",
+                    else f"I am starting a {spec.seconds}-second video. Longer clips can take substantially longer to generate."
+                    + (
+                        " Facial appearance can still change; preservation is not guaranteed."
+                        if use_image
+                        else ""
+                    ),
                 )
                 result = await client.post(
                     MEDIA_API_URL + "/jobs",
@@ -71,6 +81,7 @@ async def generate(payload, route, trace, backend):
                         "loading": "I am loading the media model.",
                         "preparing_model": "I am preparing the model cache for future requests. This is only needed after a model update.",
                         "encoding_prompt": "The media model is processing the visual description.",
+                        "generating": "The media model is computing the first generation step.",
                         "analyzing": "I am examining the image and reading visible text.",
                         "saving": "I am saving the generated media.",
                         "finished": "Generation is finishing.",

@@ -31,6 +31,9 @@ video:
     portrait:
     - 480
     - 832
+  negative_prompt: blurry, low quality, distorted, watermark, subtitles
+  reference_negative_prompt: changing faces, deformed faces, disfigured eyes, extra
+    people, extra limbs, flickering, morphing
 queue_limit: 3
 gpu_budget_mib: 18000
 job_timeout_seconds: 900
@@ -58,3 +61,10 @@ video_image:
     portrait:
     - 480
     - 832
+  negative_prompt: blurry, low quality, distorted, watermark, subtitles
+  reference_negative_prompt: changing faces, deformed faces, disfigured eyes, extra
+    people, extra limbs, flickering, morphing
+  preservation_prompt: Preserve the number and appearance of all subjects in the reference
+    image throughout the entire shot. Keep facial features, hair, clothing and body
+    proportions consistent. Animate only the requested movements. No replacement or
+    disappearance of people, no added subjects, no morphing.
