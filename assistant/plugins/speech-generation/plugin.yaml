@@ -1,0 +1,5 @@
+id: speech-generation
+kind: speech_generation
+enabled: true
+description: >-
+  Generate spoken audio from text using local Qwen3-TTS, including German and English. Also narrate a new or previously generated video automatically. Returns an audio or video player and download link. Not for merely drafting a speech or explaining speech synthesis.

@@ -297,21 +297,29 @@ async def run(payload, backend, deadline=None):
             rejected_tools=rejected,
             question=route.question,
         )
-        with config.select(plugins, source_ids):
-            if route.task == "media":
-                if deadline:
-                    deadline.reschedule(
-                        asyncio.get_running_loop().time()
-                        + snap.settings.runtime.media_deadline_seconds
-                    )
-                from media_client import generate
-                from media_prepare import prepare
+        if route.task == "media":
+            if deadline:
+                deadline.reschedule(
+                    asyncio.get_running_loop().time() + snap.settings.runtime.media_deadline_seconds
+                )
+            from media_client import generate
+            from media_prepare import prepare
 
-                if snap.texts.get("media_prepare"):
-                    counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
-                route = await prepare(client, route, messages)
-                trace["route"] = route.model_dump()
+            if snap.texts.get("media_prepare"):
+                counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
+            route = await prepare(client, route, messages)
+            # Preparation can add requested speech/music to a video. Select the
+            # final components against the profile before restricting this turn.
+            plugins, source_ids, rejected = selection(route)
+            trace.update(
+                route=route.model_dump(),
+                plugins=plugins,
+                selected_sources=source_ids,
+                rejected_tools=rejected,
+            )
+            with config.select(plugins, source_ids):
                 return await generate(payload, route, trace, backend)
+        with config.select(plugins, source_ids):
             if route.task == "terraform" and not config.capability("terraform"):
                 return response(
                     payload, "The Terraform extension is disabled for this profile.", trace

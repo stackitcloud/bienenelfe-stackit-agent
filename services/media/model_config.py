@@ -6,7 +6,11 @@ import json
 
 def artifacts_ready(root, spec):
     """Both base weights and optional adapters must match their pinned revision."""
-    specs = [spec] + ([spec["distillation"]] if spec.get("distillation") else [])
+    specs = (
+        [spec]
+        + spec.get("dependencies", [])
+        + ([spec["distillation"]] if spec.get("distillation") else [])
+    )
     for item in specs:
         directory = root / item["directory"]
         try:

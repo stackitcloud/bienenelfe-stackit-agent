@@ -23,3 +23,14 @@ python tests/browser/test_image_input_webui.py
 The image-input test generates its own fixture, creates its own chat, checks analysis, editing and video playback, and stores artifacts under `/tmp` by default. Other browser checks store their own results under `.local` or a configured output directory. These files are not publication artifacts.
 
 See [quality evaluation](../docs/quality.md) for task datasets, held-out splits and the limits of automated diagnostics.
+
+Audio routing is checked by `integration/test_audio_routing_live.py` against the real language model, without GPU media jobs. Audio API and signed-reference boundaries are covered by the unit suites. Real audio generation and UI playback require the deployed audio models; keep recordings and signed links private.
+
+
+### Audio acceptance
+
+- `python tests/browser/test_media_webui.py --audio` checks speech and music playback, a single combined video request, and a soundtrack follow-up whose encoded video stream must remain identical. Add `--video-only` to repeat just the composite cases. It creates private test chats and downloads results to `MEDIA_TEST_OUTPUT` (default `/tmp/kolibri-media-ui`).
+- `integration/test_audio_mix.py` runs inside the media image with `/app` on `PYTHONPATH`. It uses synthetic CPU audio/video to verify exact durations, unchanged video and rejection of overlong narration.
+- `integration/test_audio_routing_live.py` runs inside the knowledge container with `/app` on `PYTHONPATH`. It uses the real planner and preparation, intercepts media submission, and verifies that the final component capabilities are available.
+- `integration/test_audio_cancel_live.py` runs inside the media container. It submits its own synthetic music job, cancels it during model loading and checks that its supervisor and child processes disappear. It does not cancel other jobs.
+- `evaluation/audio_quality.py --case speech --output /data/quality/audio-speech` runs inside the media container with `/app` on `PYTHONPATH`; use `--case music --seconds 120` or `--case song --seconds 20` for the other paths. It writes requests, signed job metadata, recordings and measured results to the private output directory. These probes consume the serialized GPU queue.

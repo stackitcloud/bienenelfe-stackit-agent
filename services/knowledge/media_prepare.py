@@ -1,19 +1,27 @@
-"""Prepare selected visual requests separately from capability selection."""
+"""Prepare selected media and soundtracks separately from capability selection."""
 
 import json
 import re
 from pydantic import BaseModel, ConfigDict, Field
 import runtime_config as config
 from progress import report
+from routing import SpeechLanguage, SpeechVoice
 
 
-class VisualPrompt(BaseModel):
+class PreparedMedia(BaseModel):
     model_config = ConfigDict(extra="forbid")
     prompt: str = Field(min_length=3, max_length=2500)
     seconds: int = Field(ge=1, le=86400)
     preserve_appearance: bool = Field(
         description="True when this reference-video request asks to keep subjects or faces unchanged; false for transformations or non-video tasks. Decide from the actual user request, not the draft flag."
     )
+
+    speech_text: str = Field(max_length=1500)
+    speech_language: SpeechLanguage
+    speech_voice: SpeechVoice
+    speech_style: str = Field(max_length=300)
+    music_prompt: str = Field(max_length=1000)
+    music_lyrics: str = Field(max_length=2000)
 
 
 def explicit_duration(messages, uses_history):
@@ -47,7 +55,9 @@ async def prepare(client, route, messages):
     items = []
     duration = (
         explicit_duration(messages, route.uses_history)
-        if sum(s.kind == "video" for s in route.media) == 1
+        if len(route.media) == 1
+        and route.media[0].kind in ("video", "music")
+        and not route.media[0].use_video
         else None
     )
     for spec in route.media:
@@ -56,7 +66,7 @@ async def prepare(client, route, messages):
             continue
         await report(
             "media",
-            state="I am preparing the visual description and checking the requested duration.",
+            state="I am preparing the media description, requested audio and duration.",
         )
         raw, _ = await llm(
             client,
@@ -69,11 +79,11 @@ async def prepare(client, route, messages):
                 },
             ],
             stage="planning",
-            schema=VisualPrompt.model_json_schema(),
+            schema=PreparedMedia.model_json_schema(),
         )
-        value = VisualPrompt.model_validate_json(raw)
+        value = PreparedMedia.model_validate_json(raw)
         updates = value.model_dump()
-        if spec.kind == "video" and duration is not None:
+        if spec.kind in ("video", "music") and duration is not None:
             updates["seconds"] = duration
         items.append(spec.model_copy(update=updates))
     return route.model_copy(update={"media": items})

@@ -4,6 +4,7 @@ import asyncio, json, os, re, time, urllib.request, sys
 from pathlib import Path
 from playwright.async_api import async_playwright
 
+os.umask(0o077)
 ROOT = Path(os.environ.get("KOLIBRI_PROJECT", str(Path(__file__).resolve().parents[2])))
 OUT = Path(os.environ.get("MEDIA_TEST_OUTPUT", "/tmp/kolibri-media-ui"))
 OUT.mkdir(parents=True, exist_ok=True)
@@ -34,7 +35,7 @@ async def main():
             + json.dumps(token)
             + ")}"
         )
-        for kind, prompt in [
+        cases = [
             (
                 "image",
                 "Erzeuge ein Bild im Querformat: Ein kleiner Kolibri schwebt vor einer blauen Blume, fotorealistisch.",
@@ -43,8 +44,21 @@ async def main():
                 "video",
                 "Erstelle ein 3 Sekunden langes Video im Querformat: Ein roter Papierflieger gleitet langsam durch einen hellen Raum, feste Kamera.",
             ),
-        ]:
-            if "--video-only" in sys.argv and kind != "video":
+        ]
+        if "--audio" in sys.argv:
+            cases = [
+                (
+                    "speech",
+                    'Erzeuge eine deutsche Audiodatei. Sprich exakt: "Willkommen bei unserem gemeinsamen Test."',
+                ),
+                ("music", "Erzeuge zwölf Sekunden ruhige instrumentale Klaviermusik ohne Gesang."),
+                (
+                    "video_audio",
+                    'Erzeuge ein 3 Sekunden langes Video im Querformat: Ein Segelboot auf ruhigem Wasser. Mit leiser Klaviermusik und deutscher Sprecherstimme: "Willkommen an Bord."',
+                ),
+            ]
+        for kind, prompt in cases:
+            if "--video-only" in sys.argv and not kind.startswith("video"):
                 continue
             page = await context.new_page()
             status = []
@@ -76,7 +90,13 @@ async def main():
             start = time.monotonic()
             await page.locator("#chat-input").fill(prompt)
             await page.locator("#chat-input").press("Enter")
-            selector = 'img[alt="Generated image"]' if kind == "image" else "video"
+            selector = (
+                'img[alt="Generated image"]'
+                if kind == "image"
+                else 'audio[src*="/media/jobs/"]'
+                if kind in ("speech", "music")
+                else "video"
+            )
             for attempt in range(2500):
                 if await page.locator(selector).count():
                     break
@@ -122,12 +142,14 @@ async def main():
                 )
             else:
                 await page.wait_for_function(
-                    'document.querySelector("video")?.readyState>=1', timeout=30000
+                    "(selector)=>document.querySelector(selector)?.readyState>=1",
+                    arg=selector,
+                    timeout=30000,
                 )
                 details = await page.locator(selector).first.evaluate(
                     "(v)=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,controls:v.controls,error:v.error?.message??null})"
                 )
-                assert details["width"] > 0 and details["controls"] and not details["error"], (
+                assert details["duration"] > 0 and details["controls"] and not details["error"], (
                     details
                 )
                 await page.locator(selector).first.evaluate("(v)=>{v.muted=true;return v.play()}")
@@ -137,7 +159,11 @@ async def main():
             assert (
                 await page.get_by_role(
                     "link",
-                    name="Download image" if kind == "image" else "Download video",
+                    name="Download image"
+                    if kind == "image"
+                    else "Download audio"
+                    if kind in ("speech", "music")
+                    else "Download video",
                     exact=True,
                 ).count()
                 > 0
@@ -149,6 +175,25 @@ async def main():
                 "status_stages": [s.get("stage") for s in status],
                 "chat_path": re.sub(r"^https?://[^/]+", "", page.url),
             }
+            if kind != "image":
+                url = await page.locator(selector).first.evaluate("v=>v.src")
+                assert url.startswith(base + "/media/jobs/")
+                extension = "wav" if kind in ("speech", "music") else "mp4"
+                response = await context.request.get(url)
+                assert response.ok
+                (OUT / (kind + "." + extension)).write_bytes(await response.body())
+                status_url = url.replace("/result." + extension + "?", "/status?")
+                response = await context.request.get(status_url)
+                job = await response.json()
+                (OUT / (kind + "-job.json")).write_text(json.dumps(job))
+                if kind == "music":
+                    assert abs(details["duration"] - 12) < 0.02
+                if kind == "video_audio":
+                    assert job["result"]["has_audio"] and set(job["result"]["audio"]) == {
+                        "speech",
+                        "music",
+                    }
+                    assert abs(details["duration"] - 3) < 0.1
             results.append(result)
             (OUT / (kind + "-result.json")).write_text(
                 json.dumps(result, ensure_ascii=False, indent=2)
@@ -156,6 +201,71 @@ async def main():
             print(json.dumps(result, ensure_ascii=False), flush=True)
             await page.locator(selector).first.scroll_into_view_if_needed()
             await page.locator(selector).first.screenshot(path=str(OUT / (kind + ".png")))
+            if kind == "video_audio":
+                import hashlib
+                import subprocess
+                import imageio_ffmpeg
+
+                def video_hash(path):
+                    data = subprocess.check_output(
+                        [
+                            imageio_ffmpeg.get_ffmpeg_exe(),
+                            "-v",
+                            "error",
+                            "-i",
+                            str(path),
+                            "-map",
+                            "0:v:0",
+                            "-c:v",
+                            "copy",
+                            "-f",
+                            "h264",
+                            "-",
+                        ]
+                    )
+                    return hashlib.sha256(data).hexdigest()
+
+                count = await page.locator("video").count()
+                status.clear()
+                await page.locator("#chat-input").fill(
+                    "Unterlege dieses Video mit ruhiger Gitarrenmusik. Keine Sprecherstimme. Die Bilder sollen unverändert bleiben."
+                )
+                await page.locator("#chat-input").press("Enter")
+                for _ in range(2400):
+                    if await page.locator("video").count() > count:
+                        break
+                    if any(item.get("done") for item in status):
+                        await page.wait_for_timeout(2000)
+                        assert await page.locator("video").count() > count, (
+                            "Soundtrack follow-up returned no video"
+                        )
+                        break
+                    await page.wait_for_timeout(500)
+                else:
+                    raise TimeoutError("Soundtrack follow-up exceeded deadline")
+                await page.wait_for_function(
+                    'Array.from(document.querySelectorAll("video")).at(-1)?.readyState>=1',
+                    timeout=30000,
+                )
+                player = page.locator("video").last
+                await player.evaluate("v=>{v.muted=true;return v.play()}")
+                await page.wait_for_timeout(700)
+                assert await player.evaluate("v=>v.currentTime>0 && !v.error")
+                url = await player.evaluate("v=>v.src")
+                assert url.startswith(base + "/media/jobs/")
+                response = await context.request.get(url)
+                assert response.ok
+                target = OUT / "video-followup.mp4"
+                target.write_bytes(await response.body())
+                assert video_hash(target) == video_hash(OUT / "video_audio.mp4")
+                response = await context.request.get(url.replace("/result.mp4?", "/status?"))
+                followup = await response.json()
+                assert set(followup["result"]["audio"]) == {"music"}
+                (OUT / "video-followup-job.json").write_text(json.dumps(followup))
+                print(
+                    "PASS: soundtrack follow-up, audio playback and unchanged video bitstream",
+                    flush=True,
+                )
             await page.close()
         await browser.close()
     (OUT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2))

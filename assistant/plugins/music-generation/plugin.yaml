@@ -1,0 +1,5 @@
+id: music-generation
+kind: music_generation
+enabled: true
+description: >-
+  Generate instrumental music or songs with lyrics using local ACE-Step. Also add music to a new or previously generated video automatically. Standalone music up to 120 seconds; default 30. Returns an audio or video player and download link. Not for music recommendations or writing lyrics without a generation request.

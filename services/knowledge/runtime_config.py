@@ -219,6 +219,8 @@ class Plugin(Strict):
         "web_research",
         "image_generation",
         "video_generation",
+        "speech_generation",
+        "music_generation",
         "image_analysis",
     ]
     enabled: bool = True
@@ -445,7 +447,13 @@ def load_bundle(path):
                 options[p.id] = Terraform.model_validate(p.options)
             if p.kind == "web_research":
                 options[p.id] = WebResearch.model_validate(p.options)
-            if p.kind in ("image_generation", "video_generation", "image_analysis"):
+            if p.kind in (
+                "image_generation",
+                "video_generation",
+                "image_analysis",
+                "speech_generation",
+                "music_generation",
+            ):
                 options[p.id] = MediaGeneration.model_validate(p.options)
     if settings.default_profile not in profiles:
         raise ValueError("Default profile does not exist or is disabled")
@@ -502,6 +510,8 @@ def load_bundle(path):
             "web_research",
             "image_generation",
             "video_generation",
+            "speech_generation",
+            "music_generation",
             "image_analysis",
         ):
             if sum(p.kind == kind for p in active.values()) > 1:

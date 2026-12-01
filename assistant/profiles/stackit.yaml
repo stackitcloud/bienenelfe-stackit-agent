@@ -1,7 +1,7 @@
 id: STACKIT-Assistent
 name: STACKIT Assistant
 description: General-purpose Kolibri assistant with optional STACKIT knowledge, PIM, web research, Terraform
-  validation, and image/video generation.
+  validation, and image, video, speech and music generation.
 mode: grounded
 enabled: true
 plugins:

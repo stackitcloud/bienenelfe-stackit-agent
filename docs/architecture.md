@@ -10,7 +10,7 @@ The product is an application around Kolibri 1.1, not a separately fine-tuned mo
 | Knowledge gateway | `services/knowledge/` | Profiles, routing, retrieval, model calls and streaming status |
 | Semantic search | `services/semantic/` | CPU embeddings, passage index and reranking |
 | Validator | `services/validator/` | Offline HCL and provider-schema checks; no infrastructure apply |
-| Media | `services/media/` | Queued vision, image and video jobs on the dedicated private L40S worker; optional shared-host profile |
+| Media | `services/media/` | Queued vision, image, video and audio jobs on the dedicated private L40S worker; optional shared-host profile |
 | WebUI | `deploy/webui/` | Personal accounts, chat and managed profile metadata |
 | Search | `deploy/search/` | SearXNG web discovery |
 | Gateway | `deploy/caddy/` | HTTPS and routing to WebUI or signed media artifacts |
@@ -26,7 +26,7 @@ Compose service names and network addresses are stable interfaces. Python module
 5. The assistant generates an answer within token, tool-call and time budgets. Terraform output is checked against the pinned provider schema and validator diagnostics.
 6. Streaming status reports actual work phases. A heartbeat reports that work continues without inventing progress.
 
-Media requests take a separate path. The text model sees attachment markers; validated image bytes go only to the selected media adapter. A subprocess releases GPU allocations at the end of each job. See [media](media.md).
+Media requests take a separate path. The text model sees attachment markers; validated image bytes go only to the selected media adapter. A supervisor executes visual, speech and music subprocesses sequentially, releasing GPU allocations between stages, and assembles the requested final artifact. See [media](media.md).
 
 ## Knowledge sources
 

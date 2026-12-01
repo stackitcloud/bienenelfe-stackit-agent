@@ -100,3 +100,30 @@ image_edit:
     - 768
     - 1024
   pipeline: flux
+
+speech:
+  model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+  revision: 0c0e3051f131929182e2c023b9537f8b1c68adfe
+  directory: qwen-tts
+  max_characters: 1500
+  default_voice: Ryan
+  max_seconds: 120
+music:
+  model: ACE-Step/acestep-v15-xl-sft
+  revision: d06de46b4622f781cf07f4a013a67d591ca52819
+  directory: ace/checkpoints/acestep-v15-xl-sft
+  download_patterns: ["*.json", "*.safetensors", "*.py", "silence_latent.pt", "README.md", "LICENSE*"]
+  source_variant: xl_sft
+  steps: 32
+  guidance: 7.0
+  max_seconds: 120
+  min_generation_seconds: 10
+  dependencies:
+    - model: ACE-Step/Ace-Step1.5
+      revision: 19671f406d603126926c1b7e2adc169acbcade22
+      directory: ace/checkpoints
+      download_patterns: ["*.json", "*.safetensors", "*.txt", "*.jinja", "*.py", "*.pt", "README.md", "LICENSE*"]
+audio_mix:
+  music_gain_with_speech: 0.18
+  music_gain: 0.8
+  fade_seconds: 0.3

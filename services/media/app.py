@@ -1,5 +1,6 @@
 """Private job API and narrowly scoped signed artifact URLs for the chat UI."""
 
+import signal
 import hashlib, hmac, html, json, os, re, secrets, shutil, sqlite3, subprocess, sys, threading, time, uuid
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
@@ -76,13 +77,39 @@ def reader(ident, expires, key):
     return r
 
 
+def extension_for(kind):
+    return "png" if kind == "image" else "wav" if kind in ("speech", "music") else "mp4"
+
+
+def resolve_video(value):
+    """Resolve an existing signed video locally; arbitrary URLs are never fetched."""
+    try:
+        url, base = urlsplit(value), urlsplit(BASE)
+        match = re.fullmatch(r"/media/jobs/([a-f0-9]{32})/result\.mp4", url.path)
+        if (url.scheme, url.netloc) != (base.scheme, base.netloc) or not match or url.fragment:
+            raise ValueError()
+        query = parse_qs(url.query)
+        if set(query) - {"expires", "key", "download"} or any(len(v) != 1 for v in query.values()):
+            raise ValueError()
+        record = reader(match[1], int(query["expires"][0]), query["key"][0])
+    except (ValueError, KeyError):
+        raise HTTPException(422, "Use a signed video generated in this application.")
+    if record["status"] != "completed" or json.loads(record["request"])["kind"] != "video":
+        raise HTTPException(422, "Reference video is not ready")
+    directory = DATA / record["id"]
+    meta = json.loads((directory / "result.json").read_text())
+    if meta["duration_seconds"] > 10.1:
+        raise HTTPException(422, "Reference videos may be at most ten seconds long")
+    return directory / "result.mp4", meta
+
+
 def links(r):
     if json.loads(r["request"])["kind"] == "analysis":
         return {}
     expires = int(r["created"]) + CONFIG["retention_days"] * 86400
     query = urlencode({"expires": expires, "key": sign(r["id"], expires)})
     prefix = f"{BASE}/media/jobs/{r['id']}"
-    suffix = "png" if json.loads(r["request"])["kind"] == "image" else "mp4"
+    suffix = extension_for(json.loads(r["request"])["kind"])
     return {
         "status_url": prefix + "/status?" + query,
         "view_url": prefix + "/view?" + query,
@@ -173,7 +200,10 @@ def worker():
         try:
             with (directory / "worker.log").open("w") as log:
                 PROCESS = subprocess.Popen(
-                    [sys.executable, "/app/worker.py", str(directory)], stdout=log, stderr=log
+                    [sys.executable, "/app/pipeline.py", str(directory)],
+                    stdout=log,
+                    stderr=log,
+                    start_new_session=True,
                 )
                 while PROCESS.poll() is None and not STOP.wait(1):
                     if (
@@ -182,21 +212,25 @@ def worker():
                     ):
                         break
                 if PROCESS.poll() is None:
-                    PROCESS.terminate()
+                    os.killpg(PROCESS.pid, signal.SIGTERM)
                     try:
                         PROCESS.wait(10)
                     except subprocess.TimeoutExpired:
-                        PROCESS.kill()
+                        os.killpg(PROCESS.pid, signal.SIGKILL)
                         PROCESS.wait()
                     if row(job["id"])["status"] != "cancelled":
                         update(
                             job["id"], "failed", "Generation ended because of a timeout or restart."
                         )
+                elif row(job["id"])["status"] == "cancelled":
+                    pass
                 elif PROCESS.returncode or not (directory / "result.json").exists():
                     update(
                         job["id"],
                         "failed",
-                        "Generation failed. Chat remains available; details are in the server log for this job.",
+                        (directory / "error.txt").read_text()
+                        if (directory / "error.txt").is_file()
+                        else "Generation failed. Chat remains available; details are in the server log for this job.",
                     )
                 elif row(job["id"])["status"] != "cancelled":
                     update(job["id"], "completed")
@@ -231,14 +265,35 @@ async def invalid_request(request, exc):
 
 class Generate(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["image", "video", "analysis"]
+    kind: Literal["image", "video", "analysis", "speech", "music"]
     images: list[Annotated[str, Field(max_length=MAX_ENCODED)]] = Field(
         default_factory=list, max_length=2
     )
     prompt: str = Field(min_length=3, max_length=2500)
     aspect: Literal["square", "landscape", "portrait", "source"] = "square"
     preserve_appearance: bool = False
-    seconds: int = Field(3, ge=1, le=10)
+    seconds: int = Field(3, ge=1, le=120)
+    video_reference: str = Field("", max_length=2000)
+    speech_text: str = Field("", max_length=1500)
+    speech_language: Literal[
+        "Auto",
+        "German",
+        "English",
+        "Chinese",
+        "Japanese",
+        "Korean",
+        "French",
+        "Russian",
+        "Portuguese",
+        "Spanish",
+        "Italian",
+    ] = "Auto"
+    speech_voice: Literal[
+        "Ryan", "Aiden", "Vivian", "Serena", "Dylan", "Eric", "Ono_Anna", "Sohee", "Uncle_Fu"
+    ] = "Ryan"
+    speech_style: str = Field("", max_length=300)
+    music_prompt: str = Field("", max_length=1000)
+    music_lyrics: str = Field("", max_length=2000)
     seed: int | None = Field(None, ge=0, le=2147483647)
 
 
@@ -246,7 +301,7 @@ class Generate(BaseModel):
 def health():
     ready = {
         k: artifacts_ready(Path("/models"), CONFIG[k])
-        for k in ("image", "video", "analysis", "video_image", "image_edit")
+        for k in ("image", "video", "analysis", "video_image", "image_edit", "speech", "music")
         if k in CONFIG
     }
     return {"status": "ok" if all(ready.values()) else "models_missing", "models": ready}
@@ -259,6 +314,25 @@ def create(request: Generate, authorization: str = Header(default="")):
         raise HTTPException(422, "Upload an image for analysis.")
     if request.kind == "video" and len(request.images) > 1:
         raise HTTPException(422, "Image-to-video takes one reference image. Upload a single image.")
+    sound = bool(request.speech_text or request.music_prompt)
+    if request.kind in ("image", "analysis") and (sound or request.video_reference):
+        raise HTTPException(422, "Audio is supported for speech, music and video requests only")
+    if request.kind == "speech" and not request.speech_text.strip():
+        raise HTTPException(422, "Provide the text to speak")
+    if request.kind == "music" and not request.music_prompt.strip():
+        raise HTTPException(422, "Describe the music to generate")
+    if request.kind in ("speech", "music") and request.images:
+        raise HTTPException(422, "Audio requests do not accept image inputs")
+    if request.music_lyrics and not request.music_prompt:
+        raise HTTPException(422, "Lyrics require a music description")
+    if request.video_reference and (request.kind != "video" or request.images or not sound):
+        raise HTTPException(
+            422, "An existing video requires a soundtrack request and no image input"
+        )
+    reference = resolve_video(request.video_reference) if request.video_reference else None
+    for kind, requested in (("speech", request.speech_text), ("music", request.music_prompt)):
+        if requested and not health()["models"].get(kind, False):
+            raise HTTPException(503, "The requested audio model is unavailable on this worker")
     selected_kind = model_kind(request.kind, bool(request.images), CONFIG)
     if request.kind == "video" and request.seconds > CONFIG[selected_kind].get("max_seconds", 5):
         raise HTTPException(
@@ -283,6 +357,12 @@ def create(request: Generate, authorization: str = Header(default="")):
         req["seed"] = req["seed"] if req["seed"] is not None else secrets.randbelow(2147483647)
         directory = DATA / ident
         directory.mkdir(mode=0o700)
+        if reference:
+            shutil.copyfile(reference[0], directory / "silent.mp4")
+            (directory / "reference.json").write_text(json.dumps(reference[1]))
+            req["seconds"] = round(reference[1]["duration_seconds"])
+            # Keep scoped tokens out of stored request metadata.
+            req["video_reference"] = True
         for i, image in enumerate(images):
             path = directory / f"input-{i}.png"
             image.save(path)
@@ -323,18 +403,22 @@ def status_public(ident: str, expires: int, key: str):
 
 @app.get("/media/jobs/{ident}/result.{extension}")
 def result(
-    ident: str, extension: Literal["png", "mp4"], expires: int, key: str, download: bool = False
+    ident: str,
+    extension: Literal["png", "mp4", "wav"],
+    expires: int,
+    key: str,
+    download: bool = False,
 ):
     r = reader(ident, expires, key)
     req = json.loads(r["request"])
-    expected = "png" if req["kind"] == "image" else "mp4"
+    expected = extension_for(req["kind"])
     if extension != expected:
         raise HTTPException(404, "Not found")
     if r["status"] != "completed":
         raise HTTPException(409, "Media is not ready")
     return FileResponse(
         DATA / ident / ("result." + extension),
-        media_type="image/png" if extension == "png" else "video/mp4",
+        media_type={"png": "image/png", "mp4": "video/mp4", "wav": "audio/wav"}[extension],
         filename="kolibri-" + ident[:8] + "." + extension,
         content_disposition_type="attachment" if download else "inline",
         headers={
@@ -354,6 +438,8 @@ def view(ident: str, expires: int, key: str):
         content = (
             f'<img src="{url}" alt="Generated image">'
             if data["kind"] == "image"
+            else f'<audio controls preload="metadata" src="{url}"></audio>'
+            if data["kind"] in ("speech", "music")
             else f'<video controls preload="metadata" src="{url}"></video>'
         )
         content += f'<p><a href="{html.escape(data["download_url"], quote=True)}">Download</a></p>'

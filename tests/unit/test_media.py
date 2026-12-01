@@ -33,7 +33,14 @@ class MediaTests(unittest.TestCase):
             "health",
             return_value={
                 "status": "ok",
-                "models": {"image": True, "video": True, "analysis": True, "video_image": True},
+                "models": {
+                    "image": True,
+                    "video": True,
+                    "analysis": True,
+                    "video_image": True,
+                    "speech": True,
+                    "music": True,
+                },
             },
         ):
             return self.client.post(
@@ -46,7 +53,7 @@ class MediaTests(unittest.TestCase):
         )
 
     def test_strict_inputs(self):
-        self.assertEqual(self.create(seconds=11).status_code, 422)
+        self.assertEqual(self.create(seconds=121).status_code, 422)
         self.assertEqual(self.create(model="external").status_code, 422)
 
     def test_video_duration_is_not_silently_shortened(self):
@@ -98,6 +105,55 @@ class MediaTests(unittest.TestCase):
             "attachment", self.client.get(job["download_url"]).headers["content-disposition"]
         )
         self.assertEqual(self.client.get(job["file_url"].replace(".mp4", ".png")).status_code, 404)
+
+    def test_audio_validation_and_signed_playback(self):
+        self.assertEqual(self.create(kind="speech").status_code, 422)
+        self.assertEqual(self.create(kind="music").status_code, 422)
+        self.assertEqual(self.create(kind="image", speech_text="Hello").status_code, 422)
+        job = self.create(kind="speech", speech_text="Hello there").json()
+        d = app.DATA / job["id"]
+        (d / "result.wav").write_bytes(b"RIFF" + bytes(range(100)))
+        app.update(job["id"], "completed")
+        self.assertIn("<audio controls", self.client.get(job["view_url"]).text)
+        response = self.client.get(job["file_url"], headers={"Range": "bytes=4-13"})
+        self.assertEqual(response.status_code, 206)
+        self.assertEqual(response.headers["content-type"], "audio/wav")
+        self.assertEqual(self.client.get(job["file_url"].replace(".wav", ".mp4")).status_code, 404)
+        self.assertEqual(self.client.get(job["file_url"] + "x").status_code, 403)
+        music = self.create(kind="music", music_prompt="Warm acoustic guitar", seconds=120)
+        self.assertEqual(music.status_code, 202)
+        self.assertEqual(
+            self.create(kind="music", music_prompt="Guitar", seconds=121).status_code, 422
+        )
+
+    def test_soundtrack_reference_is_local_signed_and_copied(self):
+        original = self.create(kind="video").json()
+        d = app.DATA / original["id"]
+        (d / "result.mp4").write_bytes(b"private-video")
+        (d / "result.json").write_text(
+            json.dumps({"duration_seconds": 3, "width": 64, "height": 64})
+        )
+        app.update(original["id"], "completed")
+        job = self.create(
+            kind="video", video_reference=original["file_url"], music_prompt="Quiet piano"
+        ).json()
+        target = app.DATA / job["id"]
+        self.assertEqual((target / "silent.mp4").read_bytes(), b"private-video")
+        request = (target / "request.json").read_text()
+        self.assertNotIn("key=", request)
+        self.assertTrue(json.loads(request)["video_reference"])
+        for url in (
+            original["file_url"] + "x",
+            "https://example.com/film.mp4",
+            original["file_url"].replace("testserver", "attacker.example"),
+        ):
+            self.assertIn(
+                self.create(kind="video", video_reference=url, music_prompt="Piano").status_code,
+                (403, 422),
+            )
+        self.assertEqual(
+            self.create(kind="video", video_reference=original["file_url"]).status_code, 422
+        )
 
     def image(self):
         import io, base64

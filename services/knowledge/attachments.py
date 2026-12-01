@@ -1,11 +1,18 @@
 """Keep image bytes out of the text model, routing context and diagnostic logs."""
 
-import re
+import re, html
 from urllib.parse import urlsplit
 
 # Only the private media adapter may resolve these signed, local artifact links.
 ARTIFACT = re.compile(
     r"https?://[^\s<>\[\]()]+/media/jobs/[a-f0-9]{32}/result\.png\?[^\s<>\[\]()]+"
+)
+
+VIDEO_ARTIFACT = re.compile(
+    r"https?://[^\s<>\[\]()]+/media/jobs/[a-f0-9]{32}/result\.mp4\?[^\s<>\[\]()]+"
+)
+AUDIO_ARTIFACT = re.compile(
+    r"https?://[^\s<>\[\]()]+/media/jobs/[a-f0-9]{32}/result\.wav\?[^\s<>\[\]()]+"
 )
 
 
@@ -42,6 +49,8 @@ def text_content(message):
         text += f"\n[Attached images: {count}. Pixels are available to image tools.]"
     # Scoped artifact links and accidental data URIs do not belong in model context.
     text = ARTIFACT.sub("[Generated image available to image tools]", text)
+    text = VIDEO_ARTIFACT.sub("[Generated video available for soundtrack editing]", text)
+    text = AUDIO_ARTIFACT.sub("[Generated audio available]", text)
     return re.sub(r"data:image/[^\s)]+", "[Image data omitted]", text)
 
 
@@ -69,3 +78,13 @@ def references(messages, turns=6):
                 if urls:
                     return urls
     return []
+
+
+def video_reference(messages, turns=6):
+    relevant = [m for m in messages if m.get("role") in ("user", "assistant")][-turns * 2 :]
+    for message in reversed(relevant):
+        if message.get("role") == "assistant" and isinstance(message.get("content"), str):
+            urls = VIDEO_ARTIFACT.findall(html.unescape(message["content"]))
+            if urls:
+                return urls[0]
+    return ""

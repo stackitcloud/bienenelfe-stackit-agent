@@ -1,7 +1,8 @@
 id: video-generation
 kind: video_generation
 enabled: true
-description: Generate short silent videos from text, or animate an uploaded or
+description: Generate short videos from text, or animate an uploaded or
   previously generated reference image. Up to ten seconds on the dedicated worker, default three seconds.
+  Can include requested narration and music in one automatic job, or add a soundtrack to the latest generated video.
   The media service selects the deployed model and resolution and reports them with
   the result. Returns a video player and download link. Not for storyboards or explanations.

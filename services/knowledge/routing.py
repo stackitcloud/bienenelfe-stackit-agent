@@ -20,17 +20,57 @@ class Query(BaseModel):
     query: str = Field(min_length=1, max_length=500)
 
 
+SpeechLanguage = Literal[
+    "Auto",
+    "German",
+    "English",
+    "Chinese",
+    "Japanese",
+    "Korean",
+    "French",
+    "Russian",
+    "Portuguese",
+    "Spanish",
+    "Italian",
+]
+SpeechVoice = Literal[
+    "Ryan", "Aiden", "Vivian", "Serena", "Dylan", "Eric", "Ono_Anna", "Sohee", "Uncle_Fu"
+]
+
+
 class MediaRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["image", "video", "analysis"]
+    kind: Literal["image", "video", "analysis", "speech", "music"]
     use_image: bool = Field(
         False,
         description="Use the most recent uploaded or generated image as input. Required for analysis, editing and image-to-video. False for new independent generation.",
     )
+    use_video: bool = Field(
+        False,
+        description="Reuse the latest generated video for a soundtrack follow-up. Do not regenerate the visuals. Only for kind=video; mutually exclusive with use_image.",
+    )
+    speech_text: str = Field(
+        "",
+        max_length=1500,
+        description="Exact words to speak, in the requested language, never translated into an English visual prompt. For video narration keep it short enough for the duration. Empty when speech is not requested.",
+    )
+    speech_language: SpeechLanguage = "Auto"
+    speech_voice: SpeechVoice = "Ryan"
+    speech_style: str = Field("", max_length=300)
+    music_prompt: str = Field(
+        "",
+        max_length=1000,
+        description="English description of requested music: instruments, mood and style. Empty when music is not requested.",
+    )
+    music_lyrics: str = Field(
+        "",
+        max_length=2000,
+        description="Lyrics in the requested language for sung music. Empty means instrumental. Narration belongs in speech_text, not lyrics.",
+    )
     prompt: str = Field(
         min_length=3,
         max_length=2500,
-        description="For analysis: the image question and requested answer language. For generation or editing: a faithful English visual description of the scene, changes and motion.",
+        description="For analysis: the image question and requested answer language. For generation or editing: a faithful English description of the scene, changes, motion or sound. Spoken words belong in speech_text.",
     )
     aspect: Literal["square", "landscape", "portrait", "source"] = "square"
     preserve_appearance: bool = Field(
@@ -41,7 +81,7 @@ class MediaRequest(BaseModel):
         3,
         ge=1,
         le=86400,
-        description="Requested video duration in seconds, copied faithfully even when unsupported. Do not shorten it to fit limits. Default three only when neither this request nor a referenced earlier request specifies duration.",
+        description="Requested video or music duration in seconds, copied faithfully even when unsupported. Do not shorten it to fit limits. Default three for video, thirty for standalone music. Speech duration follows its text.",
     )
 
 
@@ -111,6 +151,10 @@ def selection(route):
             "image_analysis" if item.kind == "analysis" else item.kind + "_generation"
             for item in route.media
         }
+        if any(item.speech_text for item in route.media):
+            kinds.add("speech_generation")
+        if any(item.music_prompt for item in route.media):
+            kinds.add("music_generation")
         return sorted(p.id for p in available.values() if p.kind in kinds), [], []
     requested_sources = {q.source for q in route.queries if q.source in available_sources}
     web_plugin = next((p for p in available.values() if p.kind == "web_research"), None)
