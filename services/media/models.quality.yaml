@@ -1,10 +1,16 @@
 # Dedicated L40S profile. Model and adapter changes require a GPU quality check.
 image:
-  model: Qwen/Qwen-Image-2512
-  revision: 25468b98e3276ca6700de15c6628e51b7de54a26
-  directory: qwen-image
-  steps: 50
-  guidance: 4.0
+  model: black-forest-labs/flux-3-image-klein
+  revision: 3b767ff9b5261d71645e2ec49d87d298d955238d
+  directory: flux3
+  steps: 16
+  download_patterns: ["modular_model_index.json", "transformer/*", "vae/*", "text_encoder/*", "README.md", "LICENSE*", "NOTICE*"]
+  dependencies:
+    - role: prompt_upsampler
+      model: black-forest-labs/flux-3-image-klein-pup
+      revision: a57899549f8f6f64c6c4d88db30827d496ff76d0
+      directory: flux3-pup
+      download_patterns: ["*.json", "*.safetensors", "*.txt", "*.jinja", "*.model", "README.md", "LICENSE*"]
   sizes:
     square:
     - 1328
@@ -15,8 +21,7 @@ image:
     portrait:
     - 1104
     - 1472
-  pipeline: qwen_image
-  quantization: int8
+  pipeline: flux3
 video:
   model: Wan-AI/Wan2.2-TI2V-5B-Diffusers
   revision: b8fff7315c768468a5333511427288870b2e9635
@@ -84,11 +89,17 @@ video_image:
     disappearance of people, no added subjects, no morphing.
   feed_forward_chunk_size: 4096
 image_edit:
-  model: black-forest-labs/FLUX.2-klein-base-4B
-  revision: a3b4f4849157f664bdbc776fd7453c2783562f4d
-  directory: flux-base
-  steps: 50
-  guidance: 4.0
+  model: black-forest-labs/flux-3-image-klein
+  revision: 3b767ff9b5261d71645e2ec49d87d298d955238d
+  directory: flux3
+  steps: 16
+  download_patterns: ["modular_model_index.json", "transformer/*", "vae/*", "text_encoder/*", "README.md", "LICENSE*", "NOTICE*"]
+  dependencies:
+    - role: prompt_upsampler
+      model: black-forest-labs/flux-3-image-klein-pup
+      revision: a57899549f8f6f64c6c4d88db30827d496ff76d0
+      directory: flux3-pup
+      download_patterns: ["*.json", "*.safetensors", "*.txt", "*.jinja", "*.model", "README.md", "LICENSE*"]
   sizes:
     square:
     - 1024
@@ -99,7 +110,7 @@ image_edit:
     portrait:
     - 768
     - 1024
-  pipeline: flux
+  pipeline: flux3
 
 speech:
   model: Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice

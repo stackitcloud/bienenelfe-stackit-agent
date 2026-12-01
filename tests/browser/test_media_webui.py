@@ -45,6 +45,14 @@ async def main():
                 "Erstelle ein 3 Sekunden langes Video im Querformat: Ein roter Papierflieger gleitet langsam durch einen hellen Raum, feste Kamera.",
             ),
         ]
+        if "--images" in sys.argv:
+            cases = [
+                cases[0],
+                (
+                    "image_edit",
+                    "Ändere im angehängten Bild nur die blaue Blume zu rot. Erhalte den Kolibri, Hintergrund, Bildaufbau und die Beleuchtung.",
+                ),
+            ]
         if "--audio" in sys.argv:
             cases = [
                 (
@@ -94,8 +102,12 @@ async def main():
             page.on("websocket", lambda ws: ws.on("framereceived", received))
             await page.goto(base + "/?models=STACKIT-Assistent")
             await page.locator("#chat-input").wait_for(timeout=30000)
-            if kind == "video_sequence":
-                fixture = Path(os.environ["MEDIA_TEST_IMAGE"])
+            if kind in ("video_sequence", "image_edit"):
+                fixture = (
+                    OUT / "image-result.png"
+                    if kind == "image_edit"
+                    else Path(os.environ["MEDIA_TEST_IMAGE"])
+                )
                 async with page.expect_response(
                     lambda response: (
                         "/api/v1/files/" in response.url and response.request.method == "POST"
@@ -110,7 +122,7 @@ async def main():
             await page.locator("#chat-input").press("Enter")
             selector = (
                 'img[alt="Generated image"]'
-                if kind == "image"
+                if kind.startswith("image")
                 else 'audio[src*="/media/jobs/"]'
                 if kind in ("speech", "music")
                 else "video"
@@ -150,7 +162,7 @@ async def main():
                 await page.wait_for_timeout(500)
             else:
                 raise TimeoutError("Media response did not complete")
-            if kind == "image":
+            if kind.startswith("image"):
                 await page.wait_for_function(
                     'Array.from(document.images).some(i=>i.alt==="Generated image" && i.complete && i.naturalWidth>0)',
                     timeout=30000,
@@ -178,7 +190,7 @@ async def main():
                 await page.get_by_role(
                     "link",
                     name="Download image"
-                    if kind == "image"
+                    if kind.startswith("image")
                     else "Download audio"
                     if kind in ("speech", "music")
                     else "Download video",
@@ -193,7 +205,21 @@ async def main():
                 "status_stages": [s.get("stage") for s in status],
                 "chat_path": re.sub(r"^https?://[^/]+", "", page.url),
             }
-            if kind != "image":
+            if kind.startswith("image"):
+                url = await page.locator(selector).first.evaluate("i=>i.src")
+                assert url.startswith(base + "/media/jobs/")
+                response = await context.request.get(url)
+                assert response.ok
+                (OUT / (kind + "-result.png")).write_bytes(await response.body())
+                response = await context.request.get(url.replace("/result.png?", "/status?"))
+                assert response.ok
+                job = await response.json()
+                (OUT / (kind + "-job.json")).write_text(json.dumps(job))
+                assert job["result"]["input_count"] == int(kind == "image_edit")
+                if expected := os.environ.get("MEDIA_TEST_EXPECTED_IMAGE_MODEL"):
+                    assert job["result"]["model"] == expected
+                result["model"] = job["result"]["model"]
+            else:
                 url = await page.locator(selector).first.evaluate("v=>v.src")
                 assert url.startswith(base + "/media/jobs/")
                 extension = "wav" if kind in ("speech", "music") else "mp4"

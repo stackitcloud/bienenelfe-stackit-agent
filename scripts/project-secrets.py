@@ -123,6 +123,7 @@ LOCAL_FILES = [
     ".local/users.caddy",
     "infra/compute/environment.auto.tfvars.json",
 ]
+OPTIONAL_LOCAL_FILES = [".local/huggingface.token"]
 REMOTE_FILES = [
     ".env",
     ".secrets/admin.json",
@@ -142,8 +143,27 @@ def secret_file_key(name):
     return aliases.get(name, name).replace(".local/", "").replace(".secrets/", "")
 
 
+def restore_operator_files():
+    for name in LOCAL_FILES + OPTIONAL_LOCAL_FILES:
+        p = ROOT / name
+        if p.exists():
+            continue  # Never overwrite existing local credentials implicitly.
+        try:
+            data = get("operator/" + secret_file_key(name))
+        except requests.HTTPError as exc:
+            if name in OPTIONAL_LOCAL_FILES and exc.response.status_code == 404:
+                continue
+            raise
+        content = base64.b64decode(data["content_b64"], validate=True)
+        p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as out:
+            out.write(content)
+        print("Restored: " + name)
+
+
 def backup_files():
-    for name in LOCAL_FILES:
+    for name in LOCAL_FILES + OPTIONAL_LOCAL_FILES:
         p = ROOT / name
         if p.exists():
             put(
@@ -175,7 +195,11 @@ def backup_files():
         put("caddy/" + name, {"content_b64": content})
     save(
         ROOT / ".local/secret-inventory.json",
-        {"local": LOCAL_FILES, "caddy": list(files), "runtime_config": REMOTE_FILES},
+        {
+            "local": LOCAL_FILES + OPTIONAL_LOCAL_FILES,
+            "caddy": list(files),
+            "runtime_config": REMOTE_FILES,
+        },
     )
 
 
@@ -287,16 +311,7 @@ try:
     elif args.action == "backup":
         backup_files()
     elif args.action == "restore-operator":
-        for name in LOCAL_FILES:
-            p = ROOT / name
-            if p.exists():
-                continue  # Never overwrite existing local credentials implicitly.
-            data = get("operator/" + secret_file_key(name))
-            p.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            with p.open("xb") as out:
-                out.write(base64.b64decode(data["content_b64"]))
-            p.chmod(0o600)
-            print("Restored: " + name)
+        restore_operator_files()
     elif args.action in ("restore-runtime", "restore-media-runtime"):
         # Deliberately restores into a private local directory, not over running services.
         media_restore = args.action == "restore-media-runtime"

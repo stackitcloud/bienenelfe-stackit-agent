@@ -38,9 +38,11 @@ All following paths are located in the KV-v2-Mount of the above-mentioned instan
 | `infrastructure/s3` | Access Key and Secret Access Key for the state bucket |
 | `infrastructure/secrets-manager-user` | Backup of the technical secret manager access |
 
+The optional download-only Hugging Face read token is kept in `.local/huggingface.token` (0600) and backed up as `operator/huggingface.token`. It is not injected into serving containers. Older backups without this optional credential remain restorable.
+
 Files are stored losslessly as `content_b64`; Base64 is only an encoding. Secret Manager handles encryption and access control. Every write operation is immediately verified by reading and comparing contents. No secret values are output.
 
-The services continue to use their existing root-protected files under `/opt/kolibri/.secrets`. Secret Manager is their central backup and restore repository; changes there are **not automatically** distributed to running containers. After a rotation or deployment configuration change, run `backup`. New secret files must be added to `LOCAL_FILES` or `REMOTE_FILES` of the script. The TLS backup is a snapshot and is only updated upon a new `backup`.
+The services continue to use their existing root-protected files under `/opt/kolibri/.secrets`. Secret Manager is their central backup and restore repository; changes there are **not automatically** distributed to running containers. After a rotation or deployment configuration change, run `backup`. New secret files must be added to `LOCAL_FILES`, `OPTIONAL_LOCAL_FILES` or `REMOTE_FILES` of the script. The TLS backup is a snapshot and is only updated upon a new `backup`.
 
 User data, password hashes and sessions in the WebUI database as well as old deployment archives are not a central credential configuration and were not copied into the Secret Manager as a database export. A complete backup of chat/application data is a separate task.
 

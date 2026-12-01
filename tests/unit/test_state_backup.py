@@ -65,6 +65,37 @@ class BackupTests(unittest.TestCase):
         )
         self.assertEqual(ns["secret_file_key"](".secrets/media.env"), "media.env")
 
+    def test_optional_secret_restore_skips_only_missing_values(self):
+        import requests
+        from unittest.mock import Mock
+
+        for status in (404, 403):
+            response = requests.Response()
+            response.status_code = status
+            getter = Mock(side_effect=requests.HTTPError(response=response))
+            with patch.dict(ns, LOCAL_FILES=[], get=getter):
+                if status == 404:
+                    ns["restore_operator_files"]()
+                else:
+                    with self.assertRaises(requests.HTTPError):
+                        ns["restore_operator_files"]()
+        self.assertFalse((self.root / ".local/huggingface.token").exists())
+
+    def test_optional_secret_restore_is_private_and_never_overwrites(self):
+        import base64
+        from unittest.mock import Mock
+
+        getter = Mock(return_value={"content_b64": base64.b64encode(b"test-only").decode()})
+        with patch.dict(ns, LOCAL_FILES=[], get=getter):
+            ns["restore_operator_files"]()
+            target = self.root / ".local/huggingface.token"
+            self.assertEqual(target.read_bytes(), b"test-only")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+            target.write_bytes(b"operator-updated")
+            ns["restore_operator_files"]()
+            self.assertEqual(target.read_bytes(), b"operator-updated")
+            self.assertEqual(getter.call_count, 1)
+
     def test_snapshots_preserve_active_objects(self):
         ns["backup_states"]()
         self.assertEqual(len(self.client.writes), 2)

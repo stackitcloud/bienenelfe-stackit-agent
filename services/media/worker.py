@@ -97,6 +97,15 @@ if kind == "analysis":
     path.chmod(0o600)
     finish({"output_tokens": int(output.shape[1] - inputs["input_ids"].shape[1])})
     sys.exit(0)
+if spec.get("pipeline") == "flux3":
+    from flux3 import generate_image
+
+    result, details = generate_image(modelpath, spec, job, images, progress)
+    progress("saving", spec["steps"], spec["steps"])
+    result.save(jobdir / "result.png")
+    finish(details)
+    sys.exit(0)
+
 from diffusers import (
     Flux2KleinPipeline,
     WanPipeline,
