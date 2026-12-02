@@ -87,6 +87,7 @@ class Prompts(Strict):
     research_plan: str | None = None
     research: str | None = None
     media_prepare: str | None = None
+    reference_edit: str | None = None
 
 
 class Parameters(Strict):
@@ -497,6 +498,7 @@ def load_bundle(path):
         "research": {"query_limit", "read_limit"},
         "research_plan": {"query_limit"},
         "media_prepare": set(),
+        "reference_edit": set(),
     }
     for name, value in texts.items():
         unknown = set(re.findall(r"\{\{([A-Za-z_]\w*)\}\}", value)) - allowed[name]

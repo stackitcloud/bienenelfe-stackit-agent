@@ -4,17 +4,12 @@ from pathlib import Path
 sys.path.insert(0, "/app")
 import httpx, runtime_config as c
 from orchestrator import llm
-from routing import Route, catalog, selection, conversation
+from routing import Route, planning_messages, reference_edit, selection, conversation
 from attachments import references
 
 
 async def main():
     with c.bind(c.current()):
-        prompt = (
-            c.render(c.current().texts["planner"], query_limit=c.current().settings.limits.queries)
-            + "\nAVAILABLE CAPABILITIES:\n"
-            + json.dumps(catalog(), ensure_ascii=False)
-        )
         cases = [
             (
                 "Erzeuge ein fotorealistisches Bild eines Kolibris vor einer blauen Blume.",
@@ -65,26 +60,47 @@ async def main():
                 ],
             )
         )
+        refused = history + [
+            {"role": "user", "content": followups[0][0]},
+            {
+                "role": "assistant",
+                "content": "Ich kann kein Diagramm bearbeiten, da mir keine Bildwerkzeuge zur Verfügung stehen. "
+                "Die gewünschte Änderung ist: Browser nur mit Anwendung verbinden und Anwendung mit Cache. "
+                "Für eine tatsächliche Zeichnung benötigst du ein separates Diagrammwerkzeug.",
+            },
+            {"role": "user", "content": followups[0][0]},
+            {
+                "role": "assistant",
+                "content": "Es liegt kein Bild vor. Ich kann die Änderung deshalb nur textlich beschreiben.",
+            },
+        ]
+        cases.extend(
+            [
+                (followups[0][0], "media", "image", refused),
+                ("Erkläre allgemein, was ein Cache-Hit ist.", "general", None, refused),
+                (
+                    "Schreibe nur einen Prompt für diese Änderung. Noch nichts erzeugen.",
+                    "general",
+                    None,
+                    refused,
+                ),
+            ]
+        )
         async with httpx.AsyncClient(timeout=180) as client:
             for question, task, kind, previous in cases:
                 messages = [*previous, {"role": "user", "content": question}]
                 image_count = len(references(messages, c.current().settings.limits.history_turns))
-                raw, _ = await llm(
-                    client,
-                    [
-                        {
-                            "role": "system",
-                            "content": prompt
-                            + "\nAVAILABLE REFERENCE IMAGES: "
-                            + str(image_count)
-                            + " (most recent upload or generated image; use only when the current task needs it).",
-                        },
-                        *conversation(messages, c.current().settings.limits.history_turns),
-                    ],
-                    stage="planning",
-                    schema=Route.model_json_schema(),
-                )
-                route = Route.model_validate_json(raw)
+                bounded = conversation(messages, c.current().settings.limits.history_turns)
+                trace = {"counts": {"planning_calls": 0}, "limits": {"planning_calls": 3}}
+                route = await reference_edit(client, bounded, image_count, trace)
+                if route is None:
+                    raw, _ = await llm(
+                        client,
+                        planning_messages(bounded, image_count),
+                        stage="planning",
+                        schema=Route.model_json_schema(),
+                    )
+                    route = Route.model_validate_json(raw)
                 plugins, sources, _ = selection(route)
                 print(json.dumps(route.model_dump(), ensure_ascii=False), flush=True)
                 assert route.task == task, (question, route.model_dump())
@@ -107,6 +123,19 @@ async def main():
                     ),
                     flush=True,
                 )
+            for question in (
+                "Erzeuge ein neues, unabhängiges Bild eines Segelboots, ohne Bezug zum Diagramm.",
+                "Animiere dieses Bild als fünf Sekunden langes Video.",
+                "Erzeuge zehn Sekunden Klaviermusik.",
+                "Warum ist die Verbindung im Diagramm falsch? Erkläre es mir nur.",
+            ):
+                bounded = conversation(
+                    [*refused, {"role": "user", "content": question}],
+                    c.current().settings.limits.history_turns,
+                )
+                trace = {"counts": {"planning_calls": 0}, "limits": {"planning_calls": 3}}
+                assert await reference_edit(client, bounded, 1, trace) is None, question
+                print("PASS: no image edit for " + question, flush=True)
 
 
 asyncio.run(main())

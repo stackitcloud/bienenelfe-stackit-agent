@@ -163,9 +163,93 @@ def conversation(messages, turns):
     return out
 
 
+def planning_record(messages, reference_image_count):
+    """Classify a request record instead of continuing earlier assistant replies.
+
+    `messages` must already be sanitized and bounded by `conversation`.
+    Preserve role labels as data, and give the current request its own field.
+    """
+    latest = next(
+        (i for i in range(len(messages) - 1, -1, -1) if messages[i]["role"] == "user"), None
+    )
+    return {
+        "HISTORY": messages[:latest] if latest is not None else [],
+        "AVAILABLE_REFERENCE_IMAGES": reference_image_count,
+        "CURRENT_REQUEST": messages[latest]["content"] if latest is not None else "",
+    }
+
+
+def planning_messages(messages, reference_image_count):
+    snap = config.current()
+    return [
+        {
+            "role": "system",
+            "content": config.render(
+                snap.texts["planner"], query_limit=snap.settings.limits.queries
+            )
+            + "\nAVAILABLE CAPABILITIES:\n"
+            + json.dumps(catalog(), ensure_ascii=False),
+        },
+        {
+            "role": "user",
+            "content": json.dumps(
+                planning_record(messages, reference_image_count), ensure_ascii=False
+            ),
+        },
+    ]
+
+
+class ReferenceEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    edit_requested: bool
+    prompt: str = Field(max_length=2500)
+    aspect: Literal["source", "square", "landscape", "portrait"] = "source"
+
+
+async def reference_edit(client, messages, image_count, trace):
+    """Resolve edits before the broad planner can replace them with explanations."""
+    prompt = config.current().texts.get("reference_edit")
+    if not image_count or not prompt or not config.capability("image_generation"):
+        return None
+    from orchestrator import llm
+
+    trace["counts"]["planning_calls"] += 1
+    trace["limits"]["planning_calls"] += 1
+    state = planning_record(messages, image_count)
+    raw, _ = await llm(
+        client,
+        [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": json.dumps(state, ensure_ascii=False)},
+        ],
+        stage="planning",
+        schema=ReferenceEdit.model_json_schema(),
+    )
+    intent = ReferenceEdit.model_validate_json(raw)
+    trace["reference_edit_requested"] = intent.edit_requested
+    if not intent.edit_requested:
+        return None
+    return Route(
+        question=state["CURRENT_REQUEST"],
+        task="media",
+        format="media",
+        uses_history=True,
+        media=[
+            {"kind": "image", "use_image": True, "aspect": intent.aspect, "prompt": intent.prompt}
+        ],
+        reason="The reference-image classifier selected an edit of the available image.",
+    )
+
+
 def selection(route):
     available = config.active_plugins()
     available_sources = config.sources()
+    # A media label alone cannot execute anything. Preserve a text-only plan
+    # when the model has not requested any media operation (e.g. prompt writing).
+    if route.task == "media" and not route.media:
+        route.task = "general"
+        if route.format == "media":
+            route.format = "prose"
     if route.task == "media":
         kinds = {
             "image_analysis" if item.kind == "analysis" else item.kind + "_generation"

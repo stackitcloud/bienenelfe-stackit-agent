@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from quality import as_sse
 from context_budget import fit_context
 import runtime_config as config
-from routing import Route, catalog, conversation, selection, Evidence
+from routing import Route, conversation, planning_messages, reference_edit, selection, Evidence
 from progress import report, stream as progress_stream
 
 SCHEMA = json.loads(Path(__file__).with_name("provider-schema.json").read_text())
@@ -264,26 +264,20 @@ async def run(payload, backend, deadline=None):
     latest = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
     async with httpx.AsyncClient(timeout=snap.settings.runtime.upstream_timeout_seconds) as client:
         await report("planning")
-        counts["planning_calls"] += 1
         from attachments import references
 
         image_count = len(references(payload.get("messages", []), limits.history_turns))
         trace["reference_image_count"] = image_count
-        prompt = (
-            config.render(snap.texts["planner"], query_limit=limits.queries)
-            + "\nAVAILABLE CAPABILITIES:\n"
-            + json.dumps(catalog(), ensure_ascii=False)
-            + "\nAVAILABLE REFERENCE IMAGES: "
-            + str(image_count)
-            + " (most recent upload or generated image; use only when the current task needs it)."
-        )
-        raw, _ = await llm(
-            client,
-            [{"role": "system", "content": prompt}, *messages],
-            stage="planning",
-            schema=Route.model_json_schema(),
-        )
-        route = Route.model_validate_json(raw)
+        route = await reference_edit(client, messages, image_count, trace)
+        if route is None:
+            counts["planning_calls"] += 1
+            raw, _ = await llm(
+                client,
+                planning_messages(messages, image_count),
+                stage="planning",
+                schema=Route.model_json_schema(),
+            )
+            route = Route.model_validate_json(raw)
         plugins, source_ids, rejected = selection(route)
         trace["limits"]["repository_reads"] = (
             (config.options("terraform") or config.Terraform()).resources
@@ -306,9 +300,13 @@ async def run(payload, backend, deadline=None):
             from media_client import generate
             from media_prepare import prepare
 
-            if snap.texts.get("media_prepare"):
-                counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
-            route = await prepare(client, route, messages, trace=trace)
+            # The narrow edit classifier already supplied an executable change
+            # instruction. Re-preparing it as a complete scene can lose details
+            # that exist only in the reference pixels.
+            if not trace.get("reference_edit_requested"):
+                if snap.texts.get("media_prepare"):
+                    counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
+                route = await prepare(client, route, messages, trace=trace)
             # Preparation can add requested speech/music to a video. Select the
             # final components against the profile before restricting this turn.
             plugins, source_ids, rejected = selection(route)

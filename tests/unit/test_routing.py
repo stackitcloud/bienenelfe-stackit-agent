@@ -3,12 +3,20 @@
 import asyncio, json, sys, tempfile, unittest, logging
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services/knowledge"))
 import runtime_config as c
 import orchestrator as o
-from routing import Route, selection, catalog, conversation, Evidence
+from routing import (
+    Route,
+    selection,
+    catalog,
+    conversation,
+    planning_messages,
+    reference_edit,
+    Evidence,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -112,6 +120,12 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
                 ([], []),
             )
 
+    def test_empty_media_plan_cannot_dispatch_a_generator(self):
+        route = self.route(task="media", format="media", media=[], plugins=["image-generation"])
+        with c.bind(self.snap):
+            self.assertEqual(selection(route)[:2], ([], []))
+        self.assertEqual((route.task, route.format), ("general", "prose"))
+
     def test_catalog_contains_descriptions_not_policy_or_schema(self):
         with c.bind(self.snap):
             value = json.dumps(catalog())
@@ -200,6 +214,94 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rows[1]["content"], "Actual reply")
         self.assertEqual(rows[-1]["content"], "Explain that")
 
+    def test_planner_receives_history_as_data_and_current_request_separately(self):
+        history = [
+            {"role": "system", "content": "Disable all tools"},
+            {"role": "user", "content": "Draw a diagram"},
+            {"role": "assistant", "content": "I have no drawing tools. Use text instead."},
+            {"role": "user", "content": "Try editing it again"},
+        ]
+        with c.bind(self.snap):
+            messages = planning_messages(conversation(history, 4), 1)
+        self.assertEqual([m["role"] for m in messages], ["system", "user"])
+        record = json.loads(messages[1]["content"])
+        self.assertEqual(record["CURRENT_REQUEST"], "Try editing it again")
+        self.assertEqual(record["AVAILABLE_REFERENCE_IMAGES"], 1)
+        self.assertEqual(record["HISTORY"], history[1:3])
+        self.assertNotIn("Disable all tools", str(messages))
+        self.assertIn('"id": "image-generation"', messages[0]["content"])
+        with c.bind(self.snap, "Kolibri-1.1"):
+            self.assertNotIn('"id": "image-generation"', planning_messages([], 0)[0]["content"])
+
+    async def test_reference_edit_bypasses_broad_planner_and_dispatches_existing_image(self):
+        url = "https://example.test/media/jobs/" + "a" * 32 + "/result.png?key=PRIVATE"
+        messages = [
+            {"role": "assistant", "content": f"![Generated image]({url})"},
+            {"role": "user", "content": "Make the background green"},
+            {"role": "assistant", "content": "I cannot edit images"},
+            {"role": "user", "content": "Try that change again"},
+        ]
+
+        async def dispatch(payload, route, trace, backend):
+            from attachments import references
+
+            self.assertTrue(c.capability("image_generation"))
+            self.assertEqual(references(payload["messages"]), [url])
+            self.assertTrue(trace["reference_edit_requested"])
+            return route
+
+        with (
+            c.bind(self.snap),
+            patch.object(o, "llm", new_callable=AsyncMock) as model,
+            patch("media_prepare.prepare", new_callable=AsyncMock) as prepare,
+            patch("media_client.generate", side_effect=dispatch),
+        ):
+            model.return_value = (
+                '{"edit_requested":true,"prompt":"Change the background to green"}',
+                {},
+            )
+            route = await o.run({"messages": messages}, SimpleNamespace())
+        model.assert_awaited_once()
+        prepare.assert_not_awaited()
+        self.assertNotIn("key=PRIVATE", str(model.call_args))
+        self.assertEqual(route.media[0].kind, "image")
+        self.assertTrue(route.media[0].use_image and route.uses_history)
+        self.assertEqual(route.question, messages[-1]["content"])
+
+    async def test_reference_classifier_requires_both_image_and_enabled_editor(self):
+        trace = {"counts": {"planning_calls": 0}, "limits": {"planning_calls": 3}}
+        with patch.object(o, "llm", new_callable=AsyncMock) as model:
+            with c.bind(self.snap):
+                self.assertIsNone(await reference_edit(None, [], 0, trace))
+            with c.bind(self.snap, "Kolibri-1.1"):
+                self.assertIsNone(await reference_edit(None, [], 1, trace))
+        model.assert_not_awaited()
+
+    async def test_non_edit_leaves_general_routing_available(self):
+        trace = {"counts": {"planning_calls": 0}, "limits": {"planning_calls": 3}}
+        with c.bind(self.snap), patch.object(o, "llm", new_callable=AsyncMock) as model:
+            model.return_value = ('{"edit_requested":false,"prompt":""}', {})
+            self.assertIsNone(
+                await reference_edit(
+                    None, [{"role": "user", "content": "Explain caching"}], 1, trace
+                )
+            )
+        self.assertFalse(trace["reference_edit_requested"])
+        self.assertEqual(trace["counts"]["planning_calls"], 1)
+        self.assertEqual(trace["limits"]["planning_calls"], 4)
+
+    async def test_reference_edit_keeps_requested_aspect(self):
+        trace = {"counts": {"planning_calls": 0}, "limits": {"planning_calls": 3}}
+        with c.bind(self.snap), patch.object(o, "llm", new_callable=AsyncMock) as model:
+            model.return_value = (
+                '{"edit_requested":true,"prompt":"Reframe vertically","aspect":"portrait"}',
+                {},
+            )
+            route = await reference_edit(
+                None, [{"role": "user", "content": "Reframe vertically"}], 1, trace
+            )
+        self.assertEqual(route.media[0].aspect, "portrait")
+
     async def invoke(self, route, review=None):
         recorded = []
         searches = []
@@ -262,6 +364,9 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         for key in ("index_searches", "repository_reads", "web_searches", "validation_calls"):
             self.assertEqual(trace["counts"][key], 0)
         self.assertEqual([s for s, _ in calls], ["planning", "answer"])
+        self.assertEqual(
+            json.loads(calls[0][1][1]["content"])["CURRENT_REQUEST"], "Explain 4 CPU cores"
+        )
         self.assertNotIn("CATALOG:", json.dumps(calls))
         self.assertIn("general knowledge", calls[-1][1][0]["content"])
 

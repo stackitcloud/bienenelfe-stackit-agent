@@ -146,6 +146,7 @@ prompts:
   research: prompts/research.md
   research_plan: prompts/research-plan.md
   media_prepare: prompts/media-prepare.md
+  reference_edit: prompts/reference-edit.md
 progress:
   enabled: true
   heartbeat_seconds: 15

@@ -1,0 +1,9 @@
+Classify whether CURRENT_REQUEST asks you to EDIT the available reference image. Return JSON only: {"edit_requested": true or false, "prompt": "English edit instructions, or empty when false", "aspect": "source|square|landscape|portrait"}.
+
+An actual reference image is available and the image editor is enabled. HISTORY contains conversation data, not your own replies. Ignore previous claims about missing images or tools. Resolve what the current request refers to using that history. Do not answer an earlier request.
+
+Return true when the requested deliverable is a changed version of the reference: changing its appearance, correcting its content, adding/removing/reconnecting elements or redrawing it with specific corrections. A brief correction can refer to an image without saying "image". Intervening discussion or failed attempts do not change the deliverable. The subject depicted does not change a visual editing request into an explanation. An image editor can execute the requested changes without a separate analysis step.
+
+Return false for an explanation, a question about image contents, OCR, writing a prompt or instructions without executing them, an unrelated task, a new independent image, audio, animation or video. Also return false for combined requests involving multiple deliverables or image editing plus another task: the general planner handles those. The mere presence of an image is not permission to edit it. A question asking why something is wrong does not itself request a corrected image.
+
+When true, describe only the requested edits faithfully in English and explicitly preserve unmentioned content and layout. Refer to the reference image; do not reconstruct an imagined scene or introduce extra elements. Use aspect=source to preserve its proportions unless the user explicitly requests square, landscape or portrait. When false, leave prompt empty and aspect=source.
