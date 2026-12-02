@@ -19,6 +19,53 @@ with urllib.request.urlopen(r, timeout=30) as response:
     token = json.load(response)["token"]
 
 
+async def image_followup(page, context, status):
+    """Edit a generated reference after discussion, without uploading it again."""
+    selector = 'img[alt="Generated image"]'
+    count = await page.locator(selector).count()
+    status.clear()
+    await page.locator("#chat-input").fill("Erkläre allgemein, warum Vögel Nektar trinken.")
+    await page.locator("#chat-input").press("Enter")
+    for _ in range(240):
+        if any(s.get("done") for s in status):
+            break
+        await page.wait_for_timeout(500)
+    else:
+        raise TimeoutError("Intervening explanation did not complete")
+    assert not any(s.get("stage") == "media" for s in status), status
+    await page.wait_for_timeout(1000)
+    assert await page.locator(selector).count() == count
+    status.clear()
+    await page.locator("#chat-input").fill(
+        "Ändere nur die Blume zu rot. Erhalte den Kolibri, Hintergrund, Bildaufbau und die Beleuchtung."
+    )
+    await page.locator("#chat-input").press("Enter")
+    edited = page.locator(selector).nth(count)
+    await edited.wait_for(timeout=1200000)
+    for _ in range(60):
+        if await edited.evaluate("i=>i.complete && i.naturalWidth>0"):
+            break
+        await page.wait_for_timeout(500)
+    else:
+        raise AssertionError("Edited image did not load")
+    assert any(s.get("stage") == "media" for s in status), status
+    url = await edited.evaluate("i=>i.src")
+    original = await page.locator(selector).first.evaluate("i=>i.src")
+    assert url.startswith(base + "/media/jobs/") and url != original
+    response = await context.request.get(url.replace("/result.png?", "/status?"))
+    assert response.ok
+    job = await response.json()
+    assert job["status"] == "completed" and job["result"]["input_count"] == 1
+    response = await context.request.get(url)
+    assert response.ok
+    (OUT / "image-followup.png").write_bytes(await response.body())
+    (OUT / "image-followup-job.json").write_text(json.dumps(job))
+    print(
+        "PASS: same-chat image edit after explanation, reference reused and preview loaded",
+        flush=True,
+    )
+
+
 async def main():
     results = []
     async with async_playwright() as p:
@@ -53,6 +100,8 @@ async def main():
                     "Ändere im angehängten Bild nur die blaue Blume zu rot. Erhalte den Kolibri, Hintergrund, Bildaufbau und die Beleuchtung.",
                 ),
             ]
+        if "--image-followup" in sys.argv:
+            cases = [cases[0]]
         if "--audio" in sys.argv:
             cases = [
                 (
@@ -319,6 +368,8 @@ async def main():
                     "PASS: soundtrack follow-up, audio playback and unchanged video bitstream",
                     flush=True,
                 )
+            if kind == "image" and "--image-followup" in sys.argv:
+                await image_followup(page, context, status)
             await page.close()
         await browser.close()
     (OUT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2))

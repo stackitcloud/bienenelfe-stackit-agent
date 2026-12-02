@@ -268,6 +268,7 @@ async def run(payload, backend, deadline=None):
         from attachments import references
 
         image_count = len(references(payload.get("messages", []), limits.history_turns))
+        trace["reference_image_count"] = image_count
         prompt = (
             config.render(snap.texts["planner"], query_limit=limits.queries)
             + "\nAVAILABLE CAPABILITIES:\n"

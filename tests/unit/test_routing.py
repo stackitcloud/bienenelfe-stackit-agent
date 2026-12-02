@@ -62,6 +62,25 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         with c.bind(self.snap, "Kolibri-1.1"):
             self.assertEqual(selection(route)[:2], ([], []))
 
+    def test_discussion_keeps_latest_generated_reference_within_history_window(self):
+        from attachments import references
+
+        older = "https://example.test/media/jobs/" + "a" * 32 + "/result.png?key=OLDER"
+        latest = "https://example.test/media/jobs/" + "b" * 32 + "/result.png?key=LATEST"
+        history = [
+            {"role": "user", "content": "Draw a diagram."},
+            {"role": "assistant", "content": f"![Generated image]({older})"},
+            {"role": "user", "content": "Use a landscape layout instead."},
+            {"role": "assistant", "content": f"![Generated image]({latest})"},
+            {"role": "user", "content": "Explain what a cache does."},
+            {"role": "assistant", "content": "It stores frequently requested data."},
+            {"role": "user", "content": "Change only the cache to green."},
+        ]
+        self.assertEqual(references(history, 4), [latest])
+        self.assertNotIn("key=", str(conversation(history, 4)))
+        self.assertIn("Generated image available", str(conversation(history, 4)))
+        self.assertEqual(references(history, 1), [])
+
     def test_media_selects_only_requested_generator(self):
         with c.bind(self.snap):
             route = self.route(
