@@ -70,7 +70,9 @@ services:
       timeout: 5s
       retries: 5
   knowledge:
-    build: ./services/knowledge
+    build:
+      context: .
+      dockerfile: services/knowledge/Dockerfile
     environment:
       ASSISTANT_CONFIG_DIR: /config
       MEDIA_API_URL: ${MEDIA_API_URL:-http://media:8093}
@@ -87,7 +89,9 @@ services:
       retries: 10
   media:
     scale: ${MEDIA_LOCAL_REPLICAS:-1}
-    build: ./services/media
+    build:
+      context: .
+      dockerfile: services/media/Dockerfile
     restart: unless-stopped
     env_file: ./.secrets/media.env
     environment:

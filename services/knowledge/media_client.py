@@ -119,6 +119,7 @@ async def generate(payload, route, trace, backend):
                     json={
                         **spec.model_dump(exclude={"use_image", "use_video"}),
                         "images": inputs if use_image else [],
+                        "image_plan": spec._image_plan.model_dump() if spec._image_plan else None,
                         "video_reference": reference,
                     },
                     headers=headers,
@@ -141,6 +142,8 @@ async def generate(payload, route, trace, backend):
                     state = {
                         "queued": "The media job is waiting for a free generation slot.",
                         "loading": "I am loading the media model.",
+                        "reviewing_image": "I am checking the image against its plan.",
+                        "image_retry": "The visual check found a mismatch. I am making one correction attempt.",
                         "preparing_model": "I am preparing the model cache for future requests. This is only needed after a model update.",
                         "encoding_prompt": "The media model is processing the visual description.",
                         "generating": "The media model is computing the first generation step.",
@@ -181,6 +184,31 @@ async def generate(payload, route, trace, backend):
                         parts.append(
                             f"![Generated image]({url})\n\n[Download image]({download}) · {meta.get('model', 'Image model').split('/')[-1]} · {meta['width']} × {meta['height']} pixels"
                         )
+                        if job.get("plan_url"):
+                            parts.append(f"[Download image plan (JSON)]({job['plan_url']})")
+                        if review := meta.get("review"):
+                            if review["status"] == "pass":
+                                parts.append(
+                                    "Automated visual check: passed. This is a model assessment, not a guarantee of diagram correctness."
+                                )
+                            else:
+                                parts.append(
+                                    "The image was generated, but its visual check "
+                                    + (
+                                        "found mismatches"
+                                        if review["status"] == "fail"
+                                        else "could not confirm all requirements"
+                                    )
+                                    + ". Please review it before use."
+                                )
+                                parts.extend(
+                                    "- " + observation
+                                    for observation in dict.fromkeys(
+                                        c["observation"]
+                                        for c in review["checks"]
+                                        if c["verdict"] != "pass"
+                                    )
+                                )
                     elif spec.kind in ("speech", "music"):
                         parts.append(
                             f"<audio>\n{html.escape(url, quote=False)}\n</audio>\n\n[Download audio]({download}) · {meta.get('model', 'Audio model').split('/')[-1]} · {meta['duration_seconds']:.1f} seconds"

@@ -16,6 +16,11 @@ def run(directory):
         raise ValueError(UNAVAILABLE)
     job = json.loads((directory / "request.json").read_text())
     settings = yaml.safe_load(Path(os.environ.get("MEDIA_CONFIG", "/app/models.yaml")).read_text())
+    if job["kind"] == "image" and (job.get("image_plan") or {}).get("representation") == "diagram":
+        from image_review import run as planned_image
+
+        planned_image(directory, job)
+        return
     sound = bool(job.get("speech_text") or job.get("music_prompt"))
     video = job["kind"] == "video"
     meta = {}

@@ -1,0 +1,13 @@
+# Root build contexts contain only the two services and their shared contract.
+**
+!services/
+!services/knowledge/
+!services/knowledge/**
+!services/media/
+!services/media/**
+!services/contracts/
+!services/contracts/**
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.secrets/

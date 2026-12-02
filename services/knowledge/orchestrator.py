@@ -150,12 +150,12 @@ def answer_policy():
     return "\n\n".join(texts)
 
 
-async def llm(client, messages, stage="answer", code=False, schema=None):
+async def llm(client, messages, stage="answer", code=False, schema=None, planning_tokens=None):
     snap = config.current()
     profile = config.profile()
     limits = snap.settings.limits
     max_tokens = (
-        limits.planning_tokens
+        min(planning_tokens or limits.planning_tokens, 4096)
         if stage == "planning"
         else min(
             profile.parameters.max_tokens,
@@ -305,8 +305,23 @@ async def run(payload, backend, deadline=None):
             # that exist only in the reference pixels.
             if not trace.get("reference_edit_requested"):
                 if snap.texts.get("media_prepare"):
-                    counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
+                    counts["planning_calls"] += sum(
+                        item.kind not in ("analysis", "image") for item in route.media
+                    )
                 route = await prepare(client, route, messages, trace=trace)
+            if snap.texts.get("image_plan"):
+                from image_planning import prepare as prepare_image_plan
+
+                for item in route.media:
+                    if item.kind == "image":
+                        item._image_plan = await prepare_image_plan(
+                            client,
+                            item,
+                            messages,
+                            references(payload.get("messages", []), limits.history_turns),
+                            backend.TOKEN,
+                            trace,
+                        )
             # Preparation can add requested speech/music to a video. Select the
             # final components against the profile before restricting this turn.
             plugins, source_ids, rejected = selection(route)

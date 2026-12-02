@@ -2,7 +2,9 @@ name: kolibri-media
 services:
   media:
     image: kolibri-media:quality
-    build: ../../services/media
+    build:
+      context: ../..
+      dockerfile: services/media/Dockerfile
     restart: unless-stopped
     env_file: ../../.secrets/media.env
     environment:

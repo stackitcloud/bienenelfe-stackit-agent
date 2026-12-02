@@ -1,0 +1,160 @@
+{
+  "$defs": {
+    "Connection": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "maxLength": 100,
+          "title": "Label",
+          "type": "string"
+        },
+        "direction": {
+          "default": "forward",
+          "enum": [
+            "forward",
+            "both",
+            "none"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target"
+      ],
+      "title": "Connection",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "action": {
+          "default": "keep",
+          "enum": [
+            "keep",
+            "add",
+            "remove"
+          ],
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "title": "Node",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "create",
+        "edit"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "representation": {
+      "enum": [
+        "illustration",
+        "diagram"
+      ],
+      "title": "Representation",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "complete",
+        "patch"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 1800,
+      "minLength": 3,
+      "title": "Description",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "maxItems": 16,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "connections": {
+      "items": {
+        "$ref": "#/$defs/Connection"
+      },
+      "maxItems": 24,
+      "title": "Connections",
+      "type": "array"
+    },
+    "remove_connections": {
+      "items": {
+        "$ref": "#/$defs/Connection"
+      },
+      "maxItems": 12,
+      "title": "Remove Connections",
+      "type": "array"
+    },
+    "preserve": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Preserve",
+      "type": "array"
+    },
+    "style": {
+      "default": "",
+      "maxLength": 400,
+      "title": "Style",
+      "type": "string"
+    }
+  },
+  "required": [
+    "operation",
+    "representation",
+    "scope",
+    "description"
+  ],
+  "title": "ImagePlan",
+  "type": "object"
+}

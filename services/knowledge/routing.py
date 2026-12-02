@@ -8,7 +8,7 @@ import asyncio, json, re, subprocess
 from itertools import zip_longest
 from fastapi import HTTPException
 from urllib.parse import urlparse, unquote
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 from typing import Literal
 from attachments import text_content
 import runtime_config as config
@@ -39,6 +39,7 @@ SpeechVoice = Literal[
 
 
 class MediaRequest(BaseModel):
+    _image_plan: object = PrivateAttr(default=None)
     model_config = ConfigDict(extra="forbid")
     kind: Literal["image", "video", "analysis", "speech", "music"]
     sequence: bool = Field(

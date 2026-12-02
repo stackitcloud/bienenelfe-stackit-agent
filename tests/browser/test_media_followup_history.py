@@ -138,6 +138,24 @@ async def main():
         assert result.ok
         job = await result.json()
         assert job["status"] == "completed" and job["result"]["input_count"] == 1
+        if os.environ.get("MEDIA_TEST_REQUIRE_PLAN"):
+            assert job.get("plan_url")
+            plan_response = await context.request.get(job["plan_url"])
+            assert plan_response.ok
+            plan = await plan_response.json()
+            assert plan["sha256"] == job["result"]["plan_sha256"]
+            assert plan["plan"]["scope"] == "patch"
+            assert plan["plan"]["representation"] == "diagram"
+            assert job["result"]["review"]["status"] in ("pass", "fail", "uncertain")
+            assert len(job["result"]["attempts"]) <= 2
+            if job["result"]["review"]["status"] != "pass":
+                assert await page.get_by_text(
+                    "The image was generated, but its visual check", exact=False
+                ).count()
+            assert await page.get_by_role(
+                "link", name="Download image plan (JSON)", exact=True
+            ).count()
+            (output / "plan.json").write_text(json.dumps(plan, indent=2))
         assert any(s.get("stage") == "media" for s in statuses)
         result = await context.request.get(url)
         assert result.ok

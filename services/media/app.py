@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from image_inputs import decode_image, MAX_ENCODED
+from image_handoff import ImagePlan, envelope
 from model_config import model_kind, artifacts_ready
 from gpu_health import gpu_available, UNAVAILABLE
 from typing import Annotated
@@ -117,6 +118,11 @@ def links(r):
         "file_url": prefix + "/result." + suffix + "?" + query,
         "download_url": prefix + "/result." + suffix + "?" + query + "&download=true",
         "expires": expires,
+        **(
+            {"plan_url": prefix + "/plan.json?" + query}
+            if json.loads(r["request"]).get("image_plan")
+            else {}
+        ),
     }
 
 
@@ -278,6 +284,7 @@ class Generate(BaseModel):
     images: list[Annotated[str, Field(max_length=MAX_ENCODED)]] = Field(
         default_factory=list, max_length=2
     )
+    image_plan: ImagePlan | None = None
     prompt: str = Field(min_length=3, max_length=2500)
     aspect: Literal["square", "landscape", "portrait", "source"] = "square"
     preserve_appearance: bool = False
@@ -393,6 +400,13 @@ def create(request: Generate, authorization: str = Header(default="")):
             raise HTTPException(503, "Continuation requires the image-to-video model")
     elif request.scenes or request.scene_count > 1:
         raise HTTPException(422, "Multiple scenes require video composition")
+    if request.image_plan:
+        if request.kind != "image" or (request.image_plan.operation == "edit") != bool(
+            request.images
+        ):
+            raise HTTPException(422, "Image plan operation does not match the image inputs")
+        if request.image_plan.representation == "diagram" and len(request.images) > 1:
+            raise HTTPException(422, "Diagram patches currently require one reference image")
     selected_kind = model_kind(request.kind, bool(request.images), CONFIG)
     if (
         request.kind == "video"
@@ -409,6 +423,12 @@ def create(request: Generate, authorization: str = Header(default="")):
         raise HTTPException(503, UNAVAILABLE)
     if not availability["models"].get(selected_kind, False):
         raise HTTPException(503, "Model download is not ready")
+    if (
+        request.image_plan
+        and request.image_plan.representation == "diagram"
+        and not availability["models"].get("analysis")
+    ):
+        raise HTTPException(503, "The diagram visual-review model is not ready")
     images = [decode_image(value, resolve_artifact) for value in request.images]
     with LOCK, db() as c:
         active = c.execute(
@@ -435,6 +455,24 @@ def create(request: Generate, authorization: str = Header(default="")):
             path = directory / f"input-{i}.png"
             image.save(path)
             path.chmod(0o600)
+        if request.image_plan:
+            refs = []
+            for i, value in enumerate(request.images):
+                item = {
+                    "input_sha256": hashlib.sha256(
+                        (directory / f"input-{i}.png").read_bytes()
+                    ).hexdigest()
+                }
+                if value.startswith(("http://", "https://")):
+                    parent_id = urlsplit(value).path.split("/")[3]
+                    item["job_id"] = parent_id
+                    parent = DATA / parent_id / "plan.json"
+                    if parent.is_file():
+                        item["plan_sha256"] = json.loads(parent.read_text())["sha256"]
+                refs.append(item)
+            (directory / "plan.json").write_text(
+                json.dumps(envelope(request.image_plan, refs), ensure_ascii=False, indent=2)
+            )
         (directory / "request.json").write_text(json.dumps(req))
         c.execute(
             "INSERT INTO jobs VALUES (?,?,?,?,?,?)",
@@ -459,6 +497,48 @@ def status_private(ident: str, authorization: str = Header(default="")):
     if data["kind"] == "analysis" and data["status"] == "completed":
         data["answer"] = (DATA / ident / "answer.txt").read_text()
     return data
+
+
+class PlanReference(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    url: str = Field(max_length=2000)
+
+
+@app.post("/plans/reference")
+def reference_plan(request: PlanReference, authorization: str = Header(default="")):
+    authorized(authorization)
+    resolve_artifact(request.url)
+    ident = urlsplit(request.url).path.split("/")[3]
+    path = DATA / ident / "plan.json"
+    return {"plan": json.loads(path.read_text()) if path.is_file() else None}
+
+
+@app.get("/jobs/{ident}/plan")
+def job_plan(ident: str, authorization: str = Header(default="")):
+    authorized(authorization)
+    row(ident)
+    path = DATA / ident / "plan.json"
+    if not path.is_file():
+        raise HTTPException(404, "This image has no structured plan")
+    return json.loads(path.read_text())
+
+
+@app.get("/media/jobs/{ident}/plan.json")
+def download_plan(ident: str, expires: int, key: str):
+    reader(ident, expires, key)
+    path = DATA / ident / "plan.json"
+    if not path.is_file():
+        raise HTTPException(404, "This image has no structured plan")
+    return FileResponse(
+        path,
+        media_type="application/json",
+        filename="image-plan-" + ident[:8] + ".json",
+        headers={
+            "Cache-Control": "private, no-store",
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @app.get("/media/jobs/{ident}/status")

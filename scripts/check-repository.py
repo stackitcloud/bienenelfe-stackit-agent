@@ -43,10 +43,12 @@ def main():
         compose = yaml.safe_load(compose_file.read_text())
         for name, service in compose["services"].items():
             context = service.get("build")
+            dockerfile = "Dockerfile"
             if isinstance(context, dict):
+                dockerfile = context.get("dockerfile", dockerfile)
                 context = context["context"]
-            if context and not (compose_file.parent / context / "Dockerfile").is_file():
-                errors.append(f"{name}: missing Docker build context {context}")
+            if context and not (compose_file.parent / context / dockerfile).is_file():
+                errors.append(f"{name}: missing Docker build context {context}/{dockerfile}")
             for volume in service.get("volumes", []):
                 if isinstance(volume, str):
                     source = volume.split(":", 1)[0]

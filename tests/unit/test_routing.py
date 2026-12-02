@@ -255,12 +255,13 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             patch.object(o, "llm", new_callable=AsyncMock) as model,
             patch("media_prepare.prepare", new_callable=AsyncMock) as prepare,
             patch("media_client.generate", side_effect=dispatch),
+            patch("image_planning.prepare", new_callable=AsyncMock, return_value=None),
         ):
             model.return_value = (
                 '{"edit_requested":true,"prompt":"Change the background to green"}',
                 {},
             )
-            route = await o.run({"messages": messages}, SimpleNamespace())
+            route = await o.run({"messages": messages}, SimpleNamespace(TOKEN="unit"))
         model.assert_awaited_once()
         prepare.assert_not_awaited()
         self.assertNotIn("key=PRIVATE", str(model.call_args))

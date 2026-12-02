@@ -16,7 +16,7 @@ if [[ -f .local/huggingface.token ]]; then
   [[ "$download_token" =~ ^/run/kolibri-hf-token\.[a-zA-Z0-9]+$ ]]
   bash scripts/ssh-media.sh "sudo tee '$download_token' >/dev/null" < .local/huggingface.token
 fi
-tar --exclude=__pycache__ --exclude='*.pyc' -czf - services/media deploy/media scripts/supervise.py scripts/install-supervision.sh | \
+tar --exclude=__pycache__ --exclude='*.pyc' -czf - .dockerignore services/contracts services/media deploy/media scripts/supervise.py scripts/install-supervision.sh | \
   bash scripts/ssh-media.sh 'sudo mkdir -p /opt/kolibri; sudo tar -xzf - -C /opt/kolibri'
 bash scripts/ssh-media.sh "cd /opt/kolibri && sudo bash -s -- '$download_token'" <<'REMOTE'
 set -euo pipefail

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "operation": "edit",
+  "representation": "diagram",
+  "scope": "patch",
+  "description": "Connect the application to its cache and remove the browser-to-cache connection.",
+  "nodes": [
+    {"id": "browser", "label": "Browser", "action": "keep"},
+    {"id": "application", "label": "Application", "action": "keep"},
+    {"id": "cache", "label": "Cache", "action": "keep"}
+  ],
+  "connections": [{"source": "application", "target": "cache", "label": "", "direction": "forward"}],
+  "remove_connections": [{"source": "browser", "target": "cache", "label": "", "direction": "forward"}],
+  "preserve": ["Keep every other component, label, connection and position unchanged."],
+  "style": ""
+}

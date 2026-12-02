@@ -52,6 +52,61 @@ class MediaTests(unittest.TestCase):
             self.client.post("/jobs", json={"kind": "image", "prompt": "bird"}).status_code, 401
         )
 
+    def test_plan_is_persisted_downloadable_and_scope_protected(self):
+        from image_handoff import ImagePlan, digest
+
+        plan = ImagePlan(
+            operation="create",
+            scope="complete",
+            representation="diagram",
+            description="One application",
+            nodes=[{"id": "app", "label": "Application", "action": "add"}],
+        )
+        response = self.create(image_plan=plan.model_dump())
+        self.assertEqual(response.status_code, 202)
+        job = response.json()
+        saved = self.client.get(job["plan_url"])
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(saved.json()["sha256"], digest(plan))
+        self.assertEqual(saved.json()["plan"], plan.model_dump())
+        self.assertEqual(self.client.get("/jobs/" + job["id"] + "/plan").status_code, 401)
+        self.assertEqual(
+            self.client.get("/jobs/" + job["id"] + "/plan", headers=self.auth).json(), saved.json()
+        )
+        self.assertIn(
+            self.client.get(job["plan_url"].replace("key=", "key=wrong")).status_code, (403, 404)
+        )
+        self.assertEqual(
+            self.client.post(
+                "/plans/reference",
+                json={"url": "https://example.test/other.png"},
+                headers=self.auth,
+            ).status_code,
+            422,
+        )
+        self.assertEqual(self.create(kind="video", image_plan=plan.model_dump()).status_code, 422)
+        edit = {**plan.model_dump(), "operation": "edit", "scope": "patch"}
+        self.assertEqual(self.create(image_plan=edit).status_code, 422)
+
+        from PIL import Image
+
+        Image.new("RGB", (64, 48), "blue").save(app.DATA / job["id"] / "result.png")
+        app.update(job["id"], "completed")
+        self.assertEqual(
+            self.client.post(
+                "/plans/reference", json={"url": job["file_url"]}, headers=self.auth
+            ).json()["plan"],
+            saved.json(),
+        )
+        child = self.create(image_plan=edit, images=[job["file_url"]])
+        self.assertEqual(child.status_code, 202)
+        child_plan = self.client.get(child.json()["plan_url"]).json()
+        reference = child_plan["references"][0]
+        self.assertEqual(reference["job_id"], job["id"])
+        self.assertEqual(reference["plan_sha256"], digest(plan))
+        self.assertEqual(len(reference["input_sha256"]), 64)
+        self.assertNotIn("key=", json.dumps(child_plan))
+
     def test_missing_gpu_is_unhealthy_and_rejects_jobs_without_queueing(self):
         with (
             patch.object(app, "gpu_available", return_value=False),

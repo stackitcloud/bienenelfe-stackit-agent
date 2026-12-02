@@ -10,6 +10,7 @@ The product is an application around Kolibri 1.1, not a separately fine-tuned mo
 | Knowledge gateway | `services/knowledge/` | Profiles, routing, retrieval, model calls and streaming status |
 | Semantic search | `services/semantic/` | CPU embeddings, passage index and reranking |
 | Validator | `services/validator/` | Offline HCL and provider-schema checks; no infrastructure apply |
+| Image contract | `services/contracts/` | Versioned image plans, graph invariants and renderer-independent JSON Schema |
 | Media | `services/media/` | Queued vision, image, video and audio jobs on the dedicated private L40S worker; optional shared-host profile |
 | WebUI | `deploy/webui/` | Personal accounts, chat and managed profile metadata |
 | Search | `deploy/search/` | SearXNG web discovery |
