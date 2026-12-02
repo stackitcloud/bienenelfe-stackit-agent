@@ -425,6 +425,7 @@ def create(request: Generate, authorization: str = Header(default="")):
         raise HTTPException(503, "Model download is not ready")
     if (
         request.image_plan
+        and CONFIG.get("diagram_review", False)
         and request.image_plan.representation == "diagram"
         and not availability["models"].get("analysis")
     ):

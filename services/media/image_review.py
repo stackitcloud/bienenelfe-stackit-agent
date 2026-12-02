@@ -1,4 +1,4 @@
-"""Bounded diagram generation/review: immutable plan, original inputs, at most one retry."""
+"""Experimental opt-in review: original inputs and at most one new-seed retry."""
 
 import json
 from pathlib import Path
@@ -69,14 +69,13 @@ def run(directory, job, runner=subprocess.run):
     if stored["sha256"] != digest(plan) or stored["plan"] != plan.model_dump():
         raise ValueError("The stored image plan does not match the job")
     attempts = []
-    focus = []
     # Retry only a definite failed check, never endlessly chase an uncertain review.
     for number in range(2):
         folder = directory / f"attempt-{number}"
         folder.mkdir()
         for i in range(job.get("input_count", 0)):
             shutil.copyfile(directory / f"input-{i}.png", folder / f"input-{i}.png")
-        request = {**job, "seed": (job["seed"] + number) % 2147483647, "plan_focus": focus}
+        request = {**job, "seed": (job["seed"] + number) % 2147483647}
         (folder / "request.json").write_text(json.dumps(request))
         progress(directory, "image_retry" if number else "generating")
         runner([sys.executable, "/app/worker.py", str(folder)], check=True)
@@ -85,7 +84,6 @@ def run(directory, job, runner=subprocess.run):
         attempts.append({"attempt": number, "seed": request["seed"], "review": verdict})
         if verdict["status"] != "fail":
             break
-        focus = [c["id"] for c in verdict["checks"] if c["verdict"] == "fail"]
 
     # Prefer the result with fewer failed/uncertain checks; retain the earlier one on ties.
     def score(a):

@@ -1,3 +1,5 @@
+# Experimental graph review is opt-in; production uses the original raster generation path.
+diagram_review: false
 # Dedicated L40S profile. Model and adapter changes require a GPU quality check.
 image:
   model: black-forest-labs/flux-3-image-klein

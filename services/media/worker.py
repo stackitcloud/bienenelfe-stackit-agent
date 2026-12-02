@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageOps
 from model_config import model_kind, dimensions, video_frames
-from image_handoff import ImagePlan, compile_prompt, digest
+from image_handoff import ImagePlan, digest
 
 jobdir = Path(sys.argv[1])
 job = json.loads((jobdir / "request.json").read_text())
@@ -14,8 +14,6 @@ images = [
     Image.open(jobdir / f"input-{i}.png").convert("RGB") for i in range(job.get("input_count", 0))
 ]
 plan = ImagePlan.model_validate(job["image_plan"]) if job.get("image_plan") else None
-if plan:
-    job["prompt"] = compile_prompt(plan, job.get("plan_focus", []))
 kind = model_kind(job["kind"], bool(images), config)
 spec = config[kind]
 
@@ -29,6 +27,7 @@ def progress(stage, step=0, total=0):
 def finish(details):
     if plan:
         details["plan_sha256"] = digest(plan)
+        details["plan_usage"] = "sidecar"
     if spec.get("quantization"):
         details["quantization"] = spec["quantization"]
     if spec.get("distillation"):

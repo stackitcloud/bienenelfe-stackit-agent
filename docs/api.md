@@ -158,7 +158,7 @@ Via the same chat endpoint and model ID `STACKIT-Assistent`, image and video req
 
 The visible profile name is **STACKIT Assistant**. Keep using `STACKIT-Assistent` as the API model ID; it remains stable for existing clients and chats. Instructions and fixed progress messages use English. Generated answers follow the language of the current request or an explicitly requested language.
 
-Planned images also return a signed **Download image plan (JSON)** link. Diagram responses include an automated visual-check result; clients should display failures and uncertainty alongside the image. The versioned graph contract and internal plan endpoints are documented in [structured image plans](image-plans.md). Future renderers can consume that plan without parsing chat text or extracting connections from pixels.
+Planned images also return a signed **Download image plan (JSON)** link. The plan describes intent, not verified pixels. Automatic diagram review is disabled by default; clients must not interpret a completed render as confirmation that its connections match the plan. The versioned graph contract and internal plan endpoints are documented in [structured image plans](image-plans.md). Future renderers can consume that plan without parsing chat text or extracting connections from pixels.
 
 ### Image inputs
 

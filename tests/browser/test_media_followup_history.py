@@ -146,9 +146,12 @@ async def main():
             assert plan["sha256"] == job["result"]["plan_sha256"]
             assert plan["plan"]["scope"] == "patch"
             assert plan["plan"]["representation"] == "diagram"
-            assert job["result"]["review"]["status"] in ("pass", "fail", "uncertain")
-            assert len(job["result"]["attempts"]) <= 2
-            if job["result"]["review"]["status"] != "pass":
+            assert job["result"]["plan_usage"] == "sidecar"
+            assert job["result"]["prompt_upsampler"]
+            if review := job["result"].get("review"):
+                assert review["status"] in ("pass", "fail", "uncertain")
+                assert len(job["result"]["attempts"]) <= 2
+            if review and review["status"] != "pass":
                 assert await page.get_by_text(
                     "The image was generated, but its visual check", exact=False
                 ).count()

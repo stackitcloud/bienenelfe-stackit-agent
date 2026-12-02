@@ -24,6 +24,30 @@ AUDIO_EMPTY = dict(
 
 
 class PreparationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_new_images_receive_visual_preparation(self):
+        route = Route(
+            question="Draw a scene",
+            task="media",
+            format="media",
+            media=[{"kind": "image", "prompt": "Draft scene"}],
+        )
+        prepared = {
+            "prompt": "A concrete visual description in English.",
+            "seconds": 3,
+            "preserve_appearance": False,
+            **AUDIO_EMPTY,
+        }
+        with (
+            config.bind(config.load_bundle(ROOT / "assistant")),
+            patch(
+                "orchestrator.llm", new_callable=AsyncMock, return_value=(json.dumps(prepared), {})
+            ) as llm,
+        ):
+            result = await prepare(None, route, [{"role": "user", "content": "Draw a scene"}])
+        llm.assert_awaited_once()
+        self.assertEqual(result.media[0].prompt, prepared["prompt"])
+        self.assertEqual(result.media[0].kind, "image")
+
     async def test_prepared_audio_components_are_selected_before_dispatch(self):
         from orchestrator import run
         from types import SimpleNamespace

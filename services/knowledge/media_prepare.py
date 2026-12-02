@@ -77,7 +77,7 @@ async def prepare(client, route, messages, trace=None):
         else None
     )
     for spec in route.media:
-        if spec.kind in ("analysis", "image"):
+        if spec.kind == "analysis":
             items.append(spec)
             continue
         await report(

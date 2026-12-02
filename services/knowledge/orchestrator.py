@@ -305,9 +305,7 @@ async def run(payload, backend, deadline=None):
             # that exist only in the reference pixels.
             if not trace.get("reference_edit_requested"):
                 if snap.texts.get("media_prepare"):
-                    counts["planning_calls"] += sum(
-                        item.kind not in ("analysis", "image") for item in route.media
-                    )
+                    counts["planning_calls"] += sum(item.kind != "analysis" for item in route.media)
                 route = await prepare(client, route, messages, trace=trace)
             if snap.texts.get("image_plan"):
                 from image_planning import prepare as prepare_image_plan
