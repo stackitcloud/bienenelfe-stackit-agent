@@ -37,5 +37,7 @@ apt-get update
 apt-get install -y nvidia-container-toolkit
 nvidia-ctk runtime configure --runtime=docker
 systemctl restart docker
+systemctl enable --now nvidia-cdi-refresh.path
+systemctl restart nvidia-cdi-refresh.service
 touch /var/lib/kolibri/media-host-ready
 echo 'Media host ready. Deploy the media Compose service next.'

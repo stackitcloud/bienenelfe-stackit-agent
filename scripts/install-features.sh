@@ -82,4 +82,5 @@ TimeoutStartSec=420
 UNIT
 systemctl daemon-reload
 docker compose ps
+bash scripts/install-supervision.sh application
 printf 'Open WebUI is ready. Admin credentials: /opt/kolibri/.secrets/admin.json (root only).\n'

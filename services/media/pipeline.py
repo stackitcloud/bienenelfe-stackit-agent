@@ -8,9 +8,12 @@ import time
 from pathlib import Path
 import yaml
 from audio_mix import duration, mix
+from gpu_health import gpu_available, UNAVAILABLE
 
 
 def run(directory):
+    if not gpu_available():
+        raise ValueError(UNAVAILABLE)
     job = json.loads((directory / "request.json").read_text())
     settings = yaml.safe_load(Path(os.environ.get("MEDIA_CONFIG", "/app/models.yaml")).read_text())
     sound = bool(job.get("speech_text") or job.get("music_prompt"))

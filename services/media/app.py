@@ -13,6 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from image_inputs import decode_image, MAX_ENCODED
 from model_config import model_kind, artifacts_ready
+from gpu_health import gpu_available, UNAVAILABLE
 from typing import Annotated
 
 DATA = Path(os.environ.get("MEDIA_DATA_DIR", "/data"))
@@ -319,7 +320,16 @@ def health():
         for k in ("image", "video", "analysis", "video_image", "image_edit", "speech", "music")
         if k in CONFIG
     }
-    return {"status": "ok" if all(ready.values()) else "models_missing", "models": ready}
+    gpu = gpu_available()
+    return {
+        "status": "gpu_unavailable"
+        if not gpu
+        else "ok"
+        if all(ready.values())
+        else "models_missing",
+        "models": ready,
+        "gpu_available": gpu,
+    }
 
 
 @app.post("/jobs", status_code=202)
@@ -394,7 +404,10 @@ def create(request: Generate, authorization: str = Header(default="")):
             422,
             f"This video profile supports at most {CONFIG[selected_kind].get('max_seconds', 5)} seconds. The requested duration was not shortened.",
         )
-    if not health()["models"].get(selected_kind, False):
+    availability = health()
+    if availability["status"] == "gpu_unavailable":
+        raise HTTPException(503, UNAVAILABLE)
+    if not availability["models"].get(selected_kind, False):
         raise HTTPException(503, "Model download is not ready")
     images = [decode_image(value, resolve_artifact) for value in request.images]
     with LOCK, db() as c:

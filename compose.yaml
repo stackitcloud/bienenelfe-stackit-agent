@@ -5,7 +5,10 @@ services:
     container_name: kolibri
     restart: unless-stopped
     init: true
-    gpus: all
+    devices:
+      - nvidia.com/gpu=all
+    environment:
+      NVIDIA_VISIBLE_DEVICES: void
     shm_size: 8g
     ports:
       - "127.0.0.1:8000:8000"
@@ -44,7 +47,7 @@ services:
         - CMD
         - /venv/bin/python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read()"
+        - "import subprocess,urllib.request; subprocess.run(['nvidia-smi','-L'],check=True,capture_output=True,timeout=2); urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"
       interval: 10s
       timeout: 6s
       start_period: 5m
@@ -90,13 +93,9 @@ services:
     environment:
       MEDIA_PUBLIC_BASE_URL: https://${WEB_DOMAIN}
       HF_HUB_OFFLINE: "1"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              device_ids: ["0"]
-              capabilities: [gpu]
+      NVIDIA_VISIBLE_DEVICES: void
+    devices:
+      - nvidia.com/gpu=0
     volumes:
       - media_models:/models:ro
       - media_data:/data
@@ -135,6 +134,12 @@ services:
     restart: unless-stopped
     volumes:
       - ./.secrets/search-settings.yml:/etc/searxng/settings.yml:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
   webui:
     image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
     restart: unless-stopped

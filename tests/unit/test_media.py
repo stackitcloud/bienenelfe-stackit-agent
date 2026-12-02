@@ -52,6 +52,41 @@ class MediaTests(unittest.TestCase):
             self.client.post("/jobs", json={"kind": "image", "prompt": "bird"}).status_code, 401
         )
 
+    def test_missing_gpu_is_unhealthy_and_rejects_jobs_without_queueing(self):
+        with (
+            patch.object(app, "gpu_available", return_value=False),
+            patch.object(app, "artifacts_ready", return_value=True),
+        ):
+            self.assertEqual(self.client.get("/health").json()["status"], "gpu_unavailable")
+            response = self.client.post(
+                "/jobs", json={"kind": "image", "prompt": "A bird"}, headers=self.auth
+            )
+            self.assertEqual(response.status_code, 503)
+            self.assertIn("GPU is unavailable", response.json()["detail"])
+            with app.db() as c:
+                self.assertEqual(c.execute("SELECT count(*) FROM jobs").fetchone()[0], 0)
+        with (
+            patch.object(app, "gpu_available", return_value=True),
+            patch.object(app, "artifacts_ready", return_value=True),
+        ):
+            self.assertEqual(self.client.get("/health").json()["status"], "ok")
+
+    def test_gpu_probe_handles_lost_devices_timeout_and_missing_tool(self):
+        import gpu_health
+        import subprocess
+        from unittest.mock import Mock
+
+        for result, expected in (
+            (Mock(returncode=0, stdout="GPU-test\n"), True),
+            (Mock(returncode=1, stdout=""), False),
+            (Mock(returncode=0, stdout=""), False),
+        ):
+            with patch.object(gpu_health.subprocess, "run", return_value=result):
+                self.assertEqual(gpu_health.gpu_available(), expected)
+        for error in (FileNotFoundError(), subprocess.TimeoutExpired("nvidia-smi", 2)):
+            with patch.object(gpu_health.subprocess, "run", side_effect=error):
+                self.assertFalse(gpu_health.gpu_available())
+
     def test_strict_inputs(self):
         self.assertEqual(self.create(seconds=121).status_code, 422)
         self.assertEqual(self.create(model="external").status_code, 422)

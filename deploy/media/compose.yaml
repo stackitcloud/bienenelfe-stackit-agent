@@ -9,9 +9,11 @@ services:
       MEDIA_PUBLIC_BASE_URL: https://${WEB_DOMAIN:?Set the existing application hostname}
       MEDIA_CONFIG: /app/models.quality.yaml
       HF_HUB_OFFLINE: "1"
+      NVIDIA_VISIBLE_DEVICES: void
     ports:
       - "${MEDIA_BIND_IP:?Set the private NIC address}:8093:8093"
-    gpus: all
+    devices:
+      - nvidia.com/gpu=all
     volumes:
       - media_models:/models:ro
       - media_data:/data

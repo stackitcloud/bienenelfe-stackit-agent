@@ -12,6 +12,33 @@ Run these from the operator checkout:
 
 Do not print `.env`, private configuration, credentials or entire application databases into issue reports. Capture only the affected request's diagnostics and redact identifying values.
 
+## Boot and automatic recovery
+
+Both hosts enable Docker, containerd and NVIDIA CDI refresh at boot. The application host runs `kolibri.service`; the dedicated worker runs `kolibri-media.service`. Their systemd units start the configured Compose deployment from local images and wait for health checks. Startup failures retry after 30 seconds. They do not download models, pull images or rebuild code during recovery.
+
+Every container uses `restart: unless-stopped` for process exits. In addition, `kolibri-recovery.timer` checks the deployment once per minute. After two failed observations it recreates missing, stopped or unhealthy services, with a ten-minute cooldown per service. Healthy and starting containers are left alone. Services configured with zero replicas, including the retired shared-host media worker, stay disabled. Diagnostic output is in `journalctl -u kolibri-recovery.service`; a persistent failure still needs operator investigation.
+
+Install or refresh the units on the appropriate host with `sudo bash /opt/kolibri/scripts/install-supervision.sh application` or `media`. The regular application and dedicated-worker deployment scripts install these units automatically. Check them with:
+
+```bash
+sudo systemctl status kolibri-recovery.timer
+sudo journalctl -u kolibri-recovery.service --since today
+# Application host:
+sudo systemctl status kolibri.service
+# Media host:
+sudo systemctl status kolibri-media.service
+```
+
+For planned maintenance, create `/opt/kolibri/.local/maintenance` before stopping containers. Automatic startup/recovery skips work while this file exists. Remove it and start the host's service or run `sudo python3 /opt/kolibri/scripts/supervise.py application start` (use `media` on the worker) to resume. Without maintenance mode, manually stopped enabled services are restarted by the supervisor. Recovery is serialized with startup/shutdown through a host-local lock.
+
+In-flight generation cannot resume a lost GPU computation: interrupted requests are marked failed; queued jobs remain queued and run after recovery. Accounts, chats, models and completed artifacts remain in their persistent volumes. Host unavailability, exhausted disk space and broken credentials are not repaired by restarting a container.
+
+### GPU access after system updates
+
+GPU services use native CDI device mappings instead of the legacy Docker GPU hook. The latter can lose device access after a systemd reload, while the host GPU still works. Docker with native CDI enabled (28.3 or newer by default) and NVIDIA Container Toolkit with automatic CDI refresh (1.18 or newer) are required. See [NVIDIA troubleshooting](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/troubleshooting.html) and [CDI support](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html).
+
+Media health now checks GPU visibility as well as pinned model artifacts. Unavailable GPUs reject new jobs with an explicit temporary-service error; the pipeline checks again before starting work. The language-model health check also verifies NVIDIA device access. Do not disable system security updates to avoid this failure.
+
 ## Configuration and application updates
 
 For profile, prompt or plugin changes, edit `assistant/`, then run:

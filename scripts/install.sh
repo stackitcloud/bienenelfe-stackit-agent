@@ -46,6 +46,8 @@ apt-get update
 apt-get install -y nvidia-container-toolkit
 nvidia-ctk runtime configure --runtime=docker
 systemctl restart docker
+systemctl enable --now nvidia-cdi-refresh.path
+systemctl restart nvidia-cdi-refresh.service
 
 llama_commit=$(tr -d '\n' < /opt/kolibri/llama.commit)
 [[ $llama_commit =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid llama.cpp commit' >&2; exit 1; }
@@ -77,7 +79,7 @@ After=docker.service network-online.target
 Restart=on-failure
 RestartSec=15
 ExecStartPre=-/usr/bin/docker rm -f kolibri
-ExecStart=/usr/bin/docker run --rm --name kolibri --gpus all --init --shm-size=8g -p 127.0.0.1:8000:8000 -v /var/lib/kolibri:/models:ro kolibri-llama:$llama_commit --model /models/Kolibri-1.1-Q4_K_M.gguf --alias kolibri-1.1 --host 0.0.0.0 --port 8000 --n-gpu-layers 999 --split-mode layer --tensor-split 1,1 --ctx-size 65536 --parallel 1 --temp 1.0 --top-p 0.99 --top-k 128
+ExecStart=/usr/bin/docker run --rm --name kolibri --device nvidia.com/gpu=all -e NVIDIA_VISIBLE_DEVICES=void --init --shm-size=8g -p 127.0.0.1:8000:8000 -v /var/lib/kolibri:/models:ro kolibri-llama:$llama_commit --model /models/Kolibri-1.1-Q4_K_M.gguf --alias kolibri-1.1 --host 0.0.0.0 --port 8000 --n-gpu-layers 999 --split-mode layer --tensor-split 1,1 --ctx-size 65536 --parallel 1 --temp 1.0 --top-p 0.99 --top-k 128
 ExecStop=/usr/bin/docker stop -t 30 kolibri
 TimeoutStartSec=0
 TimeoutStopSec=45

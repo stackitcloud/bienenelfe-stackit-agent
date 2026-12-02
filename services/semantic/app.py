@@ -69,7 +69,7 @@ def reload_matrix():
 
 def refresh():
     # Read current source snapshots. Each passage has a content key, so updated docs replace old vectors.
-    with sqlite3.connect("/data/knowledge.db", timeout=60) as c:
+    with sqlite3.connect("file:/data/knowledge.db?mode=ro", uri=True, timeout=60) as c:
         docs = c.execute(
             "SELECT id,source,title,body FROM documents WHERE source!='pim' AND lower(title) NOT LIKE '%changelog%'"
         ).fetchall()

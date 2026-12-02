@@ -16,7 +16,7 @@ if [[ -f .local/huggingface.token ]]; then
   [[ "$download_token" =~ ^/run/kolibri-hf-token\.[a-zA-Z0-9]+$ ]]
   bash scripts/ssh-media.sh "sudo tee '$download_token' >/dev/null" < .local/huggingface.token
 fi
-tar --exclude=__pycache__ --exclude='*.pyc' -czf - services/media deploy/media | \
+tar --exclude=__pycache__ --exclude='*.pyc' -czf - services/media deploy/media scripts/supervise.py scripts/install-supervision.sh | \
   bash scripts/ssh-media.sh 'sudo mkdir -p /opt/kolibri; sudo tar -xzf - -C /opt/kolibri'
 bash scripts/ssh-media.sh "cd /opt/kolibri && sudo bash -s -- '$download_token'" <<'REMOTE'
 set -euo pipefail
@@ -35,4 +35,5 @@ compose=(docker compose --env-file .env -f deploy/media/compose.yaml)
 docker volume create kolibri_media_models >/dev/null
 docker run --rm --name kolibri-media-download "${token_options[@]}" -e HF_HUB_OFFLINE=0 -e MEDIA_CONFIG=/app/models.quality.yaml -v kolibri_media_models:/models --entrypoint python kolibri-media:quality /app/download.py
 "${compose[@]}" up -d --wait --wait-timeout 180
+bash scripts/install-supervision.sh media
 REMOTE
