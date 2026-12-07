@@ -98,6 +98,7 @@ class Parameters(Strict):
 
 
 class Profile(Strict):
+    aliases: list[str] = Field(default_factory=list, max_length=16)
     id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$")
     name: str = Field(min_length=1, max_length=100)
     description: str = Field(default="", max_length=1000)
@@ -324,6 +325,13 @@ class Snapshot:
     plugin_texts: dict
     options: dict
 
+    def resolve_profile(self, model):
+        if not isinstance(model, str):
+            return None
+        return self.profiles.get(model) or next(
+            (p for p in self.profiles.values() if model in p.aliases), None
+        )
+
     def active_plugins(self, profile=None):
         p = self.profiles[profile or self.settings.default_profile]
         return {
@@ -478,6 +486,14 @@ def load_bundle(path):
                 "music_generation",
             ):
                 options[p.id] = MediaGeneration.model_validate(p.options)
+    identifiers = set(profile_ids)
+    for profile in profiles.values():
+        for alias in profile.aliases:
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", alias):
+                raise ValueError("Invalid profile alias: " + alias)
+            if alias in identifiers:
+                raise ValueError("Duplicate profile alias: " + alias)
+            identifiers.add(alias)
     if settings.default_profile not in profiles:
         raise ValueError("Default profile does not exist or is disabled")
     sources = [s for p in plugins.values() for s in p.sources]

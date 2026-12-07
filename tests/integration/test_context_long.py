@@ -55,7 +55,7 @@ async def main():
                 },
             ]
         )
-    body = {"messages": messages, "max_tokens": 3200, "model": "kolibri-1.1"}
+    body = {"messages": messages, "max_tokens": 3200, "model": "bienenelfe-1.1"}
     async with httpx.AsyncClient(timeout=120) as c:
         count = await fit_context(body, c)
         assert count <= 16384 - 3200 - 256

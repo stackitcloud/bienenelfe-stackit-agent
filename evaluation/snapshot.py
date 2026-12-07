@@ -20,7 +20,7 @@ def fetch(url):
         def redirect_request(self, *args, **kwargs):
             return None
 
-    req = urllib.request.Request(url, headers={"User-Agent": "STACKIT-Kolibri-Evaluation/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "STACKIT-Bienenelfe-Evaluation/1.0"})
     with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
         raw = response.read(2_000_001)
         if len(raw) > 2_000_000:

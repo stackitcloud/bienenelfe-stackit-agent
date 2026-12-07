@@ -44,7 +44,7 @@ try:
     d = call(
         "/api/chat/completions",
         {
-            "model": "Kolibri-1.1",
+            "model": "Bienenelfe-1.1",
             "messages": [{"role": "user", "content": "Antworte nur mit: bereit"}],
             "stream": False,
             "max_tokens": 200,

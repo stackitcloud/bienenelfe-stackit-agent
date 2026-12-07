@@ -1,8 +1,8 @@
-# Kolibri STACKIT Agent
+# Bienenelfe STACKIT Agent
 
-A self-hosted assistant running Kolibri 1.1 on STACKIT, with Open WebUI, scoped research tools, validated Terraform examples and local image, video, speech and music models.
+A self-hosted assistant running Bienenelfe 1.1 on STACKIT, with Open WebUI, scoped research tools, validated Terraform examples and local image, video, speech and music models.
 
-The assistant uses general knowledge by default and selects extensions when a request needs them. STACKIT sources include the PIM catalog, documentation, Cloud Framework, public service documents, CLI, SDK, Terraform provider and Landing Zone Accelerator repositories. The extensions are configured in YAML and Markdown; they do not modify Kolibri's model weights.
+The assistant uses general knowledge by default and selects extensions when a request needs them. STACKIT sources include the PIM catalog, documentation, Cloud Framework, public service documents, CLI, SDK, Terraform provider and Landing Zone Accelerator repositories. The extensions are configured in YAML and Markdown; they do not modify Bienenelfe's model weights.
 
 ## Capabilities
 
@@ -12,7 +12,7 @@ The assistant uses general knowledge by default and selects extensions when a re
 - Image analysis, image editing, text-to-image, text-to-video and image-to-video.
 - Spoken recordings, music and automatically assembled video soundtracks from chat requests.
 
-The reference deployment uses an `n2.28d.g2` VM with two L40S GPUs for Kolibri and an optional private `n2.14d.g1` worker with one L40S for higher-quality image/video generation. All inference runs on STACKIT. Model output can still be incomplete or incorrect; validation and retrieval do not establish factual correctness. See the [architecture](docs/architecture.md), [media profiles](docs/media.md) and [quality guide](docs/quality.md).
+The reference deployment uses an `n2.28d.g2` VM with two L40S GPUs for Bienenelfe and an optional private `n2.14d.g1` worker with one L40S for higher-quality image/video generation. All inference runs on STACKIT. Model output can still be incomplete or incorrect; validation and retrieval do not establish factual correctness. See the [architecture](docs/architecture.md), [media profiles](docs/media.md) and [quality guide](docs/quality.md).
 
 ## Get started
 

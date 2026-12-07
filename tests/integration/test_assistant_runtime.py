@@ -113,7 +113,7 @@ class RuntimeTests(unittest.TestCase):
                 "id": "test",
                 "object": "chat.completion",
                 "created": 1,
-                "model": "kolibri-1.1",
+                "model": "bienenelfe-1.1",
                 "choices": [],
             }
 
@@ -171,7 +171,7 @@ class RuntimeTests(unittest.TestCase):
                 if stage == "planning"
                 else "OK"
             )
-            return content, {"id": "test", "created": 1, "model": "kolibri-1.1", "choices": []}
+            return content, {"id": "test", "created": 1, "model": "bienenelfe-1.1", "choices": []}
 
         def search(*args, **kw):
             calls.append(args[0])
@@ -207,7 +207,7 @@ class RuntimeTests(unittest.TestCase):
                 await orchestrator.llm(Client(), [{"role": "user", "content": "Test"}])
 
         asyncio.run(invoke())
-        self.assertEqual(captured[0]["model"], "kolibri-1.1")
+        self.assertEqual(captured[0]["model"], "bienenelfe-1.1")
         self.assertEqual(captured[0]["temperature"], 0.25)
         self.assertEqual(captured[0]["max_tokens"], 1000)
 

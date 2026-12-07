@@ -29,5 +29,5 @@ auth = call("/api/v1/auths/signin", {"email": a["email"], "password": a["passwor
 assert auth["role"] == "admin"
 assert call("/api/config")["features"]["enable_signup"] is False
 models = call("/api/models", token=auth["token"])
-assert {"STACKIT-Assistent", "Kolibri-1.1"} <= {m["id"] for m in models["data"]}
+assert {"STACKIT-Assistent", "Bienenelfe-1.1"} <= {m["id"] for m in models["data"]}
 print("HTTPS login, disabled public registration, protected APIs and both models: OK")

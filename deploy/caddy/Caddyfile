@@ -9,3 +9,17 @@
 http://:8080 {
     reverse_proxy webui:8080
 }
+
+# Keep old API clients working: cross-host redirects can discard Authorization.
+# Set LEGACY_WEB_ADDRESS=https://<previous-hostname> during a domain migration.
+{$LEGACY_WEB_ADDRESS:http://legacy.invalid} {
+    handle /api/* {
+        reverse_proxy webui:8080
+    }
+    handle /ws/* {
+        reverse_proxy webui:8080
+    }
+    handle {
+        redir https://{$WEB_DOMAIN}{uri} 308
+    }
+}

@@ -1,5 +1,5 @@
 locals {
-  labels = { application = "kolibri", purpose = "gpu-test", managed-by = "opentofu" }
+  labels = { application = "bienenelfe", purpose = "gpu-test", managed-by = "opentofu" }
   cloud_init = join("\n", ["#cloud-config", yamlencode({
     write_files = [
       { path = "/opt/kolibri/install.sh", permissions = "0750", owner = "root:root", content = file("${path.module}/../../scripts/install.sh") },
@@ -15,7 +15,7 @@ resource "stackit_key_pair" "kolibri" {
 }
 resource "stackit_network" "kolibri" {
   project_id  = var.project_id
-  name        = "kolibri-test"
+  name        = "bienenelfe"
   ipv4_prefix = "10.77.0.0/24"
   routed      = true
   labels      = local.labels
@@ -24,7 +24,7 @@ resource "stackit_network" "kolibri" {
 # Recreating the same rule explicitly results in a 409 Conflict.
 resource "stackit_security_group" "kolibri" {
   project_id = var.project_id
-  name       = "kolibri-test"
+  name       = "bienenelfe"
   stateful   = true
   labels     = local.labels
 }
@@ -53,7 +53,7 @@ resource "stackit_network_interface" "kolibri" {
   network_id         = stackit_network.kolibri.network_id
   security_group_ids = [stackit_security_group.kolibri.security_group_id]
   security           = true
-  name               = "kolibri-test"
+  name               = "bienenelfe"
   labels             = local.labels
 }
 resource "stackit_public_ip" "kolibri" {
@@ -63,7 +63,7 @@ resource "stackit_public_ip" "kolibri" {
 }
 resource "stackit_server" "kolibri" {
   project_id         = var.project_id
-  name               = "kolibri-test"
+  name               = "bienenelfe"
   machine_type       = var.machine_type
   availability_zone  = var.availability_zone
   keypair_name       = stackit_key_pair.kolibri.name
@@ -81,6 +81,7 @@ resource "stackit_server" "kolibri" {
   depends_on = [stackit_public_ip.kolibri, stackit_security_group_rule.ssh]
   lifecycle {
     # Managed in place by terraform_data.storage_performance; see storage.tf.
-    ignore_changes = [boot_volume.performance_class]
+    # cloud-init is first-boot provisioning; routine updates use deployment scripts.
+    ignore_changes = [boot_volume.performance_class, user_data]
   }
 }

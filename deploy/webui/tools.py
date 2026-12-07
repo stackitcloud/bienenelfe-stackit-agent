@@ -1,6 +1,6 @@
 """
 title: STACKIT sources and web research
-author: STACKIT Kolibri Demo
+author: STACKIT Bienenelfe Demo
 version: 1.0.0
 requirements: httpx
 """

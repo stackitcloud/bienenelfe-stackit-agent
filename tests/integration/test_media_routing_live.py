@@ -12,7 +12,7 @@ async def main():
     with c.bind(c.current()):
         cases = [
             (
-                "Erzeuge ein fotorealistisches Bild eines Kolibris vor einer blauen Blume.",
+                "Erzeuge ein fotorealistisches Bild eines Bienenelfes vor einer blauen Blume.",
                 "media",
                 "image",
             ),
@@ -22,7 +22,7 @@ async def main():
                 "video",
             ),
             ("Erkläre mir kurz, was ein Bildgenerierungsmodell macht.", "general", None),
-            ("Schreibe mir ein Drehbuch für ein Video über einen Kolibri.", "general", None),
+            ("Schreibe mir ein Drehbuch für ein Video über einen Bienenelfe.", "general", None),
         ]
         image = "https://example.test/media/jobs/" + "a" * 32 + "/result.png?key=private"
         history = [

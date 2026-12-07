@@ -23,7 +23,7 @@ else:
 p=pathlib.Path('.secrets/knowledge.env')
 if not p.exists():p.write_text('SERVICE_TOKEN='+a['service_token']+'\n')
 p=pathlib.Path('.secrets/webui.env')
-if not p.exists():p.write_text('OPENAI_API_KEY='+a['service_token']+'\nWEBUI_SECRET_KEY='+secrets.token_urlsafe(48)+'\nWEBUI_ADMIN_EMAIL='+a['email']+'\nWEBUI_ADMIN_PASSWORD='+a['password']+'\nWEBUI_ADMIN_NAME=Kolibri Administrator\n')
+if not p.exists():p.write_text('OPENAI_API_KEY='+a['service_token']+'\nWEBUI_SECRET_KEY='+secrets.token_urlsafe(48)+'\nWEBUI_ADMIN_EMAIL='+a['email']+'\nWEBUI_ADMIN_PASSWORD='+a['password']+'\nWEBUI_ADMIN_NAME=Bienenelfe Administrator\n')
 PY
 python3 deploy/search/configure.py
 # Create the media environment before Compose resolves env_file declarations.
@@ -49,7 +49,7 @@ if ! grep -q 'docker compose' /etc/systemd/system/kolibri.service; then
 fi
 cat > /etc/systemd/system/kolibri.service <<'UNIT'
 [Unit]
-Description=Kolibri, Open WebUI and STACKIT knowledge
+Description=Bienenelfe, Open WebUI and STACKIT knowledge
 Requires=docker.service
 After=docker.service network-online.target
 PartOf=docker.service

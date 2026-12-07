@@ -9,7 +9,7 @@ The active `video-composition` extension creates one edited film from several sh
 - Optional controls: `Use three scenes: morning light, a sailboat, then sunset. Make the film vertical, twelve seconds in total, with soft fades and no audio.`
 - Optional continuation: `Create a twelve-second film of a flowing stream. Continue the same shot throughout, without scene changes.`
 
-The result is a single MP4 with playback and download in the chat. The progress messages report the current scene/part and real model steps. Scene descriptions and rendering instructions remain internal. Requests that only ask for a storyboard or advice do not start generation. The direct `Kolibri-1.1` profile remains a text-only model without these tools.
+The result is a single MP4 with playback and download in the chat. The progress messages report the current scene/part and real model steps. Scene descriptions and rendering instructions remain internal. Requests that only ask for a storyboard or advice do not start generation. The direct `Bienenelfe-1.1` profile remains a text-only model without these tools.
 
 Individual scene timecodes, uploaded video editing and a manual timeline editor are not exposed in this version. Optional control is through total duration, scene descriptions/count, aspect, transition style, continuity and soundtrack requests.
 

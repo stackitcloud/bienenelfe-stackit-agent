@@ -15,7 +15,7 @@ async def main():
     app.httpx.AsyncClient = lambda **kw: real(transport=httpx.MockTransport(respond), **kw)
     try:
         r = await app.completion(
-            {"model": "Kolibri-1.1", "messages": [{"role": "user", "content": "test"}]},
+            {"model": "Bienenelfe-1.1", "messages": [{"role": "user", "content": "test"}]},
             "Bearer " + os.environ["SERVICE_TOKEN"],
         )
         assert r.status_code == 400

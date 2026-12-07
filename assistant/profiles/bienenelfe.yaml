@@ -1,0 +1,11 @@
+id: Bienenelfe-1.1
+aliases: [Kolibri-1.1, kolibri-1.1, bienenelfe-1.1]
+name: Bienenelfe-1.1
+description: Direct chat with Bienenelfe 1.1 without automatic STACKIT source research.
+mode: direct
+enabled: true
+plugins: []
+parameters:
+  temperature: 1.0
+  reasoning_effort: low
+  max_tokens: 8192

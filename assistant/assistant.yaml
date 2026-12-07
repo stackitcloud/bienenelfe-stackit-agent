@@ -1,6 +1,6 @@
 schema_version: 2
 default_profile: STACKIT-Assistent
-backend_model: kolibri-1.1
+backend_model: bienenelfe-1.1
 runtime:
   context_tokens: 65536
   safety_tokens: 256

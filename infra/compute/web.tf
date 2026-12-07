@@ -7,7 +7,7 @@ resource "stackit_security_group_rule" "web" {
   ip_range          = each.value
   protocol          = { name = "tcp" }
   port_range        = { min = 8000, max = 8000 }
-  description       = "Kolibri WebUI and API from allowed client IPv4"
+  description       = "Bienenelfe WebUI and API from allowed client IPv4"
 }
 
 output "web_url" {

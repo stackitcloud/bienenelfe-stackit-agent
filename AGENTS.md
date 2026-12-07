@@ -4,7 +4,7 @@ Instructions for coding agents (Claude Code, Codex, Cursor and similar) working 
 
 ## What this repository is
 
-A self-hosted assistant around the Kolibri 1.1 model on STACKIT: an Open WebUI front end, a knowledge gateway that routes requests to plugins (research, Terraform validation, media), and the OpenTofu/cloud-init code that deploys it. There is no fine-tuning; behavior comes from `assistant/` configuration and the services. Start with [docs/architecture.md](docs/architecture.md).
+A self-hosted assistant around the Bienenelfe 1.1 model on STACKIT: an Open WebUI front end, a knowledge gateway that routes requests to plugins (research, Terraform validation, media), and the OpenTofu/cloud-init code that deploys it. There is no fine-tuning; behavior comes from `assistant/` configuration and the services. Start with [docs/architecture.md](docs/architecture.md).
 
 ## Commands
 

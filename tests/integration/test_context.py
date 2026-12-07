@@ -33,7 +33,7 @@ async def main():
                 "content": "public source excerpt and evidence. " * 5000,
             },
         ],
-        "model": "kolibri-1.1",
+        "model": "bienenelfe-1.1",
         "max_tokens": 2400,
         "tools": [
             {
@@ -52,7 +52,7 @@ async def main():
         assert args["messages"][-2]["tool_calls"][0]["id"] == "test_call"
         print("Oversized tool result safely fitted:", count, "tokens; tool pairing preserved")
         old = {
-            "model": "kolibri-1.1",
+            "model": "bienenelfe-1.1",
             "max_tokens": 2400,
             "messages": [
                 {"role": "user", "content": "Old conversation. " * 8000},

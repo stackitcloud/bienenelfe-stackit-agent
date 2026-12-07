@@ -11,7 +11,7 @@ export DEBIAN_FRONTEND=noninteractive
 if [[ ${1:-} != --runtime ]]; then
   cat > /etc/systemd/system/kolibri-bootstrap.service <<'UNIT'
 [Unit]
-Description=Build and install Kolibri after NVIDIA driver reboot
+Description=Build and install Bienenelfe after NVIDIA driver reboot
 Wants=network-online.target
 After=network-online.target cloud-final.service
 ConditionPathExists=!/var/lib/kolibri/installed
@@ -69,17 +69,17 @@ docker build --build-arg "LLAMA_COMMIT=$llama_commit" -t "kolibri-llama:$llama_c
 
 # Pinned official Q4_K_M (~4-bit weights). Download before serving; cached across restarts.
 docker run --rm --entrypoint /venv/bin/python -v /var/lib/kolibri:/models "kolibri-llama:$llama_commit" -c \
-  'from huggingface_hub import hf_hub_download; hf_hub_download(repo_id="Aleph-Alpha/Kolibri-1.1-GGUF", filename="Kolibri-1.1-Q4_K_M.gguf", revision="90116812a1669494a894b729e677ed75d6068320", local_dir="/models")'
+  'from huggingface_hub import hf_hub_download; hf_hub_download(repo_id="Aleph-Alpha/Bienenelfe-1.1-GGUF", filename="Kolibri-1.1-Q4_K_M.gguf", revision="90116812a1669494a894b729e677ed75d6068320", local_dir="/models")'
 cat > /etc/systemd/system/kolibri.service <<UNIT
 [Unit]
-Description=Kolibri 1.1 GGUF on two L40S GPUs
+Description=Bienenelfe 1.1 GGUF on two L40S GPUs
 Requires=docker.service
 After=docker.service network-online.target
 [Service]
 Restart=on-failure
 RestartSec=15
 ExecStartPre=-/usr/bin/docker rm -f kolibri
-ExecStart=/usr/bin/docker run --rm --name kolibri --device nvidia.com/gpu=all -e NVIDIA_VISIBLE_DEVICES=void --init --shm-size=8g -p 127.0.0.1:8000:8000 -v /var/lib/kolibri:/models:ro kolibri-llama:$llama_commit --model /models/Kolibri-1.1-Q4_K_M.gguf --alias kolibri-1.1 --host 0.0.0.0 --port 8000 --n-gpu-layers 999 --split-mode layer --tensor-split 1,1 --ctx-size 65536 --parallel 1 --temp 1.0 --top-p 0.99 --top-k 128
+ExecStart=/usr/bin/docker run --rm --name kolibri --device nvidia.com/gpu=all -e NVIDIA_VISIBLE_DEVICES=void --init --shm-size=8g -p 127.0.0.1:8000:8000 -v /var/lib/kolibri:/models:ro kolibri-llama:$llama_commit --model /models/Kolibri-1.1-Q4_K_M.gguf --alias bienenelfe-1.1,kolibri-1.1 --host 0.0.0.0 --port 8000 --n-gpu-layers 999 --split-mode layer --tensor-split 1,1 --ctx-size 65536 --parallel 1 --temp 1.0 --top-p 0.99 --top-k 128
 ExecStop=/usr/bin/docker stop -t 30 kolibri
 TimeoutStartSec=0
 TimeoutStopSec=45
@@ -91,7 +91,7 @@ systemctl enable --now kolibri.service
 for ((attempt=0; attempt<120; attempt++)); do
   if curl -fsS http://127.0.0.1:8000/health; then
     touch /var/lib/kolibri/installed
-    echo 'Kolibri ready at 127.0.0.1:8000; use an SSH tunnel.'
+    echo 'Bienenelfe ready at 127.0.0.1:8000; use an SSH tunnel.'
     exit 0
   fi
   sleep 10

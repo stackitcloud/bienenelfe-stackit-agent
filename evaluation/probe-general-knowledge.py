@@ -8,7 +8,7 @@ questions = [
 for i, q in enumerate(questions):
     start = time.monotonic()
     body = {
-        "model": "kolibri-1.1",
+        "model": "bienenelfe-1.1",
         "messages": [{"role": "user", "content": q}],
         "stream": False,
         "temperature": 0,

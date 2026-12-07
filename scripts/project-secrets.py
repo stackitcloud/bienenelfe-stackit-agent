@@ -96,6 +96,8 @@ def remote(command):
     return subprocess.check_output(
         [
             "ssh",
+            "-F",
+            "/dev/null",
             "-i",
             str(ROOT / ".local/id_ed25519"),
             "-o",

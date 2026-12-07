@@ -1,12 +1,12 @@
 # Architecture
 
-The product is an application around Kolibri 1.1, not a separately fine-tuned model. The `STACKIT Assistant` profile combines task routing, selected tools and answer checks. Its stable API ID is `STACKIT-Assistent`. The `Kolibri-1.1` profile calls the text model directly without extensions.
+The product is an application around Bienenelfe 1.1, not a separately fine-tuned model. The `STACKIT Assistant` profile combines task routing, selected tools and answer checks. Its stable API ID is `STACKIT-Assistent`. The `Bienenelfe-1.1` profile calls the text model directly without extensions.
 
 ## Components
 
 | Component | Source | Responsibility |
 | --- | --- | --- |
-| Inference | `compose.yaml`, `scripts/install.sh` | Pinned llama.cpp server and Kolibri GGUF weights |
+| Inference | `compose.yaml`, `scripts/install.sh` | Pinned llama.cpp server and Bienenelfe GGUF weights |
 | Knowledge gateway | `services/knowledge/` | Profiles, routing, retrieval, model calls and streaming status |
 | Semantic search | `services/semantic/` | CPU embeddings, passage index and reranking |
 | Validator | `services/validator/` | Offline HCL and provider-schema checks; no infrastructure apply |
@@ -41,7 +41,7 @@ The repository is deployable source. `/opt/kolibri` on the application VM contai
 
 | Storage | Contents |
 | --- | --- |
-| `/var/lib/kolibri` | Kolibri weights |
+| `/var/lib/kolibri` | Bienenelfe weights |
 | `kolibri_webui_data` | Accounts, chats and original uploads |
 | `kolibri_knowledge_data` | Source documents, repository checkouts, PIM catalog and indexes |
 | `kolibri_semantic_data` | Embedding/reranker cache and vectors |

@@ -1,4 +1,4 @@
-"""Idempotently install read-only source tools. Execute on Kolibri VM as root."""
+"""Idempotently install read-only source tools. Execute on Bienenelfe VM as root."""
 
 import json, urllib.request, urllib.error, subprocess
 from urllib.parse import quote
@@ -66,7 +66,7 @@ for profile in config["profiles"]:
         "meta": {
             "description": profile["description"],
             "toolIds": [],
-            "managed_by": "kolibri-config",
+            "managed_by": "bienenelfe-config",
             "config_version": config["version"],
             "assistant_plugins": [
                 p["id"] for p in config["plugins"] if profile["id"] in p["active_profiles"]
@@ -105,7 +105,7 @@ for profile in config["profiles"]:
 # Retain old rows for chat references, but hide removed/disabled managed profiles.
 for old in call("/api/v1/models/all", token=t):
     if (
-        old.get("meta", {}).get("managed_by") == "kolibri-config"
+        old.get("meta", {}).get("managed_by") in {"kolibri-config", "bienenelfe-config"}
         and old["id"] not in desired
         and old.get("is_active", True)
     ):

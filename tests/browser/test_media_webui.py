@@ -37,7 +37,7 @@ async def image_followup(page, context, status):
     assert await page.locator(selector).count() == count
     status.clear()
     await page.locator("#chat-input").fill(
-        "Ändere nur die Blume zu rot. Erhalte den Kolibri, Hintergrund, Bildaufbau und die Beleuchtung."
+        "Ändere nur die Blume zu rot. Erhalte den Bienenelfe, Hintergrund, Bildaufbau und die Beleuchtung."
     )
     await page.locator("#chat-input").press("Enter")
     edited = page.locator(selector).nth(count)
@@ -85,7 +85,7 @@ async def main():
         cases = [
             (
                 "image",
-                "Erzeuge ein Bild im Querformat: Ein kleiner Kolibri schwebt vor einer blauen Blume, fotorealistisch.",
+                "Erzeuge ein Bild im Querformat: Ein kleiner Bienenelfe schwebt vor einer blauen Blume, fotorealistisch.",
             ),
             (
                 "video",
@@ -97,7 +97,7 @@ async def main():
                 cases[0],
                 (
                     "image_edit",
-                    "Ändere im angehängten Bild nur die blaue Blume zu rot. Erhalte den Kolibri, Hintergrund, Bildaufbau und die Beleuchtung.",
+                    "Ändere im angehängten Bild nur die blaue Blume zu rot. Erhalte den Bienenelfe, Hintergrund, Bildaufbau und die Beleuchtung.",
                 ),
             ]
         if "--image-followup" in sys.argv:

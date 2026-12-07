@@ -1,6 +1,6 @@
 # Images and Videos from the Chat
 
-In the **STACKIT Assistant** profile, Kolibri selects a media extension for matching image analysis, editing and generation requests. Kolibri formulates the visual request; a separate service generates the medium locally on the STACKIT VM. The direct **Kolibri-1.1** profile has no extensions.
+In the **STACKIT Assistant** profile, Bienenelfe selects a media extension for matching image analysis, editing and generation requests. Bienenelfe formulates the visual request; a separate service generates the medium locally on the STACKIT VM. The direct **Bienenelfe-1.1** profile has no extensions.
 
 Examples:
 
@@ -16,7 +16,7 @@ Structured image and diagram handoffs, JSON downloads, visual review and the int
 
 ## Models and Limits
 
-The dedicated worker uses `services/media/models.quality.yaml`. It has its own L40S GPU; Kolibri keeps the two GPUs on the application host. The original shared-host profile remains available in `services/media/models.yaml` for rollback and smaller installations.
+The dedicated worker uses `services/media/models.quality.yaml`. It has its own L40S GPU; Bienenelfe keeps the two GPUs on the application host. The original shared-host profile remains available in `services/media/models.yaml` for rollback and smaller installations.
 
 | Function | Dedicated quality profile | Shared-host profile |
 |---|---|---|
@@ -36,9 +36,9 @@ FLUX 3 uses the [FLUX Kommunity License](https://huggingface.co/black-forest-lab
 
 ## Uploads and Follow-ups
 
-Select **STACKIT Assistant**, reload the page after deployment, then attach a PNG, JPEG or WebP using the chat attachment button, drag-and-drop or clipboard paste. Ask what to analyze, change or animate. The direct **Kolibri-1.1** profile remains text-only.
+Select **STACKIT Assistant**, reload the page after deployment, then attach a PNG, JPEG or WebP using the chat attachment button, drag-and-drop or clipboard paste. Ask what to analyze, change or animate. The direct **Bienenelfe-1.1** profile remains text-only.
 
-The managed profile enables Open WebUI's **vision** capability. This controls image uploads; the separate native Open WebUI image-generation/editing switches are not used by these plugin adapters. Open WebUI checks access to uploaded files and converts them to data URIs before forwarding the chat request. Kolibri sees attachment markers, not image bytes. The router selects a task-specific local model. Images do not enter the document retrieval index through this workflow.
+The managed profile enables Open WebUI's **vision** capability. This controls image uploads; the separate native Open WebUI image-generation/editing switches are not used by these plugin adapters. Open WebUI checks access to uploaded files and converts them to data URIs before forwarding the chat request. Bienenelfe sees attachment markers, not image bytes. The router selects a task-specific local model. Images do not enter the document retrieval index through this workflow.
 
 The most recent uploaded image batch or generated image in the supplied chat history is the available reference. A new upload replaces older references. A follow-up uses that image only when the router sets `use_image: true`; unrelated text questions retain the ordinary route. Two operations in one turn share the incoming reference, so request chained editing and animation in separate turns. Old images outside the bounded conversation window must be attached again.
 
@@ -102,7 +102,7 @@ The access script copies the existing signing/service credentials over SSH and r
 
 Model changes require a profile update, matching pipeline support, pinned downloads and a real GPU check. Plugin descriptions select capabilities; they do not choose weights. Apply description changes through `scripts/assistant-config.sh check` and `apply`.
 
-For shared-host operation, use `scripts/configure-media.sh` on the application VM. Never apply the 40,000 MiB quality profile to the GPU shared with Kolibri. Before rolling traffic back, stop the dedicated worker and copy its current `kolibri_media_data` back, preserving the signing key; then remove the remote endpoint settings and restore `MEDIA_LOCAL_REPLICAS=1`.
+For shared-host operation, use `scripts/configure-media.sh` on the application VM. Never apply the 40,000 MiB quality profile to the GPU shared with Bienenelfe. Before rolling traffic back, stop the dedicated worker and copy its current `kolibri_media_data` back, preserving the signing key; then remove the remote endpoint settings and restore `MEDIA_LOCAL_REPLICAS=1`.
 
 ## Verification
 

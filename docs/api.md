@@ -1,6 +1,6 @@
 > All hostnames in the examples are placeholders; use the actual hostname from the private deployment configuration.
 
-# Programmatic Access to the Kolibri Assistant
+# Programmatic Access to the Bienenelfe Assistant
 
 Status: November 29, 2026. The public endpoint was successfully tested with a login token and `stream: false`. The response contained `model: STACKIT-Assistent`, the response text, and `research_trace`.
 
@@ -8,7 +8,7 @@ Status: November 29, 2026. The public endpoint was successfully tested with a lo
 
 | Setting | Value |
 |---|---|
-| URL | `https://kolibri.example.com/api/chat/completions` |
+| URL | `https://bienenelfe.example.com/api/chat/completions` |
 | Method | `POST` |
 | Format | OpenAI-compatible chat completions request and response |
 | Model ID | `STACKIT-Assistent` |
@@ -17,7 +17,7 @@ Status: November 29, 2026. The public endpoint was successfully tested with a lo
 
 With `model: STACKIT-Assistent`, the customized flow is executed: general answers, demand-dependent tool selection, PIM, repository and web research, as well as Terraform checks if applicable. The API client does not need to call these tools itself. Details: [Demand-dependent tools](architecture.md).
 
-`Kolibri-1.1` refers to the direct model profile without this automatic extension. The local model server on port 8000 is also not the entry point for the customized assistant. Public access occurs via HTTPS and the user login of Open WebUI.
+`Bienenelfe-1.1` refers to the direct model profile without this automatic extension. The local model server on port 8000 is also not the entry point for the customized assistant. Public access occurs via HTTPS and the user login of Open WebUI.
 
 ## Authentication
 
@@ -52,12 +52,12 @@ An API key takes over the permissions of the associated account. If API key endp
 
 ## Single Request with curl
 
-`KOLIBRI_TOKEN` must be filled beforehand with a valid login token or a personal API key to be activated in the future.
+`BIENENELFE_TOKEN` must be filled beforehand with a valid login token or a personal API key to be activated in the future.
 
 ```bash
 curl --fail-with-body --max-time 630 \
-  https://kolibri.example.com/api/chat/completions \
-  -H "Authorization: Bearer $KOLIBRI_TOKEN" \
+  https://bienenelfe.example.com/api/chat/completions \
+  -H "Authorization: Bearer $BIENENELFE_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "STACKIT-Assistent",
@@ -82,7 +82,7 @@ import getpass
 import json
 import urllib.request
 
-BASE_URL = "https://kolibri.example.com"
+BASE_URL = "https://bienenelfe.example.com"
 
 
 def post(path, payload, token=None):
@@ -140,9 +140,9 @@ The general interface reference is in the [Open WebUI API documentation](https:/
 
 The reference deployment serves **65,536 context tokens per request** and defaults to **8,192 output tokens** for both managed profiles. The context includes the formatted prompt, system instructions, tool definitions/results, history, reasoning and generated output; it is not an input-only allowance. The gateway also reserves 256 safety tokens. With the default output reservation, at most 57,088 tokens remain for the formatted input before context fitting. Very long histories or tool results may be compacted; an oversized current request can still be rejected.
 
-The previous 2,048-token value was the direct profile's default, not a native Kolibri model limit. The older standalone bootstrap allocated 8,192 context tokens while Compose used 16,384; both now allocate 65,536. The [official Kolibri 1.1 model card](https://huggingface.co/Aleph-Alpha/Kolibri-1.1) describes a native context of 262,144 tokens. This deployment intentionally uses a smaller operational allocation; increasing it further requires a GPU-memory and latency check.
+The previous 2,048-token value was the direct profile's default, not a native Bienenelfe model limit. The older standalone bootstrap allocated 8,192 context tokens while Compose used 16,384; both now allocate 65,536. The [official Bienenelfe 1.1 model card](https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1) describes a native context of 262,144 tokens. This deployment intentionally uses a smaller operational allocation; increasing it further requires a GPU-memory and latency check.
 
-- **Direct `Kolibri-1.1`:** omitting `max_tokens` uses the managed 8,192-token default. An explicit positive `max_tokens` overrides that default, subject to the available context. For integration compatibility, use `max_tokens`; `max_completion_tokens` is not a supported gateway alias. Reasoning can consume part of the output budget. A model may finish before the maximum.
+- **Direct `Bienenelfe-1.1`:** omitting `max_tokens` uses the managed 8,192-token default. An explicit positive `max_tokens` overrides that default, subject to the available context. For integration compatibility, use `max_tokens`; `max_completion_tokens` is not a supported gateway alias. Reasoning can consume part of the output budget. A model may finish before the maximum.
 - **Extended `STACKIT-Assistent`:** final answer budgets are controlled by the profile, `limits.knowledge_tokens`, and the Terraform plugin's `options.tokens`. All three are set to 8,192. Per-request `max_tokens` is not an override of the managed research workflow. Planning remains separately bounded.
 - **Client configuration:** also raise any local response-token cap or timeout in the integrating software. Existing chat-level settings can still send an explicit 2,048-token value; changing a server default cannot override an explicit client request. Inspect `finish_reason: "length"` on direct responses for output truncation.
 
@@ -176,7 +176,7 @@ messages = [{"role": "user", "content": [
 # Pass messages with model="STACKIT-Assistent" through the authenticated chat API.
 ```
 
-For edits, ask for the change in the text part; for image-to-video, describe the desired movement. Use PNG, JPEG or WebP data URIs. Arbitrary HTTP URLs and filesystem paths are rejected. Signed images previously generated by this application can be reused from assistant history; the media service verifies the signature and reads the local artifact without network access. Keep prior user/assistant messages for follow-ups or attach the image again. Do not send image input to the direct `Kolibri-1.1` profile.
+For edits, ask for the change in the text part; for image-to-video, describe the desired movement. Use PNG, JPEG or WebP data URIs. Arbitrary HTTP URLs and filesystem paths are rejected. Signed images previously generated by this application can be reused from assistant history; the media service verifies the signature and reads the local artifact without network access. Keep prior user/assistant messages for follow-ups or attach the image again. Do not send image input to the direct `Bienenelfe-1.1` profile.
 
 Image analysis returns ordinary answer text. Edits and videos return the same signed artifacts described above. Uploaded images are limited to 10 MiB and 20 megapixels each, two images per operation, one for video. The UI normalizes its authenticated uploads to this data-URI format before calling the assistant. The model router receives only text and attachment markers; image bytes go to the selected local image model.
 

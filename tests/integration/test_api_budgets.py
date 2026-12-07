@@ -39,7 +39,7 @@ for case, prompt in [
     result = call(
         "/api/chat/completions",
         dict(
-            model="Kolibri-1.1",
+            model="Bienenelfe-1.1",
             stream=False,
             reasoning_effort="none",
             messages=[{"role": "user", "content": prompt}],

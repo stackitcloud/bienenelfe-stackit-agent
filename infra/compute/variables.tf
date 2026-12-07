@@ -45,7 +45,7 @@ variable "boot_volume_size_gb" {
   default = 256
 }
 variable "llama_commit" {
-  description = "Pinned Kolibri 1.1 implementation from ggml-org/llama.cpp PR 32891."
+  description = "Pinned Bienenelfe 1.1 implementation from ggml-org/llama.cpp PR 32891."
   type        = string
   default     = "5f4d222898ddb12cf581edf1b7e841d80e0b2e17"
   validation {

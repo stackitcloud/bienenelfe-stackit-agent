@@ -266,7 +266,11 @@ async def lifespan(app):
 
 
 app = FastAPI(
-    title="Kolibri media jobs", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
+    title="Bienenelfe media jobs",
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 
@@ -568,7 +572,7 @@ def result(
     return FileResponse(
         DATA / ident / ("result." + extension),
         media_type={"png": "image/png", "mp4": "video/mp4", "wav": "audio/wav"}[extension],
-        filename="kolibri-" + ident[:8] + "." + extension,
+        filename="bienenelfe-" + ident[:8] + "." + extension,
         content_disposition_type="attachment" if download else "inline",
         headers={
             "Cache-Control": "private, max-age=3600",
@@ -611,7 +615,7 @@ def view(ident: str, expires: int, key: str):
         if r["status"] not in ("failed", "cancelled"):
             content += '<meta http-equiv="refresh" content="5">'
     page = (
-        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Kolibri media job</title><style>body{font:16px system-ui;margin:24px;background:#101827;color:#eef2ff}img,video{max-width:100%;max-height:80vh;border-radius:12px}a{color:#93c5fd}</style><body>'
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bienenelfe media job</title><style>body{font:16px system-ui;margin:24px;background:#101827;color:#eef2ff}img,video{max-width:100%;max-height:80vh;border-radius:12px}a{color:#93c5fd}</style><body>'
         + content
         + "</body></html>"
     )

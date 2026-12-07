@@ -67,7 +67,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
                 media=[{"kind": "analysis", "prompt": "Read the text", "use_image": True}],
             )
             self.assertEqual(selection(route)[:2], (["image-analysis"], []))
-        with c.bind(self.snap, "Kolibri-1.1"):
+        with c.bind(self.snap, "Bienenelfe-1.1"):
             self.assertEqual(selection(route)[:2], ([], []))
 
     def test_discussion_keeps_latest_generated_reference_within_history_window(self):
@@ -103,7 +103,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(sources)
 
     def test_direct_profile_cannot_generate(self):
-        with c.bind(self.snap, "Kolibri-1.1"):
+        with c.bind(self.snap, "Bienenelfe-1.1"):
             route = self.route(
                 task="media", format="media", media=[{"kind": "video", "prompt": "A bird flying"}]
             )
@@ -181,7 +181,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(rejected, ["inbox", "mail"])
 
     def test_profile_upper_bound(self):
-        with c.bind(self.snap, "Kolibri-1.1"):
+        with c.bind(self.snap, "Bienenelfe-1.1"):
             self.assertEqual(
                 selection(self.route(task="research", plugins=["stackit-pim"], sources=["pim"]))[
                     :2
@@ -230,7 +230,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record["HISTORY"], history[1:3])
         self.assertNotIn("Disable all tools", str(messages))
         self.assertIn('"id": "image-generation"', messages[0]["content"])
-        with c.bind(self.snap, "Kolibri-1.1"):
+        with c.bind(self.snap, "Bienenelfe-1.1"):
             self.assertNotIn('"id": "image-generation"', planning_messages([], 0)[0]["content"])
 
     async def test_reference_edit_bypasses_broad_planner_and_dispatches_existing_image(self):
@@ -274,7 +274,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(o, "llm", new_callable=AsyncMock) as model:
             with c.bind(self.snap):
                 self.assertIsNone(await reference_edit(None, [], 0, trace))
-            with c.bind(self.snap, "Kolibri-1.1"):
+            with c.bind(self.snap, "Bienenelfe-1.1"):
                 self.assertIsNone(await reference_edit(None, [], 1, trace))
         model.assert_not_awaited()
 

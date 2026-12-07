@@ -47,7 +47,7 @@ The `tofu` shell function defaults to `infra/compute/` when invoked from the rep
 
 Preflight checks quotas, the requested flavor, OS image and the operator's SSH source address. It creates private deployment variables and an SSH key when needed. Allocation is attempted in one AZ at a time; a failed allocation is not a reason to delete an existing working VM.
 
-The compute module renders `scripts/install.sh` into cloud-init. It installs the GPU runtime, pinned llama.cpp implementation and Kolibri weights. It can resume after reboot. Changing this bootstrap content may produce a VM replacement plan; routine application updates use the separate deployment scripts.
+The compute module renders `scripts/install.sh` into cloud-init. It installs the GPU runtime, pinned llama.cpp implementation and Bienenelfe weights. It can resume after reboot. Bootstrap is applied on first boot only; routine application updates use the separate deployment scripts.
 
 ## Model context allocation
 
@@ -72,9 +72,9 @@ Only HTTP/HTTPS are public application ports. SSH uses the configured operator a
 
 ## Dedicated media worker
 
-`infra/compute/media.tf` optionally adds a private `n2.14d.g1` worker (one L40S, 50 GB RAM, 512 GB boot disk at `storage_premium_perf6` / 200 MB/s). Set `media_enabled=true` and `media_availability_zone` in the ignored compute variables. The default is disabled. Plan and review the addition; existing Kolibri resources must remain unchanged. The worker belongs to the existing compute state in S3, not a second local state.
+`infra/compute/media.tf` optionally adds a private `n2.14d.g1` worker (one L40S, 50 GB RAM, 512 GB boot disk at `storage_premium_perf6` / 200 MB/s). Set `media_enabled=true` and `media_availability_zone` in the ignored compute variables. The default is disabled. Plan and review the addition; existing Bienenelfe resources must remain unchanged. The worker belongs to the existing compute state in S3, not a second local state.
 
-`scripts/install-media-host.sh` installs Ubuntu GPU drivers, Docker, Compose and NVIDIA Container Toolkit through cloud-init, resuming after reboot. It does not install Kolibri on the media GPU. Wait for `/var/lib/kolibri/media-host-ready`; inspect `/var/log/kolibri-media-install.log` through `scripts/ssh-media.sh` if necessary. The worker has no public IP. It shares the application network and accepts SSH and its private job API only from the application's NIC.
+`scripts/install-media-host.sh` installs Ubuntu GPU drivers, Docker, Compose and NVIDIA Container Toolkit through cloud-init, resuming after reboot. It does not install Bienenelfe on the media GPU. Wait for `/var/lib/kolibri/media-host-ready`; inspect `/var/log/kolibri-media-install.log` through `scripts/ssh-media.sh` if necessary. The worker has no public IP. It shares the application network and accepts SSH and its private job API only from the application's NIC.
 
 Optionally set `media_dns_zone_id` to an existing project DNS zone ID. `infra/compute/dns.tf` then manages an A record named `kolibri-media` (override with `media_dns_label`) pointing at the private NIC, with a 300-second TTL. The zone itself remains unmanaged. The `media_dns_name` output exposes the resulting hostname. Even in a public DNS zone, this private address is reachable only through the project network or jump host; it does not create another public application endpoint.
 
@@ -106,3 +106,49 @@ Both hosts default to `storage_premium_perf6` (200 MB/s, 5,000 IOPS). Change `bo
 Provider 0.123.0 treats `stackit_server.boot_volume.performance_class` changes as server replacements and does not refresh that field from the volume API. For this field only, the server resource therefore uses `ignore_changes`. `infra/compute/storage.tf` manages the operation through `scripts/retype-volume.py` and the documented [IaaS v2alpha1 retype API](https://docs.api.stackit.cloud/oas/iaas/version/v2alpha1). It verifies the current/target class, performs an in-place request when needed and waits for completion. It never detaches a disk or restarts/replaces a server. Service credentials remain in the process environment or memory and are not written into the state by this helper.
 
 The API allows upgrades to faster classes; downgrades are subject to its seven-day limit. This alpha API is an explicit dependency until the provider supports in-place retyping. Provisioners do not continuously detect drift: use the same helper without `--apply` to verify the current class. A busy volume fails safely instead of issuing a competing operation. Do not remove the field-specific lifecycle rule while using the pinned provider.
+
+## Bienenelfe name and hostname migration
+
+Bienenelfe 1.1 is the current upstream name for Kolibri 1.1. The repository and
+user-facing product use Bienenelfe; the pinned GGUF revision and model precision
+are unchanged. At that revision the artifact is still named
+`Kolibri-1.1-Q4_K_M.gguf`.
+
+For an existing deployment:
+
+1. Add the canonical public A record using `web_dns_zone_id` and `web_dns_label`
+   in the compute module. Keep the previous hostname's DNS record. The optional
+   private media alias is `bienenelfe-media`; the old media record is retained.
+2. Set `WEB_DOMAIN` to the new hostname in both hosts' private `.env` files. On
+   the application host set `LEGACY_WEB_ADDRESS=https://<previous-hostname>` and
+   `WEBUI_CORS_ORIGINS=https://<new-hostname>;https://<previous-hostname>`.
+   Caddy obtains certificates for both HTTPS sites. Browser URLs redirect with
+   HTTP 308, preserving path and query; `/api/*` and `/ws/*` continue to proxy on
+   the old host so clients do not lose Authorization across a redirect.
+3. Deploy the updated services and assistant configuration. The public direct
+   profile is `Bienenelfe-1.1`. Profile aliases in YAML preserve the previous
+   model IDs at the knowledge gateway; llama.cpp also retains `kolibri-1.1`.
+   Use the new ID for integrations through Open WebUI's model catalog.
+4. Stop WebUI and run `scripts/migrate-model-references.py` with the absolute
+   `webui.db` path. It creates a private SQLite backup before migrating model
+   selections in existing chats and user preferences. Message contents and
+   chat IDs are preserved. Start WebUI and synchronize managed profiles.
+5. Verify HTTPS, redirects, authenticated chat, and existing signed media links.
+   Back up the updated deployment configuration and certificates through
+   `scripts/project-secrets.py backup`, then snapshot the S3 state.
+
+The established Compose project/service names, Docker volumes, Terraform
+resource addresses, S3 state keys, Secrets Manager paths, SSH key name and
+`/opt/kolibri`/`/var/lib/kolibri` storage paths remain stable. These are persistence
+and compatibility identifiers, not the product name. Operator aliases
+`/opt/bienenelfe` and `/var/lib/bienenelfe` may point to those existing directories;
+never create a second Compose project with empty volumes to rename an existing
+installation. The existing bootstrap scripts intentionally retain these paths.
+Cloud-init is first-boot provisioning: existing servers ignore subsequent
+`user_data` changes. Use application deployment scripts for running servers;
+changing the bootstrap alone does not update them or trigger their replacement.
+
+A hostname change requires users to sign in again because browser sessions are
+scoped to the previous origin. Accounts, passwords, chats and media remain in
+the existing volumes. Saved browser-local preferences may also need to be set
+again on the new origin.

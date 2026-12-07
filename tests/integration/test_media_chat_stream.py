@@ -18,7 +18,7 @@ async def main():
                 "messages": [
                     {
                         "role": "user",
-                        "content": "Erzeuge ein fotorealistisches Bild im Querformat: Ein Kolibri vor einer blauen Blume.",
+                        "content": "Erzeuge ein fotorealistisches Bild im Querformat: Ein Bienenelfe vor einer blauen Blume.",
                     }
                 ],
             },

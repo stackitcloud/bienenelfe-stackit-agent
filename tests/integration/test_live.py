@@ -29,7 +29,7 @@ print("Public signup disabled: OK")
 mods = request("/api/models", token=token)
 print("Models:", [m["id"] for m in mods.get("data", [])])
 for model, prompt in [
-    ("Kolibri-1.1", "Antworte nur mit: bereit"),
+    ("Bienenelfe-1.1", "Antworte nur mit: bereit"),
     (
         "STACKIT-Assistent",
         "Wie kann ich zum STACKIT Cloud Framework beitragen? Bitte mit konkreten Quellen.",

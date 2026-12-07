@@ -67,7 +67,7 @@ For a Mac or another OpenSSH client, adapt these placeholder hostnames in `~/.ss
 
 ```sshconfig
 Host kolibri
-    HostName kolibri.example.com
+    HostName bienenelfe.example.com
     User ubuntu
     IdentityFile ~/.ssh/id_kolibri
     IdentitiesOnly yes
@@ -114,3 +114,7 @@ Credential/state recovery is described in [security](security.md). An old OpenTo
 ## Storage performance checks
 
 The reference application boot disk and dedicated media disk use `storage_premium_perf6`. Performance-class changes run in place through the IaaS API, as described in [deployment](deployment.md#changing-storage-performance-without-replacing-servers). The application upgrade was verified without a server replacement or reboot; a 512 MiB direct read measured approximately 208 MB/s. This is one sequential-read observation, not an application latency guarantee.
+
+## Bienenelfe operator aliases
+
+On migrated hosts, `/opt/bienenelfe` points to the existing application directory. The application Compose file is `/opt/bienenelfe/compose.yaml`; the media host uses `/opt/bienenelfe/deploy/media/compose.yaml`. `bienenelfe.service`, `bienenelfe-media.service` (on the media host) and `bienenelfe-recovery.timer` are aliases of the existing enabled units. Docker project names and persistent volume names remain unchanged. See [migration and compatibility](deployment.md#bienenelfe-name-and-hostname-migration).

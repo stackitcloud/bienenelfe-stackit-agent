@@ -28,7 +28,7 @@ async def main():
             "continuation",
             "Erzeuge einen 12-sekündigen Film eines ruhig fließenden Baches. Führe dieselbe Aufnahme über die gesamte Zeit fort, ohne Szenenwechsel und ohne Musik.",
         ),
-        ("over_limit", "Erzeuge einen 61-sekündigen Film eines Kolibris."),
+        ("over_limit", "Erzeuge einen 61-sekündigen Film eines Bienenelfes."),
     ]
     with config.bind(config.current()), patch("media_client.generate", side_effect=capture):
         for name, prompt in cases:

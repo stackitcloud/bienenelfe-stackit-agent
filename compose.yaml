@@ -18,7 +18,7 @@ services:
       - --model
       - /models/Kolibri-1.1-Q4_K_M.gguf
       - --alias
-      - kolibri-1.1
+      - bienenelfe-1.1,kolibri-1.1
       - --host
       - 0.0.0.0
       - --port
@@ -150,18 +150,18 @@ services:
     env_file: ./.secrets/webui.env
     environment:
       WEBUI_URL: https://${WEB_DOMAIN}
-      WEBUI_NAME: STACKIT Kolibri
+      WEBUI_NAME: STACKIT Bienenelfe
       DEFAULT_LOCALE: en-US
       ENABLE_COMMUNITY_SHARING: "false"
       DEFAULT_PROMPT_SUGGESTIONS: '[{"title": ["PIM catalog", "Look up a GPU SKU"], "content": "Use PIM to list the SKU ID and technical specifications of n2.28d.g2 in EU01. Cite your sources."}, {"title": ["Framework", "Start contributing"], "content": "How can I contribute to the STACKIT Cloud Framework? Explain setup and contribution steps with sources."}, {"title": ["Landing Zone", "Understand the configurator"], "content": "How do the STACKIT Landing Zone Accelerator, configurator and runner work together? Include sources."}, {"title": ["Web research", "Find current information"], "content": "Research current public news about STACKIT on the web and link your sources."}]'
-      CORS_ALLOW_ORIGIN: https://${WEB_DOMAIN}
+      CORS_ALLOW_ORIGIN: ${WEBUI_CORS_ORIGINS:-https://${WEB_DOMAIN}}
       ENABLE_SIGNUP: "false"
       DEFAULT_USER_ROLE: pending
       ENABLE_PERSISTENT_CONFIG: "false"
       ENABLE_OLLAMA_API: "false"
       OPENAI_API_BASE_URL: http://knowledge:8090/v1
       DEFAULT_MODELS: STACKIT-Assistent
-      TASK_MODEL_EXTERNAL: Kolibri-1.1
+      TASK_MODEL_EXTERNAL: Bienenelfe-1.1
       ENABLE_SEARCH_QUERY_GENERATION: "false"
       WEB_SEARCH_CONCURRENT_REQUESTS: "3"
       ENABLE_WEB_SEARCH: "false"
@@ -192,6 +192,7 @@ services:
     environment:
       WEB_DOMAIN: "${WEB_DOMAIN:?Set WEB_DOMAIN in the private .env file before starting Compose}"
       MEDIA_UPSTREAM: ${MEDIA_UPSTREAM:-media:8093}
+      LEGACY_WEB_ADDRESS: ${LEGACY_WEB_ADDRESS:-http://legacy.invalid}
     ports:
       - "0.0.0.0:80:80"
       - "0.0.0.0:443:443"

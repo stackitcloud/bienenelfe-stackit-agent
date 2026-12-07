@@ -1,10 +1,10 @@
 > Since configuration schema 2, `enabled` together with the profile release: generally available. The router selects a subset of plugins and sources per message. Descriptions, entry points and maintenance: [TOOL-ROUTING.md](architecture.md).
 
-# Managing Kolibri Plugins and Model Profiles
+# Managing Bienenelfe Plugins and Model Profiles
 
 ## What the STACKIT Assistant is in the interface
 
-`STACKIT-Assistent` is a model profile. The entry consists of name, description, parameters and metadata. It has no own GGUF weight file. Both this assistant and the direct profile `Kolibri-1.1` use the running Kolibri model.
+`STACKIT-Assistent` is a model profile. The entry consists of name, description, parameters and metadata. It has no own GGUF weight file. Both this assistant and the direct profile `Bienenelfe-1.1` use the running Bienenelfe model.
 
 Open WebUI stores the profile in a SQLite database:
 
@@ -18,14 +18,14 @@ The model weights are located separately under `/var/lib/kolibri/Kolibri-1.1-Q4_
 
 ## The files are the authoritative configuration
 
-The declarative structure is located in the project under `/path/to/kolibri-stackit-agent/assistant/`:
+The declarative structure is located in the project under `/path/to/bienenelfe-stackit-agent/assistant/`:
 
 ```text
 assistant/
 ├── assistant.yaml                   Global limits, search and prompt references
 ├── profiles/
 │   ├── stackit.yaml                 STACKIT Assistant profile
-│   └── kolibri.yaml                 Direct model access
+│   └── bienenelfe.yaml                 Direct model access
 ├── prompts/
 │   ├── answer.md                    General response rules
 │   ├── planner.md                   Task resolution and research planning
@@ -59,7 +59,7 @@ A profile file looks like this, for example:
 ```yaml
 id: STACKIT-Assistent
 name: STACKIT-Assistent
-description: Kolibri with STACKIT knowledge and source research.
+description: Bienenelfe with STACKIT knowledge and source research.
 mode: grounded
 enabled: true
 plugins: ["*"]
@@ -133,7 +133,7 @@ Source IDs must be unique. For Git repositories, the used repository directory n
 On the operator host:
 
 ```bash
-cd /path/to/kolibri-stackit-agent
+cd /path/to/bienenelfe-stackit-agent
 
 # Validate files and check model-server compatibility
 scripts/assistant-config.sh check
@@ -172,7 +172,7 @@ The Knowledge Container sees this storage as read-only under `/config`. The rele
 
 Invalid configurations are rejected before activation. If the running loader detects an invalid file state, the last valid state remains available; the error appears in the configuration status. If the UI synchronization fails during activation, the management path attempts to restore the previous backend configuration and its UI profiles and explicitly reports a remaining error.
 
-Open WebUI marks synchronized profiles with `meta.managed_by = 'kolibri-config'` and `meta.config_version`. Removed or deactivated managed profiles are deactivated in the UI; existing chat data is not deleted.
+Open WebUI marks synchronized profiles with `meta.managed_by = 'bienenelfe-config'` and `meta.config_version`. Removed or deactivated managed profiles are deactivated in the UI; existing chat data is not deleted.
 
 ## What still requires program code or a deployment
 
@@ -195,3 +195,5 @@ Extensibility improves management and traceability. It is not proof that every f
 ## Media extensions
 
 `image-analysis`, `image-generation` and `video-generation` extend the capability catalog. Concrete analysis, editing, animation and generation requests run as `task=media` with a typed request. The router explicitly opts into image references with `use_image`; image bytes stay out of the text model context. No STACKIT sources are loaded for this. Activation and descriptions are in the respective `assistant/plugins/*/plugin.yaml`; model revisions and runtime parameters in `services/media/models.yaml`. [Operation and access](media.md).
+
+Profile `aliases` accept previous model IDs without adding duplicate entries to the knowledge gateway model catalog. Aliases must be unique and cannot shadow any profile ID. Disabled profiles do not expose aliases. See [name migration](deployment.md#bienenelfe-name-and-hostname-migration) for WebUI and DNS migration details.

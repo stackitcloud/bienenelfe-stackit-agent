@@ -28,9 +28,27 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_default_profiles_and_sources(self):
         s = self.load()
-        self.assertEqual(set(s.profiles), {"STACKIT-Assistent", "Kolibri-1.1"})
+        self.assertEqual(set(s.profiles), {"STACKIT-Assistent", "Bienenelfe-1.1"})
         self.assertEqual(len(s.sources()), 10)
-        self.assertEqual(s.sources("Kolibri-1.1"), {})
+        self.assertEqual(s.sources("Bienenelfe-1.1"), {})
+
+    def test_legacy_model_aliases_resolve_without_duplicate_profiles(self):
+        snapshot = self.load()
+        for model in ("Bienenelfe-1.1", "bienenelfe-1.1", "Kolibri-1.1", "kolibri-1.1"):
+            self.assertEqual(snapshot.resolve_profile(model).id, "Bienenelfe-1.1")
+        self.assertIsNone(snapshot.resolve_profile("missing"))
+        self.assertIsNone(snapshot.resolve_profile(None))
+        self.assertIsNone(snapshot.resolve_profile([]))
+        self.assertNotIn("Kolibri-1.1", snapshot.profiles)
+
+    def test_alias_collision_is_rejected(self):
+        self.edit("profiles/bienenelfe.yaml", lambda p: p.update(aliases=["STACKIT-Assistent"]))
+        with self.assertRaisesRegex(ValueError, "Duplicate profile alias"):
+            self.load()
+
+    def test_disabled_profile_does_not_leave_aliases_active(self):
+        self.edit("profiles/bienenelfe.yaml", lambda p: p.update(enabled=False))
+        self.assertIsNone(self.load().resolve_profile("Kolibri-1.1"))
 
     def test_instruction_plugin_is_discovered_without_code(self):
         self.edit("plugins/explain-terms/plugin.yaml", lambda p: p.update(enabled=True))
@@ -65,7 +83,7 @@ class ConfigurationTests(unittest.TestCase):
         s = self.load()
         self.assertIn("STACKIT-Demo", s.profiles)
         self.assertEqual(set(s.sources("STACKIT-Demo")), {"docs"})
-        self.assertEqual(s.settings.backend_model, "kolibri-1.1")
+        self.assertEqual(s.settings.backend_model, "bienenelfe-1.1")
 
     def test_new_public_url_plugin(self):
         p = self.root / "plugins/example/plugin.yaml"

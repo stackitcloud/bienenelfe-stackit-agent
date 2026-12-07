@@ -1,6 +1,6 @@
 # Speech, music and video soundtracks
 
-The STACKIT Assistant can generate spoken recordings and music, and include them in a video from a single natural-language request. The direct Kolibri profile has no media tools. All inference runs on the project's media worker; no external inference API is used.
+The STACKIT Assistant can generate spoken recordings and music, and include them in a video from a single natural-language request. The direct Bienenelfe profile has no media tools. All inference runs on the project's media worker; no external inference API is used.
 
 ## Chat usage
 
@@ -27,7 +27,7 @@ Speech follows the supplied text and language; its natural duration is reported,
 
 ACE-Step generates at least ten seconds internally. Shorter requested music beds are trimmed and faded to the final duration; they are not looped or stretched. Longer music is generated to the requested duration. For videos, the measured video duration controls the soundtrack. Short speech is padded with silence. Speech that only slightly exceeds the available time may be accelerated by at most 15%; longer speech fails with an explicit request for shorter narration. Spoken words are never deliberately cut to fit. Newly composed narration is kept brief by the planning prompt. Mixing reduces music volume under speech, applies fades and a limiter, and copies the original video stream without re-encoding it.
 
-The music model runs directly from the prepared musical description and lyrics without ACE-Step's auxiliary planning LM. Kolibri prepares those inputs. The official ACE-Step base bundle includes the unused auxiliary model and default DiT because its loader validates that bundle; neither is loaded for this integration.
+The music model runs directly from the prepared musical description and lyrics without ACE-Step's auxiliary planning LM. Bienenelfe prepares those inputs. The official ACE-Step base bundle includes the unused auxiliary model and default DiT because its loader validates that bundle; neither is loaded for this integration.
 
 The [Qwen3-TTS model](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) is published under Apache-2.0; the [ACE-Step XL SFT model](https://huggingface.co/ACE-Step/acestep-v15-xl-sft) is published under MIT. This integration does not include MMAudio. Model weights, ACE-Step source and the source archive checksum are pinned. The ACE-Step loader executes model implementation code from the pinned local installation; it cannot select arbitrary model repositories from chat input.
 

@@ -21,7 +21,7 @@ variable "media_volume_performance_class" {
 resource "stackit_security_group" "media" {
   count      = var.media_enabled ? 1 : 0
   project_id = var.project_id
-  name       = "kolibri-media"
+  name       = "bienenelfe-media"
   stateful   = true
   labels     = merge(local.labels, { purpose = "media-inference" })
 }
@@ -41,13 +41,13 @@ resource "stackit_network_interface" "media" {
   network_id         = stackit_network.kolibri.network_id
   security_group_ids = [stackit_security_group.media[0].security_group_id]
   security           = true
-  name               = "kolibri-media"
+  name               = "bienenelfe-media"
   labels             = merge(local.labels, { purpose = "media-inference" })
 }
 resource "stackit_server" "media" {
   count              = var.media_enabled ? 1 : 0
   project_id         = var.project_id
-  name               = "kolibri-media"
+  name               = "bienenelfe-media"
   machine_type       = "n2.14d.g1"
   availability_zone  = var.media_availability_zone != "" ? var.media_availability_zone : var.availability_zone
   keypair_name       = stackit_key_pair.kolibri.name
@@ -67,7 +67,8 @@ resource "stackit_server" "media" {
   labels     = merge(local.labels, { purpose = "media-inference" })
   depends_on = [stackit_security_group_rule.media]
   lifecycle {
-    ignore_changes = [boot_volume.performance_class]
+    # cloud-init is first-boot provisioning; routine updates use deployment scripts.
+    ignore_changes = [boot_volume.performance_class, user_data]
   }
 }
 output "media_private_ip" {

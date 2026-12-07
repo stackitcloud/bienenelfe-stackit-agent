@@ -2,7 +2,7 @@ schema_version: 1
 backends:
   kolibri:
     base_url: http://kolibri:8000/v1
-    model: kolibri-1.1
+    model: bienenelfe-1.1
     api_key_env: SERVICE_TOKEN
     parameters:
       temperature: 0

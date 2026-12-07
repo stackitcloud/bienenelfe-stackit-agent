@@ -6,7 +6,7 @@ Concrete project, instance, and bucket IDs are located exclusively in the ignore
 
 | Resource | Value |
 | --- | --- |
-| Secrets Manager | `kolibri-stackit-agent` |
+| Secrets Manager | `kolibri-stackit-agent` (legacy infrastructure name) |
 | Instance ID | `<SECRETS_MANAGER_ID>` |
 | Vault-compatible API | `https://prod.sm.eu01.stackit.cloud` |
 | S3-Bucket | `<PRIVATE_STATE_BUCKET>` |

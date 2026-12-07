@@ -98,7 +98,7 @@ def fetch(url):
         with httpx.Client(
             timeout=35,
             follow_redirects=False,
-            headers={"User-Agent": "Kolibri-STACKIT-Knowledge/1.0"},
+            headers={"User-Agent": "Bienenelfe-STACKIT-Knowledge/1.0"},
         ) as h:
             r = h.get(url)
         if r.is_redirect:
@@ -1021,9 +1021,10 @@ def models(authorization: str = Header(default="")):
 async def completion(payload: dict, authorization: str = Header(default="")):
     authorized(authorization)
     snapshot = config.registry.current()
-    profile = snapshot.profiles.get(payload.get("model"))
+    profile = snapshot.resolve_profile(payload.get("model"))
     if profile is None:
         raise HTTPException(404, "Assistant profile is unknown or disabled")
+    payload = {**payload, "model": profile.id}
     if profile.mode == "grounded":
         return await bounded_complete(payload, sys.modules[__name__], snapshot)
     from attachments import message_images
