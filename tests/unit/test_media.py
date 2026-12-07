@@ -107,6 +107,24 @@ class MediaTests(unittest.TestCase):
         self.assertEqual(len(reference["input_sha256"]), 64)
         self.assertNotIn("key=", json.dumps(child_plan))
 
+    def test_old_signed_image_origin_remains_editable_after_migration(self):
+        from PIL import Image
+
+        job = self.create().json()
+        Image.new("RGB", (64, 64), "blue").save(app.DATA / job["id"] / "result.png")
+        app.update(job["id"], "completed")
+        with patch.object(app, "BASE", "https://new.example.com"):
+            with patch.object(app, "LEGACY_BASE", "http://testserver"):
+                self.assertEqual(self.create(images=[job["file_url"]]).status_code, 202)
+                foreign = job["file_url"].replace(
+                    "http://testserver", "https://foreign.example.com"
+                )
+                self.assertEqual(self.create(images=[foreign]).status_code, 422)
+                forged = job["file_url"].replace("key=", "key=0")
+                self.assertEqual(self.create(images=[forged]).status_code, 403)
+            with patch.object(app, "LEGACY_BASE", ""):
+                self.assertEqual(self.create(images=[job["file_url"]]).status_code, 422)
+
     def test_missing_gpu_is_unhealthy_and_rejects_jobs_without_queueing(self):
         with (
             patch.object(app, "gpu_available", return_value=False),
@@ -246,6 +264,11 @@ class MediaTests(unittest.TestCase):
             json.dumps({"duration_seconds": 3, "width": 64, "height": 64})
         )
         app.update(original["id"], "completed")
+        with (
+            patch.object(app, "BASE", "https://new.example.com"),
+            patch.object(app, "LEGACY_BASE", "http://testserver"),
+        ):
+            self.assertEqual(app.resolve_video(original["file_url"])[0], d / "result.mp4")
         job = self.create(
             kind="video", video_reference=original["file_url"], music_prompt="Quiet piano"
         ).json()

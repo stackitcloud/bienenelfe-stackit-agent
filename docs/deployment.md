@@ -120,6 +120,8 @@ For an existing deployment:
    in the compute module. Keep the previous hostname's DNS record. The optional
    private media alias is `bienenelfe-media`; the old media record is retained.
 2. Set `WEB_DOMAIN` to the new hostname in both hosts' private `.env` files. On
+   both hosts set `MEDIA_LEGACY_PUBLIC_BASE_URL=https://<previous-hostname>` so
+   old signed images and videos remain usable as editing references. On
    the application host set `LEGACY_WEB_ADDRESS=https://<previous-hostname>` and
    `WEBUI_CORS_ORIGINS=https://<new-hostname>;https://<previous-hostname>`.
    Caddy obtains certificates for both HTTPS sites. Browser URLs redirect with

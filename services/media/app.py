@@ -23,6 +23,7 @@ CONFIG = yaml.safe_load(Path(os.environ.get("MEDIA_CONFIG", "/app/models.yaml"))
 TOKEN = os.environ["SERVICE_TOKEN"]
 SIGNING = os.environ["MEDIA_SIGNING_KEY"].encode()
 BASE = os.environ["MEDIA_PUBLIC_BASE_URL"].rstrip("/")
+LEGACY_BASE = os.environ.get("MEDIA_LEGACY_PUBLIC_BASE_URL", "").rstrip("/")
 LOCK = threading.RLock()
 STOP = threading.Event()
 PROCESS = None
@@ -83,12 +84,23 @@ def extension_for(kind):
     return "png" if kind == "image" else "wav" if kind in ("speech", "music") else "mp4"
 
 
+def artifact_origin_allowed(url):
+    # Old signed artifacts remain editable after a public hostname migration.
+    # The signature, expiry, job type and local file are still verified below.
+    return any(
+        (url.scheme, url.netloc) == (base.scheme, base.netloc)
+        for value in (BASE, LEGACY_BASE)
+        if value
+        for base in (urlsplit(value),)
+    )
+
+
 def resolve_video(value):
     """Resolve an existing signed video locally; arbitrary URLs are never fetched."""
     try:
-        url, base = urlsplit(value), urlsplit(BASE)
+        url = urlsplit(value)
         match = re.fullmatch(r"/media/jobs/([a-f0-9]{32})/result\.mp4", url.path)
-        if (url.scheme, url.netloc) != (base.scheme, base.netloc) or not match or url.fragment:
+        if not artifact_origin_allowed(url) or not match or url.fragment:
             raise ValueError()
         query = parse_qs(url.query)
         if set(query) - {"expires", "key", "download"} or any(len(v) != 1 for v in query.values()):
@@ -143,11 +155,10 @@ def resolve_artifact(value):
     """Resolve only our signed output images, locally; never fetch an arbitrary URL."""
     try:
         url = urlsplit(value)
-        base = urlsplit(BASE)
     except ValueError:
         raise HTTPException(422, "Invalid image reference")
     match = re.fullmatch(r"/media/jobs/([a-f0-9]{32})/result\.png", url.path)
-    if (url.scheme, url.netloc) != (base.scheme, base.netloc) or not match or url.fragment:
+    if not artifact_origin_allowed(url) or not match or url.fragment:
         raise HTTPException(
             422, "Upload image data or use a signed image generated in this application."
         )

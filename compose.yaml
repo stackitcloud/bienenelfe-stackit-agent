@@ -96,6 +96,7 @@ services:
     env_file: ./.secrets/media.env
     environment:
       MEDIA_PUBLIC_BASE_URL: https://${WEB_DOMAIN}
+      MEDIA_LEGACY_PUBLIC_BASE_URL: ${MEDIA_LEGACY_PUBLIC_BASE_URL:-}
       HF_HUB_OFFLINE: "1"
       NVIDIA_VISIBLE_DEVICES: void
     devices:
