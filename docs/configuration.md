@@ -285,3 +285,21 @@ requests use the interpretation path. Other document layouts use structured mode
 extraction and require closer review; they do not have the same completeness
 assurance as a recognized table. Every server and volume includes source-cell
 references in the report.
+
+### Quote summaries and response language
+
+The router selects a response language from the latest request and distinguishes
+`quote_view=summary` from `details`. A request for category totals uses the prior
+quote's full itemized amounts, quantities, billing hours and optional scope. It
+performs no new SKU lookup or sizing calculation. Full quote messages are retained
+for presentation; router history remains bounded. Summaries also accept detailed
+reports generated before this presentation change.
+
+Category arithmetic is deterministic: compute is Server, volume capacity plus
+performance is Storage, Windows is Licenses, and IPv4 is Network. Source workbook
+monthly category columns are reconciled against its declared list-price totals;
+ambiguous/unmapped source values are shown as unknown. Source commercial license
+charges and unpriced target licenses are explicitly distinguished. A category
+summary never silently becomes another itemized quote. Missing prior calculation
+data results in a clear limitation instead of fabricated totals. Detail responses
+also use the latest requested language rather than the extraction model's default.

@@ -279,7 +279,10 @@ async def run(payload, backend, deadline=None):
                 client,
                 planning_messages(messages, image_count),
                 stage="planning",
-                schema=Route.model_json_schema(),
+                schema={
+                    **Route.model_json_schema(),
+                    "required": [*Route.model_json_schema()["required"], "quote_view", "language"],
+                },
             )
             route = Route.model_validate_json(raw)
         plugins, source_ids, rejected = selection(route)
@@ -358,7 +361,15 @@ async def execute(payload, backend, client, route, trace, messages, latest, star
         from quotation import run as quote
 
         backend.log.info("Quotation input metadata: %s", json.dumps(trace["input_messages"]))
-        content = await quote(client, backend, messages, trace, snap.texts["quotation"])
+        content = await quote(
+            client,
+            backend,
+            messages,
+            trace,
+            snap.texts["quotation"],
+            view=route.quote_view,
+            language=route.language,
+        )
         return response(payload, content, trace)
     is_code = route.task == "terraform"
     source = route.sources[0] if route.sources else None

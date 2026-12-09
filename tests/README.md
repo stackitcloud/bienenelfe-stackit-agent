@@ -55,3 +55,9 @@ individual volume requirements, selected SKU records, Windows core counts and
 independently recomputed totals; checking for a nonempty answer is insufficient.
 The report must distinguish priced infrastructure from excluded commercial
 licenses. Private workbook values and test artifacts must remain in `.local/`.
+
+`test_document_upload_webui.py --followup` can be repeated to exercise category
+summaries and explicit language switches in the same chat. For quote summaries,
+assert category totals match the preceding detailed quote and that no per-server
+SKU list is repeated. Validate old English report input as well as German detail
+output; a truncated prior quote must be rejected rather than undercounted.

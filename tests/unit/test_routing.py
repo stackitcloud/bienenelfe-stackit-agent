@@ -48,6 +48,22 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record["CURRENT_REQUEST"], "Price the full inventory")
         self.assertNotIn("LAST-DISK", str(record))
 
+    def test_full_quote_survives_for_category_summary_but_router_history_is_bounded(self):
+        from routing import planning_record
+
+        quote = (
+            "**STACKIT cost comparison**\n" + "x" * 9000 + "pim.api.stackit.cloud/v2/skus/END-RATE"
+        )
+        messages = conversation(
+            [
+                {"role": "assistant", "content": quote},
+                {"role": "user", "content": "Summarize costs by category"},
+            ],
+            4,
+        )
+        self.assertIn("END-RATE", messages[0]["content"])
+        self.assertLessEqual(len(planning_record(messages, 0)["HISTORY"][0]["content"]), 6000)
+
     def test_attachment_context_and_history(self):
         from attachments import references
 

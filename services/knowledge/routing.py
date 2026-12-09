@@ -124,6 +124,14 @@ class Route(BaseModel):
         False,
         description="Create or revise a priced STACKIT VM infrastructure comparison/offer from supplied requirements or documents.",
     )
+    quote_view: Literal["details", "summary"] = Field(
+        "details",
+        description="summary for category totals or a concise overview of a quote; details for itemized sizing or recalculation.",
+    )
+    language: Literal["de", "en"] = Field(
+        "en",
+        description="Response language from the latest actual user request, including requested language switches. German request means de; source documents and earlier English answers do not determine the language.",
+    )
     uses_history: bool = False
     plugins: list[str] = Field(default_factory=list, max_length=20)
     sources: list[str] = Field(default_factory=list, max_length=20)
@@ -166,7 +174,12 @@ def conversation(messages, turns):
     for m in out[:-1]:
         # Uploaded evidence must survive follow-ups; six thousand characters can
         # cut an inventory mid-sheet. The upstream token budget still bounds input.
-        cap = 180000 if m["role"] == "user" and "<context>" in m["content"] else 6000
+        report = (
+            m["role"] == "assistant"
+            and m["content"].startswith(("**STACKIT cost comparison", "**STACKIT-Kostenvergleich"))
+            and "pim.api.stackit.cloud/v2/skus/" in m["content"]
+        )
+        cap = 180000 if report or (m["role"] == "user" and "<context>" in m["content"]) else 6000
         m["content"] = m["content"][:cap]
     return out
 
@@ -188,7 +201,7 @@ def planning_record(messages, reference_image_count):
             r"<context>.*?</context>", "[Attached document evidence]", content, flags=re.S
         )
         marker = "Current user request (answer in this request's language):"
-        return content.rsplit(marker, 1)[-1].strip()
+        return content.rsplit(marker, 1)[-1].strip()[:6000]
 
     return {
         "HISTORY": [{**m, "content": request_only(m["content"])} for m in messages[:latest]]

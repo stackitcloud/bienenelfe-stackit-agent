@@ -75,3 +75,11 @@ charges and every rate/quantity, and change only billing hours in a follow-up.
 The inventory and rates must remain stable while all hourly charges scale by the
 new hours. Missing commercial license prices still prevent calling the result a
 complete commercial offer.
+
+Quote presentation regressions include a detailed comparison followed in the same
+chat by a German request for category totals. Verify a short German category table,
+unchanged target totals and optional scope, no repeated server/SKU inventory, no
+new price lookup, and reconciled monthly source categories. Include old English
+quote messages and reports longer than the ordinary history excerpt limit. The
+presentation language must follow the latest user request, including an explicit
+switch of language, independently of document and prior-answer language.

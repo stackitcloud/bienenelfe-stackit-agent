@@ -84,7 +84,7 @@ async def run(args):
         (out / "extracted.txt").write_text(extracted)
         assert extracted.strip(), "Extraction produced no text"
         print("Extracted characters:", len(extracted), flush=True)
-        for turn, prompt in enumerate([args.prompt] + ([args.followup] if args.followup else [])):
+        for turn, prompt in enumerate([args.prompt] + args.followup):
             statuses.clear()
             await page.locator("#chat-input").fill(prompt)
             await page.locator("#chat-input").press("Enter")
@@ -127,6 +127,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("document", type=Path)
     parser.add_argument("--prompt", required=True)
-    parser.add_argument("--followup")
+    parser.add_argument("--followup", action="append", default=[])
     parser.add_argument("--expect", action="append", default=[])
     asyncio.run(run(parser.parse_args()))

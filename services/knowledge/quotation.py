@@ -304,7 +304,8 @@ def render(req, result):
         "**STACKIT-Kostenvergleich (Katalogschätzung, kein verbindliches Angebot)**"
         if de
         else "**STACKIT cost comparison (catalogue estimate, non-binding)**",
-        f"Region: {req.region}; {req.hours} h/month; EUR, net. "
+        f"Region: {req.region}; {req.hours} "
+        + ("h/Monat; EUR, netto. " if de else "h/month; EUR, net. ")
         + ("Keine STACKIT-Rabatte übernommen." if de else "No STACKIT discount applied."),
         "CPU/RAM: Mindestanforderungen; günstigster passender Katalogeintrag. "
         "GB aus der Quelle werden vorläufig als GiB angesetzt; keine Leistungs- oder Kapazitätsgarantie."
@@ -346,9 +347,21 @@ def render(req, result):
     required, optional = (Decimal(result["totals"][k]) for k in ("required", "optional"))
     out += [
         "",
-        f"**Bepreiste Pflicht-Infrastruktur / priced required infrastructure: {money(required)} EUR/month; {money(required * 12)} EUR/year.**",
-        f"Optional: {money(optional)} EUR/month; {money(optional * 12)} EUR/year.",
-        f"Infrastructure subtotal incl. optional: {money(required + optional)} EUR/month; {money((required + optional) * 12)} EUR/year.",
+        (
+            f"**Bepreiste Pflicht-Infrastruktur: {money(required)} EUR/Monat; {money(required * 12)} EUR/Jahr.**"
+            if de
+            else f"**Priced required infrastructure: {money(required)} EUR/month; {money(required * 12)} EUR/year.**"
+        ),
+        (
+            f"Optional: {money(optional)} EUR/Monat; {money(optional * 12)} EUR/Jahr."
+            if de
+            else f"Optional: {money(optional)} EUR/month; {money(optional * 12)} EUR/year."
+        ),
+        (
+            f"Infrastruktur einschließlich optionaler Positionen: {money(required + optional)} EUR/Monat; {money((required + optional) * 12)} EUR/Jahr."
+            if de
+            else f"Infrastructure subtotal incl. optional: {money(required + optional)} EUR/month; {money((required + optional) * 12)} EUR/year."
+        ),
         "Berechnet aus ungerundeten EUR-Stundentarifen × Menge × Stunden; Rundung erst zur Anzeige. Disk = Kapazität + Leistung je Volume. Windows = gewählte vCPUs × Lizenzpreis."
         if de
         else "Calculated from unrounded EUR hourly rates × quantity × hours; display rounding only. Disk = capacity + performance per volume. Windows = selected vCPUs × license rate.",
@@ -356,38 +369,54 @@ def render(req, result):
     if req.source_monthly_required is not None:
         baseline = Decimal(str(req.source_monthly_required))
         out += [
-            f"Quelle / source (required, stated list price): {money(baseline)} EUR/month; "
-            f"STACKIT minus source: {money(required - baseline)} EUR/month. "
-            "Scope differs where items are excluded below."
+            (
+                f"Quelldatei (Pflicht, Listenpreis): {money(baseline)} EUR/Monat; Differenz STACKIT zur Quelle: {money(required - baseline)} EUR/Monat. Offene Positionen schränken die Vergleichbarkeit ein."
+                if de
+                else f"Source (required, stated list price): {money(baseline)} EUR/month; STACKIT minus source: {money(required - baseline)} EUR/month. Scope differs where items are excluded below."
+            )
         ]
     if req.source_monthly_optional is not None:
         out.append(
-            f"Quelle optional / source optional (list): {money(req.source_monthly_optional)} EUR/month."
+            (
+                f"Quelldatei optional (Listenpreis): {money(req.source_monthly_optional)} EUR/Monat."
+                if de
+                else f"Source optional (list): {money(req.source_monthly_optional)} EUR/month."
+            )
         )
-    out += ["", "**Annahmen / assumptions**"] + ["- " + safe(x) for x in req.assumptions]
+    out += ["", "**Annahmen**" if de else "**Assumptions**"] + [
+        "- " + safe(x) for x in req.assumptions
+    ]
     out += [
-        "- Shared vCPU, non-metro, eu01 and 720 h/month are defaults unless the request specifies otherwise.",
-        "- Windows licensing basis: [STACKIT Windows Server](https://stackit.com/en/products/compute-engine/stackit-windows-server).",
+        "- Ohne abweichende Vorgaben gelten gemeinsam genutzte vCPUs, Non-Metro, eu01 und 720 Stunden pro Monat."
+        if de
+        else "- Shared vCPU, non-metro, eu01 and 720 h/month are defaults unless the request specifies otherwise.",
+        ("- Grundlage der Windows-Lizenzierung: " if de else "- Windows licensing basis: ")
+        + "[STACKIT Windows Server](https://stackit.com/en/products/compute-engine/stackit-windows-server).",
         "",
-        "**Offene Positionen / exclusions — nicht mit 0 EUR gleichsetzen**",
+        "**Offene Positionen — nicht mit 0 EUR gleichsetzen**"
+        if de
+        else "**Exclusions — not zero-cost services**",
     ]
     out += ["- " + safe(x) for x in result["missing"]]
     out += [
-        "- Traffic, backup, snapshots, migration, support and application licenses are excluded unless explicitly priced. SQL Server Flex is not a license for SQL Server on a VM. Oracle/SQL/BYOL and appliance licensing require validation; this is an infrastructure subtotal.",
-        "- Source discounts are not STACKIT discounts. Source workbook formula values are not independently validated.",
+        "- Ohne gesonderte Bepreisung fehlen ausgehender Datenverkehr, Backup, Snapshots, Migration, Support und Anwendungslizenzen. SQL Server Flex ersetzt keine SQL-Server-Lizenz für eine VM. Oracle-, SQL-, BYOL- und Appliance-Lizenzierung müssen separat geprüft werden; die Summe umfasst die bepreiste Infrastruktur."
+        if de
+        else "- Traffic, backup, snapshots, migration, support and application licenses are excluded unless explicitly priced. SQL Server Flex is not a license for SQL Server on a VM. Oracle/SQL/BYOL and appliance licensing require validation; this is an infrastructure subtotal.",
+        "- Rabatte aus der Quelle gelten nicht automatisch für STACKIT. Gespeicherte Formelergebnisse der Datei wurden nicht unabhängig validiert."
+        if de
+        else "- Source discounts are not STACKIT discounts. Source workbook formula values are not independently validated.",
         "",
-        "Preise live geprüft / prices checked live: " + datetime.now(timezone.utc).isoformat(),
+        ("Preise live geprüft: " if de else "Prices checked live: ")
+        + datetime.now(timezone.utc).isoformat(),
     ]
     return "\n".join(out)
 
 
-async def run(client, backend, messages, trace, prompt):
+async def run(client, backend, messages, trace, prompt, view="details", language="en"):
     from orchestrator import llm
     from progress import report
 
     await report("planning")
-    trace["counts"]["planning_calls"] += 1
-    trace["limits"]["planning_calls"] += 1
     documents = []
     for message in messages:
         if message["role"] == "user":
@@ -427,6 +456,20 @@ async def run(client, backend, messages, trace, prompt):
         if documents
         else messages
     )
+    if view == "summary":
+        from quotation_summary import previous_quote, render_summary, source_categories
+
+        previous = previous_quote(messages)
+        if previous:
+            trace["quotation_presentation"] = "summary_of_previous_report"
+            return render_summary(
+                previous, source_categories(documents, source_baselines(documents)), language
+            )
+        return (
+            "Für die Zusammenfassung fehlt mir die vollständige vorherige Kostenberechnung. Bitte lasse zuerst die Detailauswertung erstellen."
+            if language == "de"
+            else "The complete previous quote is missing. Please create the detailed estimate first."
+        )
     source_inventory = inventory(documents)
     narrow_or_resize = re.search(
         r"\b(?:only|nur)\b|(?:change|set|änder|erhöh|reduzier).*\b(?:CPU|RAM|disk|volume)",
@@ -459,14 +502,27 @@ async def run(client, backend, messages, trace, prompt):
                 ),
             }
         ]
+    trace["counts"]["planning_calls"] += 1
+    trace["limits"]["planning_calls"] += 1
+    schema["properties"]["language"] = {"type": "string", "const": language}
     raw, _ = await llm(
         client,
-        [{"role": "system", "content": prompt}, *extraction_input],
+        [
+            {
+                "role": "system",
+                "content": prompt
+                + "\nThe required response language is "
+                + language
+                + ". Write assumptions and exclusions in that language.",
+            },
+            *extraction_input,
+        ],
         stage="planning",
         schema=schema,
         planning_tokens=1800 if typed_inventory else 8192,
     )
     req = Requirements.model_validate_json(raw)
+    req.language = language
     # Typed cells determine a recognized inventory; the model only chooses policy.
     if source_inventory and not narrow_or_resize:
         req.servers = [Server.model_validate(row) for row in source_inventory]
