@@ -24,6 +24,11 @@ p=pathlib.Path('.secrets/knowledge.env')
 if not p.exists():p.write_text('SERVICE_TOKEN='+a['service_token']+'\n')
 p=pathlib.Path('.secrets/webui.env')
 if not p.exists():p.write_text('OPENAI_API_KEY='+a['service_token']+'\nWEBUI_SECRET_KEY='+secrets.token_urlsafe(48)+'\nWEBUI_ADMIN_EMAIL='+a['email']+'\nWEBUI_ADMIN_PASSWORD='+a['password']+'\nWEBUI_ADMIN_NAME=Bienenelfe Administrator\n')
+# The extraction endpoint uses the same internal service credential, never a public key.
+p=pathlib.Path('.secrets/webui.env')
+lines=[line for line in p.read_text().splitlines() if not line.startswith('EXTERNAL_DOCUMENT_LOADER_API_KEY=')]
+lines.append('EXTERNAL_DOCUMENT_LOADER_API_KEY='+a['service_token'])
+p.write_text('\n'.join(lines)+'\n')
 PY
 python3 deploy/search/configure.py
 # Create the media environment before Compose resolves env_file declarations.
@@ -41,7 +46,7 @@ if ! grep -qx 'MEDIA_LOCAL_REPLICAS=0' .env; then
   bash scripts/configure-media.sh
 fi
 docker compose pull search webui
-docker compose build knowledge validator
+docker compose build knowledge validator documents
 # On a new VM, replace the initial docker-run systemd unit before starting Compose.
 if ! grep -q 'docker compose' /etc/systemd/system/kolibri.service; then
   cp /etc/systemd/system/kolibri.service .secrets/kolibri.service.before-features
@@ -66,7 +71,7 @@ WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
 systemctl enable kolibri.service
-docker compose up -d --wait --wait-timeout 360 kolibri validator knowledge semantic search webui
+docker compose up -d --wait --wait-timeout 360 kolibri validator knowledge semantic search documents webui
 python3 scripts/bootstrap-webui.py
 touch .secrets/webui-bootstrap.done
 docker compose up -d --force-recreate gateway

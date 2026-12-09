@@ -38,3 +38,11 @@ Audio routing is checked by `integration/test_audio_routing_live.py` against the
 `integration/test_api_budgets.py` exercises the public direct-profile API without an explicit output override: it requests more than 2,048 output tokens and supplies more than 16,384 input tokens in a separate request. It uses `.local/webui-admin.json`, consumes the inference slot and writes only timing/usage reports to `.local`; no private chats are read.
 
 For long-video composition, `integration/test_video_editing.py` runs CPU FFmpeg checks inside the media image; `integration/test_video_composition_routing.py` runs in the knowledge environment against the real language model without media submission. `MEDIA_TEST_IMAGE=/private/reference.png python tests/browser/test_media_webui.py --sequence` performs the real twelve-second GPU/UI acceptance and consumes media-worker capacity. See [composition verification](../docs/video-composition.md#verification).
+
+Document upload regression: `tests/browser/test_document_upload_webui.py DOCUMENT
+--prompt 'Read the attached document ...' --expect 'required evidence'` exercises
+actual browser upload, extraction, native-mode chat and an optional `--followup`.
+It requires explicit operator authorization and credentials; private files and
+answers stay in `.local/document-check/`. Unit document tests use synthetic
+workbooks to check sheet/cell preservation, cached and missing formula results,
+authentication and resource limits.

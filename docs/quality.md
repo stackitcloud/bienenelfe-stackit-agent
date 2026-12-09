@@ -45,3 +45,19 @@ Conversation scenarios include a Landing Zone question followed by CLI VM provis
 The browser image-input scenario uploads a synthetic image, reads its text and colors, edits the circle color, creates a video from the edited result and then asks an unrelated text question. It checks status events, image content, video playback and topic isolation. Signed artifact URLs, input validation, private analysis answers and reference selection also have unit coverage.
 
 Observed reference-system timings were approximately 15 seconds for image analysis, 65 seconds for an edit and ten minutes for the first image-to-video call. These are individual observations, not service-level objectives. The first video call was dominated by loading weights; exact requested motion was not reliably reproduced. Model quality and cold-start performance remain explicit evaluation dimensions.
+
+## Document ingestion is separate from offer validation
+
+Browser upload tests must verify that a native-mode chat receives the document,
+that spreadsheet sheets/coordinates and saved formula values survive extraction,
+and that a follow-up can reuse that evidence. Successful extraction is not proof
+that a generated quote is commercially or technically correct.
+
+Cross-provider comparisons still need explicit evaluation of suitable target
+flavors (including larger alternatives when no exact size exists), per-volume
+performance, licensing, price units, region, duration, optional scope and discounts.
+A zero-result exact-CPU lookup must not be interpreted as proof that no comparable
+service exists. Uploaded supplier prices or discounts are not evidence of target
+provider prices or discounts. Current end-to-end offer probes can still stop at
+an exact-size PIM lookup without obtaining verified target prices; document-upload
+acceptance must not be reported as pricing-comparison acceptance.

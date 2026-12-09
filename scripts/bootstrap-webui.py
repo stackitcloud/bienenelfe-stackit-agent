@@ -82,6 +82,9 @@ for profile in config["profiles"]:
                 "citations": True,
                 "usage": True,
                 "builtin_tools": False,
+                # Native tool calling otherwise suppresses document text in browser sessions.
+                # Our gateway owns tools; WebUI must pass extracted file context explicitly.
+                "file_context": True,
             },
         },
         "params": params,

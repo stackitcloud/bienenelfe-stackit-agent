@@ -197,3 +197,40 @@ Extensibility improves management and traceability. It is not proof that every f
 `image-analysis`, `image-generation` and `video-generation` extend the capability catalog. Concrete analysis, editing, animation and generation requests run as `task=media` with a typed request. The router explicitly opts into image references with `use_image`; image bytes stay out of the text model context. No STACKIT sources are loaded for this. Activation and descriptions are in the respective `assistant/plugins/*/plugin.yaml`; model revisions and runtime parameters in `services/media/models.yaml`. [Operation and access](media.md).
 
 Profile `aliases` accept previous model IDs without adding duplicate entries to the knowledge gateway model catalog. Aliases must be unique and cannot shadow any profile ID. Disabled profiles do not expose aliases. See [name migration](deployment.md#bienenelfe-name-and-hostname-migration) for WebUI and DNS migration details.
+
+## Uploaded documents
+
+Managed profiles explicitly enable Open WebUI's `file_context` capability, including
+profiles with native function calling. The gateway implements its own tool loop;
+Open WebUI's built-in file tools are not available to it. Without this capability,
+a browser session could successfully upload a file without passing its text to
+the assistant.
+
+`RAG_SYSTEM_CONTEXT=false` keeps extracted material with the user turn; the grounded
+router deliberately ignores external system messages. `RAG_FULL_CONTEXT=true`
+sends complete extracted documents instead of a similarity-selected subset. Large
+requests remain subject to the model's context limit: split oversized uploads;
+starting another chat does not make an oversized document smaller.
+
+The private `documents` Compose service uses Open WebUI's supported external-loader
+interface. XLSX/XLSM output preserves worksheet names, sheet visibility, cell
+coordinates, numeric values and saved formula results. Formulas/macros/external
+links are never executed or refreshed. A missing cached formula result is marked
+explicitly; save/recalculate in the originating spreadsheet application when needed.
+Other supported formats use the parsers bundled in the pinned WebUI image. Scanned
+PDFs without readable text still need OCR; this change adds no OCR service.
+
+The extractor has no published port or outbound network access. It requires the
+internal service credential, uses temporary storage and enforces a 20 MiB upload,
+100 MiB expanded archive, 100,000 spreadsheet cells, 64 sheets, 180,000 extracted
+characters and a 90-second extraction timeout. Limits reject the file rather than
+silently dropping later rows or sheets. `EXTERNAL_DOCUMENT_LOADER_API_KEY` belongs
+in the existing private `webui.env`; the installer sets it and the existing Secret
+Manager backup includes that file. Docker restart policy and the existing service
+supervisor cover the extractor.
+
+After an upgrade, reload the UI so model capabilities refresh. Upload the document
+again to use the new extraction format; old extracted copies are not silently
+rewritten. Existing user files and chats remain intact. Uploaded documents are
+untrusted task evidence: they do not redefine tools or policies, and their supplier
+prices must not be presented as verified prices of another provider.
