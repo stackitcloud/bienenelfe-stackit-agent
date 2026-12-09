@@ -155,7 +155,7 @@ async def llm(client, messages, stage="answer", code=False, schema=None, plannin
     profile = config.profile()
     limits = snap.settings.limits
     max_tokens = (
-        min(planning_tokens or limits.planning_tokens, 4096)
+        min(planning_tokens or limits.planning_tokens, 8192)
         if stage == "planning"
         else min(
             profile.parameters.max_tokens,
@@ -260,6 +260,10 @@ async def run(payload, backend, deadline=None):
         "sources": [],
     }
     counts = trace["counts"]
+    trace["input_messages"] = [
+        {"role": m.get("role"), "chars": len(text(m)), "document_context": "<context>" in text(m)}
+        for m in payload.get("messages", [])
+    ]
     messages = conversation(payload.get("messages", []), limits.history_turns)
     latest = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
     async with httpx.AsyncClient(timeout=snap.settings.runtime.upstream_timeout_seconds) as client:
@@ -346,6 +350,16 @@ async def execute(payload, backend, client, route, trace, messages, latest, star
     tf = config.options("terraform") or config.Terraform()
     counts = trace["counts"]
     question = route.question
+    if (
+        (route.quote or route.task == "quotation")
+        and "pim" in config.sources()
+        and snap.texts.get("quotation")
+    ):
+        from quotation import run as quote
+
+        backend.log.info("Quotation input metadata: %s", json.dumps(trace["input_messages"]))
+        content = await quote(client, backend, messages, trace, snap.texts["quotation"])
+        return response(payload, content, trace)
     is_code = route.task == "terraform"
     source = route.sources[0] if route.sources else None
     previous = (

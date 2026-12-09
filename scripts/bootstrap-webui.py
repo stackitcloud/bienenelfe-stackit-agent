@@ -24,6 +24,10 @@ def call(path, data=None, token=None):
 
 a = call("/api/v1/auths/signin", {"email": A["email"], "password": A["password"]})
 t = a["token"]
+# Full-context document uploads must preserve ordinary spreadsheet sheets.
+retrieval = call("/api/v1/retrieval/config", token=t)
+retrieval.update(CHUNK_SIZE=60000, CHUNK_OVERLAP=0, RAG_FULL_CONTEXT=True)
+call("/api/v1/retrieval/config/update", retrieval, t)
 body = {
     "id": "stackit_sources",
     "name": "STACKIT sources and web research",

@@ -58,6 +58,20 @@ flavors (including larger alternatives when no exact size exists), per-volume
 performance, licensing, price units, region, duration, optional scope and discounts.
 A zero-result exact-CPU lookup must not be interpreted as proof that no comparable
 service exists. Uploaded supplier prices or discounts are not evidence of target
-provider prices or discounts. Current end-to-end offer probes can still stop at
-an exact-size PIM lookup without obtaining verified target prices; document-upload
-acceptance must not be reported as pricing-comparison acceptance.
+provider prices or discounts. The quotation workflow now handles inventory estimates separately from exact-CPU
+catalog enumeration. Regression checks must cover CPU/RAM rounding, capacity plus
+per-volume performance, selected-vCPU Windows licensing, quantities, optional
+scope, region and missing prices. Document-upload acceptance alone must still not
+be reported as pricing-comparison acceptance. Commercial licensing eligibility
+and ambiguous source data remain review requirements.
+
+Recognized spreadsheet tables are parsed from typed cells, not transcribed by the
+model. Synthetic tests include price columns containing CPU/RAM terms, optional
+sections, reconciliation sheets with multiple sizing columns, per-volume required
+versus achieved IOPS, monthly versus annual price columns, and IP quantities versus
+monetary totals. For full-inventory browser acceptance, independently compare the
+reported server/volume multisets to the source, verify selected-vCPU Windows
+charges and every rate/quantity, and change only billing hours in a follow-up.
+The inventory and rates must remain stable while all hourly charges scale by the
+new hours. Missing commercial license prices still prevent calling the result a
+complete commercial offer.

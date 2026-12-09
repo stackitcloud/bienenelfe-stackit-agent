@@ -30,6 +30,24 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
     def route(self, **kw):
         return Route(question="Task", **{"task": "general", "format": "prose", **kw})
 
+    def test_uploaded_inventory_survives_followup(self):
+        content = "<context>" + "x" * 12000 + "LAST-DISK</context>"
+        rows = conversation(
+            [
+                {"role": "user", "content": content},
+                {"role": "assistant", "content": "Summary"},
+                {"role": "user", "content": "Price the full inventory"},
+            ],
+            4,
+        )
+        self.assertIn("LAST-DISK", rows[0]["content"])
+        from routing import planning_record
+
+        record = planning_record(rows, 0)
+        self.assertTrue(record["ATTACHED_DOCUMENTS"])
+        self.assertEqual(record["CURRENT_REQUEST"], "Price the full inventory")
+        self.assertNotIn("LAST-DISK", str(record))
+
     def test_attachment_context_and_history(self):
         from attachments import references
 

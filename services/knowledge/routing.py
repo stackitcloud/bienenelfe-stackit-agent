@@ -109,7 +109,7 @@ class MediaRequest(BaseModel):
 class Route(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=6000)
-    task: Literal["general", "research", "terraform", "media"] = Field(
+    task: Literal["general", "research", "terraform", "media", "quotation"] = Field(
         description="Use general only when no external specific facts are needed. Exact provider commands require research, including conversions from previous code."
     )
     format: Literal["prose", "cli", "hcl", "code", "media"] = Field(
@@ -119,6 +119,10 @@ class Route(BaseModel):
         default_factory=list,
         max_length=2,
         description="For task=media supply at least one analysis, editing or generation request, including kind and prompt. Empty for other tasks.",
+    )
+    quote: bool = Field(
+        False,
+        description="Create or revise a priced STACKIT VM infrastructure comparison/offer from supplied requirements or documents.",
     )
     uses_history: bool = False
     plugins: list[str] = Field(default_factory=list, max_length=20)
@@ -160,7 +164,10 @@ def conversation(messages, turns):
         out.append({"role": m["role"], "content": value})
     out = out[-turns * 2 :]
     for m in out[:-1]:
-        m["content"] = m["content"][:6000]
+        # Uploaded evidence must survive follow-ups; six thousand characters can
+        # cut an inventory mid-sheet. The upstream token budget still bounds input.
+        cap = 180000 if m["role"] == "user" and "<context>" in m["content"] else 6000
+        m["content"] = m["content"][:cap]
     return out
 
 
@@ -173,10 +180,23 @@ def planning_record(messages, reference_image_count):
     latest = next(
         (i for i in range(len(messages) - 1, -1, -1) if messages[i]["role"] == "user"), None
     )
+
+    def request_only(content):
+        # Document evidence is passed to the selected workflow, not to the tool
+        # classifier. Long spreadsheets otherwise obscure the actual request.
+        content = re.sub(
+            r"<context>.*?</context>", "[Attached document evidence]", content, flags=re.S
+        )
+        marker = "Current user request (answer in this request's language):"
+        return content.rsplit(marker, 1)[-1].strip()
+
     return {
-        "HISTORY": messages[:latest] if latest is not None else [],
+        "HISTORY": [{**m, "content": request_only(m["content"])} for m in messages[:latest]]
+        if latest is not None
+        else [],
         "AVAILABLE_REFERENCE_IMAGES": reference_image_count,
-        "CURRENT_REQUEST": messages[latest]["content"] if latest is not None else "",
+        "ATTACHED_DOCUMENTS": any("<context>" in m["content"] for m in messages),
+        "CURRENT_REQUEST": request_only(messages[latest]["content"]) if latest is not None else "",
     }
 
 
@@ -268,6 +288,8 @@ def selection(route):
         if any(item.music_prompt for item in route.media):
             kinds.add("music_generation")
         return sorted(p.id for p in available.values() if p.kind in kinds), [], []
+    if route.task == "quotation" and "pim" in available_sources:
+        route.sources = ["pim"]
     requested_sources = {q.source for q in route.queries if q.source in available_sources}
     web_plugin = next((p for p in available.values() if p.kind == "web_research"), None)
     requested_web = bool(route.web_queries) or bool(

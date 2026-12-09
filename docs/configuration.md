@@ -234,3 +234,54 @@ again to use the new extraction format; old extracted copies are not silently
 rewritten. Existing user files and chats remain intact. Uploaded documents are
 untrusted task evidence: they do not redefine tools or policies, and their supplier
 prices must not be presented as verified prices of another provider.
+
+Uploaded files use full context with 60,000-character chunks and no overlap so
+ordinary spreadsheet sheets retain complete rows instead of being split across
+many citation wrappers. This affects uploaded files, not the public knowledge
+index. Existing uploads should be uploaded again after changing these settings.
+
+### STACKIT infrastructure estimates
+
+The PIM plugin includes a quotation workflow selected by the task router for
+requests to price or compare a supplied VM inventory. Users upload a cost sheet
+and ask for a comparable STACKIT estimate; intermediate steps require no user
+commands. Follow-ups retain uploaded sheet evidence within the conversation and
+context limits. `assistant/prompts/quotation.md` controls requirements extraction;
+`services/knowledge/quotation.py` validates the structured requirements and performs
+matching and decimal arithmetic. This is inference-time tooling, not model training.
+
+Each server is matched against non-deprecated published Server SKUs in the target
+region, satisfying **both** minimum CPU and RAM. The least expensive eligible
+hourly compute entry is chosen. Defaults are eu01, shared CPU, non-metro and 720
+hours/month; explicit requirements override them. Disk capacity and performance
+are separate charges, performance is matched per volume against required IOPS and
+throughput. Windows is charged per selected vCPU, including CPU rounding. Optional
+servers and quantities are retained. Currency is EUR; totals use unrounded hourly
+rates and Decimal arithmetic. Every charged SKU links to its PIM record, and chosen
+records are fetched live before recalculation. Source discounts never become
+STACKIT discounts. No capacity reservation or infrastructure change occurs.
+
+The report is an infrastructure **estimate**, not a binding or complete commercial
+offer: application/database/appliance licensing, BYOL eligibility, network traffic,
+backup and support remain explicit exclusions unless independently priced. A
+managed database SKU is never substituted for an application license on a VM.
+Unknown disk performance, source GB/GiB semantics and workbook assumptions remain
+visible. Missing prices are gaps, not zero-cost services. Extraction can still
+misread ambiguous source sheets; review the reported sheet/cell evidence and sizing
+before procurement. The workflow currently supports VM, volume, Windows and IPv4
+costs; other service classes require separate verified pricing.
+
+Monthly source list-price subtotals are accepted only from unambiguous spreadsheet
+columns labelled as monthly list prices; annual or discounted totals cannot supply
+that baseline. Explicit IPv4 count parameters are distinguished from monetary
+amounts. Ambiguous source baselines are omitted rather than presented as verified.
+
+For extracted spreadsheets with unambiguous Server/CPU/RAM and per-volume
+Size/Required-IOPS headers, `quotation_tables.py` reads the typed cells directly,
+retains optional sections, and ignores subtotal rows and ambiguous reconciliation
+tables. The language model supplies quote policy (such as region and requested
+hours) rather than copying the inventory. Explicit scope restrictions or resizing
+requests use the interpretation path. Other document layouts use structured model
+extraction and require closer review; they do not have the same completeness
+assurance as a recognized table. Every server and volume includes source-cell
+references in the report.

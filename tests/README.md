@@ -46,3 +46,12 @@ It requires explicit operator authorization and credentials; private files and
 answers stay in `.local/document-check/`. Unit document tests use synthetic
 workbooks to check sheet/cell preservation, cached and missing formula results,
 authentication and resource limits.
+
+For an inventory estimate acceptance test, use `test_document_upload_webui.py`
+with an explicitly authorized workbook and request the complete priced comparison
+in the first turn. Add `--followup` to change billing hours while retaining the
+inventory. Review the saved answer against **all** source servers, optional scope,
+individual volume requirements, selected SKU records, Windows core counts and
+independently recomputed totals; checking for a nonempty answer is insufficient.
+The report must distinguish priced infrastructure from excluded commercial
+licenses. Private workbook values and test artifacts must remain in `.local/`.

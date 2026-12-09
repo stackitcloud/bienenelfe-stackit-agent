@@ -145,6 +145,7 @@ prompts:
   search_queries: prompts/search-queries.md
   research: prompts/research.md
   research_plan: prompts/research-plan.md
+  quotation: prompts/quotation.md
   media_prepare: prompts/media-prepare.md
   image_plan: prompts/image-plan.md
   reference_edit: prompts/reference-edit.md

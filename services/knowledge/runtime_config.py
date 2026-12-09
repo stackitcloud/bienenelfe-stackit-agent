@@ -84,6 +84,7 @@ class Prompts(Strict):
     history: str
     history_ack: str
     search_queries: str
+    quotation: str | None = None
     research_plan: str | None = None
     research: str | None = None
     media_prepare: str | None = None
@@ -514,6 +515,7 @@ def load_bundle(path):
         "search_queries": set(),
         "research": {"query_limit", "read_limit"},
         "research_plan": {"query_limit"},
+        "quotation": set(),
         "media_prepare": set(),
         "reference_edit": set(),
         "image_plan": set(),
